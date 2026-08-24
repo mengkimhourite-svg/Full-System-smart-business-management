@@ -1,0 +1,474 @@
+/* =============================================================================
+   Card Color & Font Customization
+   - StatCard visual application (accent, icon tint, subtle background, fonts)
+   - Card Colors manager popover
+   - Reusable ColorPicker
+   Uses the existing design tokens so it stays consistent with the system.
+   ========================================================================== */
+
+/* -----------------------------------------------------------------------------
+   1. STAT CARD — applied customization
+   -------------------------------------------------------------------------- */
+.stat-card {
+  /* Accent line on the left; transparent when no custom color is set. */
+  border-left: 3px solid var(--cc-accent, transparent);
+  /* Subtle card tint blended with the active surface (Light/Dark safe). */
+  background: var(--cc-tint, var(--color-surface));
+  transition: background-color var(--transition-normal), border-color var(--transition-normal);
+}
+
+.stat-card .stat-card-icon {
+  background: var(--cc-icon-bg, var(--color-primary-soft));
+  color: var(--cc-icon-fg, var(--color-primary));
+  transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+/* -----------------------------------------------------------------------------
+   2. CARD COLORS MANAGER — trigger + popover
+   -------------------------------------------------------------------------- */
+.card-colors {
+  position: relative;
+  display: inline-flex;
+}
+
+.card-colors__popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: var(--z-dropdown);
+  width: min(340px, calc(100vw - 24px));
+  max-height: min(70vh, 520px);
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: card-colors-in var(--transition-fast);
+}
+
+@keyframes card-colors-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card-colors__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.card-colors__title {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.card-colors__lang {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.card-colors__lang-btn {
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  padding: 3px 10px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+.card-colors__lang-btn.is-active {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+.card-colors__lang-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.card-colors__body {
+  padding: var(--space-2) var(--space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.card-colors__group {
+  padding: var(--space-2) 0;
+}
+.card-colors__group + .card-colors__group {
+  border-top: 1px solid var(--color-border-soft);
+}
+
+.card-colors__group-title {
+  margin: 0;
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.card-colors__card {
+  border-radius: var(--radius-md);
+}
+.card-colors__card + .card-colors__card {
+  margin-top: 2px;
+}
+
+.card-colors__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+}
+.card-colors__row:hover {
+  background: var(--color-surface-secondary);
+}
+
+.card-colors__swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-border);
+  background: var(--color-border-strong);
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 0 2px var(--color-surface);
+}
+.card-colors__swatch:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.card-colors__swatch--sm {
+  width: 18px;
+  height: 18px;
+}
+.card-colors__swatch-auto {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-text-muted);
+}
+.card-colors__swatch--sm .card-colors__swatch-auto {
+  width: 6px;
+  height: 6px;
+}
+
+.card-colors__name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-colors__font-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.card-colors__font-btn:hover {
+  background: var(--color-surface-tertiary);
+  color: var(--color-text-primary);
+}
+.card-colors__font-btn.is-active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.card-colors__font-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.card-colors__editor {
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  margin: 0 var(--space-1) var(--space-2);
+  background: var(--color-surface-secondary);
+  border-radius: var(--radius-md);
+}
+.card-colors__editor-label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+.card-colors__font-hint {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-caption);
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+.card-colors__font-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.card-colors__font-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+.card-colors__font-role {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-primary);
+}
+
+.card-colors__auto-pill {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.card-colors__auto-pill.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+.card-colors__auto-pill:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.card-colors__font-picker {
+  grid-column: 1 / -1;
+}
+
+.card-colors__warn {
+  grid-column: 1 / -1;
+  font-size: var(--font-size-caption);
+  color: var(--color-warning);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.card-colors__warn::before {
+  content: '⚠';
+}
+
+.card-colors__foot {
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border-soft);
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* -----------------------------------------------------------------------------
+   3. COLOR PICKER
+   -------------------------------------------------------------------------- */
+.color-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.color-picker__gradient {
+  position: relative;
+  width: 100%;
+  height: 132px;
+  border-radius: var(--radius-sm);
+  cursor: crosshair;
+  touch-action: none;
+  border: 1px solid var(--color-border);
+}
+.color-picker__gradient:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.color-picker__thumb {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(15, 27, 45, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.color-picker__label {
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-1);
+  display: block;
+}
+
+.color-picker__hue {
+  display: flex;
+  flex-direction: column;
+}
+.color-picker__hue-slider {
+  width: 100%;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.color-picker__hue-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  border: 2px solid var(--color-border-strong);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+.color-picker__hue-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  border: 2px solid var(--color-border-strong);
+  cursor: pointer;
+}
+.color-picker__hue-slider:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.color-picker__rgb {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+.color-picker__rgb-input,
+.color-picker__hex-input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-body-sm);
+}
+.color-picker__rgb-input:focus-visible,
+.color-picker__hex-input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+  border-color: var(--color-primary);
+}
+.color-picker__hex-input.is-error {
+  border-color: var(--color-danger);
+}
+
+.color-picker__hex {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.color-picker__hex .color-picker__label {
+  margin-bottom: 0;
+}
+.color-picker__hex-input {
+  flex: 1;
+  text-transform: uppercase;
+}
+.color-picker__preview {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.color-picker__reset {
+  align-self: flex-start;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-secondary);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.color-picker__reset:hover {
+  background: var(--color-surface-tertiary);
+}
+.color-picker__reset:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Respect reduced-motion users (the global transition rule already covers
+   color/transform; this suppresses the popover entrance). */
+@media (prefers-reduced-motion: reduce) {
+  .card-colors__popover {
+    animation: none;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   4. RESPONSIVE — keep the popover on-screen on small devices
+   -------------------------------------------------------------------------- */
+@media (max-width: 480px) {
+  .card-colors__popover {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 80vh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    animation: card-colors-up var(--transition-normal);
+  }
+  @keyframes card-colors-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

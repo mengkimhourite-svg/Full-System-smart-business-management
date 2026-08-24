@@ -1,0 +1,65 @@
+import React from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import PageHeader from '../../components/common/PageHeader.jsx';
+import Card from '../../components/common/Card.jsx';
+import Button from '../../components/common/Button.jsx';
+import Icon from '../../components/common/Icon.jsx';
+import EmptyState from '../../components/common/EmptyState.jsx';
+import Loading from '../../components/common/Loading.jsx';
+import ProductForm from '../../components/business/ProductForm.jsx';
+import { useAsync } from '../../hooks/useAsync.js';
+import { getProduct, updateProduct } from '../../services/productApi.js';
+
+export default function ProductEdit() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const { data: product, loading } = useAsync(() => getProduct(id), [id]);
+
+  if (loading) return <Loading variant="page" />;
+
+  if (!product) {
+    return (
+      <EmptyState
+        icon={<Icon name="products" size={36} />}
+        title="Product not found"
+        description="This product may have been removed or the link is invalid."
+        action={<Button onClick={() => navigate('/products')}>Back to Products</Button>}
+      />
+    );
+  }
+
+  const initialValues = {
+    name: product.name,
+    sku: product.sku,
+    category: product.category,
+    description: product.description || '',
+    price: product.price,
+    cost: product.cost || '',
+    stock: product.stock,
+    min: product.min ?? 40,
+    status: product.status,
+  };
+
+  const handleSubmit = async (values) => {
+    await updateProduct(id, values);
+    navigate(`/products/${id}`);
+  };
+
+  return (
+    <div>
+      <PageHeader
+        title="Edit Product"
+        description={product.name}
+        actions={<Button variant="outline" onClick={() => navigate(`/products/${id}`)}>Back</Button>}
+      />
+      <Card>
+        <ProductForm
+          initialValues={initialValues}
+          onSubmit={handleSubmit}
+          onCancel={() => navigate(`/products/${id}`)}
+        />
+      </Card>
+    </div>
+  );
+}

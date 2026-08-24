@@ -1,0 +1,383 @@
+/* =============================================================================
+   Smart Business System — Action System (Phase 19)
+   -----------------------------------------------------------------------------
+   Professional, compact, consistent action controls shared by EVERY page:
+   Tooltip, IconButton, ActionGroup, ActionMenu, RowActions, ConfirmDialog.
+
+   All values consume the Phase 16.1 design tokens. No hardcoded colors,
+   spacing, shadows, or radii.
+   ========================================================================== */
+
+/* -----------------------------------------------------------------------------
+   TOOLTIP
+   Small, quiet dark label shown on hover AND keyboard focus (focus-within)
+   so icon-only actions are discoverable without a pointer.
+   -------------------------------------------------------------------------- */
+.tooltip {
+  position: relative;
+  display: inline-flex;
+}
+
+.tooltip[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 650;
+  left: 50%;
+  transform: translateX(-50%) translateY(2px);
+  padding: 5px var(--space-2);
+  background: var(--color-text-primary);
+  color: var(--color-surface);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
+  white-space: nowrap;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.tooltip[data-tooltip-pos='top']::after {
+  bottom: 100%;
+  margin-bottom: 6px;
+}
+.tooltip[data-tooltip-pos='bottom']::after {
+  top: 100%;
+  margin-top: 6px;
+}
+.tooltip[data-tooltip-pos='left']::after {
+  right: 100%;
+  left: auto;
+  top: 50%;
+  transform: translateY(-50%) translateX(-2px);
+  margin-right: 6px;
+}
+.tooltip[data-tooltip-pos='right']::after {
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%) translateX(2px);
+  margin-left: 6px;
+}
+
+.tooltip[data-tooltip]:hover::after,
+.tooltip[data-tooltip]:focus-within::after {
+  opacity: 1;
+}
+.tooltip[data-tooltip-pos='top']:hover::after,
+.tooltip[data-tooltip-pos='top']:focus-within::after {
+  transform: translateX(-50%) translateY(0);
+}
+.tooltip[data-tooltip-pos='bottom']:hover::after,
+.tooltip[data-tooltip-pos='bottom']:focus-within::after {
+  transform: translateX(-50%) translateY(0);
+}
+.tooltip[data-tooltip-pos='left']:hover::after,
+.tooltip[data-tooltip-pos='left']:focus-within::after {
+  transform: translateY(-50%) translateX(0);
+}
+.tooltip[data-tooltip-pos='right']:hover::after,
+.tooltip[data-tooltip-pos='right']:focus-within::after {
+  transform: translateY(-50%) translateX(0);
+}
+
+/* -----------------------------------------------------------------------------
+   ICON BUTTON
+   32–36px hit area, 16–18px icon, transparent surface, quiet hover, focus ring.
+   -------------------------------------------------------------------------- */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.icon-btn--md {
+  width: 34px;
+  height: 34px;
+}
+.icon-btn--sm {
+  width: 30px;
+  height: 30px;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: var(--color-surface-secondary);
+  color: var(--color-text-primary);
+}
+
+.icon-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.icon-btn.is-active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* Variant accents (used sparingly — only where color communicates meaning) */
+.icon-btn--primary {
+  color: var(--color-primary);
+}
+.icon-btn--primary:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+}
+.icon-btn--success {
+  color: var(--color-success);
+}
+.icon-btn--success:hover:not(:disabled) {
+  background: var(--color-success-soft);
+}
+.icon-btn--danger {
+  color: var(--color-danger);
+}
+.icon-btn--danger:hover:not(:disabled) {
+  background: var(--color-danger-soft);
+}
+.icon-btn--subtle {
+  color: var(--color-text-muted);
+}
+
+/* Loading spinner inside icon button */
+.icon-btn-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border-strong);
+  border-top-color: currentColor;
+  animation: spin 0.7s linear infinite;
+}
+
+/* -----------------------------------------------------------------------------
+   ACTION GROUP
+   Compact cluster of actions that reads as a single control area.
+   -------------------------------------------------------------------------- */
+.action-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.action-group.row-actions {
+  gap: var(--space-1);
+}
+
+/* -----------------------------------------------------------------------------
+   ACTION MENU (kebab / more-actions dropdown)
+   -------------------------------------------------------------------------- */
+.action-menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.action-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: var(--z-dropdown);
+  min-width: 180px;
+  max-width: 260px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  animation: action-menu-in var(--transition-fast);
+}
+
+.action-menu-list--right {
+  right: 0;
+}
+.action-menu-list--left {
+  left: 0;
+}
+.action-menu-list--up {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+@keyframes action-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.action-menu-list--up {
+  animation-name: action-menu-in-up;
+}
+@keyframes action-menu-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.action-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.action-menu-item:hover,
+.action-menu-item:focus-visible {
+  background: var(--color-surface-secondary);
+  color: var(--color-text-primary);
+  outline: none;
+}
+
+.action-menu-item-icon {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
+
+.action-menu-item-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.action-menu-item-trailing {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+/* Destructive menu item — subtle until hovered, then clearly dangerous */
+.action-menu-item.is-danger {
+  color: var(--color-danger);
+}
+.action-menu-item.is-danger .action-menu-item-icon {
+  color: var(--color-danger);
+}
+.action-menu-item.is-danger:hover,
+.action-menu-item.is-danger:focus-visible {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.action-menu-divider {
+  height: 1px;
+  margin: var(--space-1) 0;
+  background: var(--color-border-soft);
+}
+
+/* -----------------------------------------------------------------------------
+   TABLE ACTIONS COLUMN
+   Keep row actions on a single line and reserve a compact width.
+   -------------------------------------------------------------------------- */
+.table th.actions-col,
+.table td.actions-col {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+.table td.actions-col {
+  padding-right: var(--space-4);
+}
+
+/* -----------------------------------------------------------------------------
+   CONFIRM DIALOG
+   Professional destructive confirmation (trash icon, clear danger button).
+   -------------------------------------------------------------------------- */
+.confirm-dialog-body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.confirm-dialog-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.confirm-dialog .confirm-message {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.confirm-dialog .confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+/* -----------------------------------------------------------------------------
+   RESPONSIVE — keep actions from breaking narrow layouts
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .action-menu-list {
+    min-width: 160px;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   THEME TOGGLE
+   Compact light/dark switch used in the navbar and store header action areas.
+   -------------------------------------------------------------------------- */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-secondary);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding: 0;
+  transition: background-color var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.theme-toggle:hover {
+  background: var(--color-surface-tertiary);
+  color: var(--color-text-primary);
+  border-color: var(--color-border-strong);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

@@ -1,0 +1,169 @@
+/* =============================================================================
+   Smart Business System — Typography (Phase 16.2)
+   -----------------------------------------------------------------------------
+   Implements the typography TOKENS (defined in design-tokens.css) into:
+     1. Base styles for native HTML elements (using tokens).
+     2. Utility classes for each typographic variant, text color, and weight.
+
+   No page/layout is redesigned here; only the foundational type system.
+   ========================================================================== */
+
+/* -----------------------------------------------------------------------------
+   1. BASE ELEMENT STYLES
+   Native elements inherit the token-driven type scale. Margins are reset so
+   spacing is controlled explicitly via spacing tokens in components.
+   -------------------------------------------------------------------------- */
+body {
+  font: var(--text-body);
+  color: var(--color-text-primary);
+}
+
+h1,
+.h1 {
+  font: var(--text-h1);
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+h2,
+.h2 {
+  font: var(--text-h2);
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+h3,
+.h3 {
+  font: var(--text-h3);
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+h4,
+.h4 {
+  font: var(--text-h4);
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+p {
+  margin: 0;
+  font: var(--text-body);
+}
+
+small {
+  font: var(--text-body-sm);
+}
+
+label {
+  font: var(--text-label);
+  color: var(--color-text-secondary);
+}
+
+/* -----------------------------------------------------------------------------
+   2. VARIANT UTILITIES
+   Usage: <div className="text-h2">…</div>
+   -------------------------------------------------------------------------- */
+.text-display {
+  font: var(--text-display);
+}
+
+.text-h1 {
+  font: var(--text-h1);
+}
+
+.text-h2 {
+  font: var(--text-h2);
+}
+
+.text-h3 {
+  font: var(--text-h3);
+}
+
+.text-h4 {
+  font: var(--text-h4);
+}
+
+.text-body-lg {
+  font: var(--text-body-lg);
+}
+
+.text-body {
+  font: var(--text-body);
+}
+
+.text-body-sm {
+  font: var(--text-body-sm);
+}
+
+.text-caption {
+  font: var(--text-caption);
+}
+
+.text-label {
+  font: var(--text-label);
+}
+
+/* -----------------------------------------------------------------------------
+   3. TEXT COLOR UTILITIES
+   Usage: <span className="text-muted">…</span>
+   -------------------------------------------------------------------------- */
+.text-primary {
+  color: var(--color-text-primary);
+}
+
+.text-secondary {
+  color: var(--color-text-secondary);
+}
+
+.text-muted {
+  color: var(--color-text-muted);
+}
+
+.text-disabled {
+  color: var(--color-text-disabled);
+}
+
+.text-inverse {
+  color: var(--color-text-inverse);
+}
+
+.text-danger {
+  color: var(--color-danger);
+}
+
+.text-success {
+  color: var(--color-success);
+}
+
+.text-warning {
+  color: var(--color-warning);
+}
+
+.text-info {
+  color: var(--color-info);
+}
+
+/* -----------------------------------------------------------------------------
+   4. FONT WEIGHT UTILITIES
+   Usage: <span className="fw-semibold">…</span>
+   -------------------------------------------------------------------------- */
+.fw-light {
+  font-weight: var(--font-weight-light);
+}
+
+.fw-regular {
+  font-weight: var(--font-weight-regular);
+}
+
+.fw-medium {
+  font-weight: var(--font-weight-medium);
+}
+
+.fw-semibold {
+  font-weight: var(--font-weight-semibold);
+}
+
+.fw-bold {
+  font-weight: var(--font-weight-bold);
+}

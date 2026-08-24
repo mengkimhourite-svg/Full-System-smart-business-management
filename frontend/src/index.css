@@ -1,0 +1,103 @@
+/* Global stylesheet entry.
+   Imports the centralized design tokens first, then applies a minimal base
+   layer using those tokens. No component/feature styles are defined here. */
+
+@import './styles/design-tokens.css';
+@import './styles/typography.css';
+@import './styles/components.css';
+@import './styles/actions.css';
+@import './styles/layout.css';
+@import './styles/modules.css';
+@import './styles/dnd.css';
+@import './styles/card-customization.css';
+@import './styles/page.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-text-primary);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Keep native controls (scrollbars, form fields, dropdowns) in sync with the
+   active theme. */
+:root {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Subtle theme transition. Scoped to color-related properties so component
+   interactions (transform/opacity animations) are preserved. Elements that
+   declare their own `transition` keep it (class selectors win over `*`). */
+@media (prefers-reduced-motion: no-preference) {
+  *,
+  *::before,
+  *::after {
+    transition: background-color 180ms ease, border-color 180ms ease,
+      color 180ms ease, box-shadow 180ms ease, transform 180ms ease,
+      opacity 180ms ease;
+  }
+}
+
+/* Khmer typography & layout support.
+   Khmer glyphs are taller and wider than Latin text, so we bump the line
+   height, relax white-space clipping, and make sure controls keep enough
+   width to avoid broken buttons or overflowing headers. */
+html[data-lang='km'] body,
+html[data-lang='km'] {
+  font-family: 'Khmer OS', 'Khmer OS Content', 'Noto Sans Khmer', 'Battambang',
+    'Leelawadee UI', var(--font-sans);
+  line-height: 1.65;
+}
+
+html[data-lang='km'] h1,
+html[data-lang='km'] h2,
+html[data-lang='km'] h3,
+html[data-lang='km'] h4,
+html[data-lang='km'] .page-title,
+html[data-lang='km'] .page-subtitle,
+html[data-lang='km'] .sidebar-brand-name,
+html[data-lang='km'] .sidebar-link-label,
+html[data-lang='km'] .card-title,
+html[data-lang='km'] .stat-title {
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+html[data-lang='km'] button,
+html[data-lang='km'] .btn,
+html[data-lang='km'] .sidebar-link,
+html[data-lang='km'] .action-button {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+html[data-lang='km'] .page-header,
+html[data-lang='km'] .navbar,
+html[data-lang='km'] .sidebar-link {
+  align-items: center;
+}

@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Http\Controllers\Manager;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\CustomerResource;
+use App\Http\Resources\OrderResource;
+use App\Models\Customer;
+use Illuminate\Http\Request;
+
+class CustomerController extends Controller
+{
+    protected array $relations = ['orders', 'sales'];
+
+    public function index(Request $request)
+    {
+        $query = Customer::with($this->relations);
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('email', 'like', '%' . $search . '%')
+                  ->orWhere('phone', 'like', '%' . $search . '%');
+            });
+        }
+
+        if ($request->filled('is_active')) {
+            $query->where('is_active', $request->boolean('is_active'));
+        }
+
+        if ($request->filled('status')) {
+            $query->where('is_active', $request->status !== 'Inactive');
+        }
+
+        $sortBy = in_array($request->sort_by, ['name', 'created_at', 'email', 'credit_limit'])
+            ? $request->sort_by
+            : 'name';
+        $sortDir = $request->sort_dir === 'desc' ? 'desc' : 'asc';
+
+        $perPage = $request->integer('per_page', 15);
+
+        return CustomerResource::collection(
+            $query->orderBy($sortBy, $sortDir)->paginate($perPage)
+        );
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'nullable|email|max:255',
+            'phone' => 'nullable|string|max:50',
+            'address' => 'nullable|string',
+            'credit_limit' => 'nullable|numeric|min:0',
+            'status' => 'nullable|string',
+            'is_active' => 'boolean',
+        ]);
+
+        if (isset($data['status'])) {
+            $data['is_active'] = $data['status'] !== 'Inactive';
+        }
+
+        $customer = Customer::create($data);
+
+        return (new CustomerResource($customer->load($this->relations)))
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    public function show(Customer $customer)
+    {
+        return new CustomerResource($customer->load($this->relations));
+    }
+
+    public function update(Request $request, Customer $customer)
+    {
+        $data = $request->validate([
+            'name' => 'sometimes|required|string|max:255',
+            'email' => 'nullable|email|max:255',
+            'phone' => 'nullable|string|max:50',
+            'address' => 'nullable|string',
+            'credit_limit' => 'nullable|numeric|min:0',
+            'status' => 'nullable|string',
+            'is_active' => 'boolean',
+        ]);
+
+        if (isset($data['status'])) {
+            $data['is_active'] = $data['status'] !== 'Inactive';
+        }
+
+        $customer->update($data);
+
+        return new CustomerResource($customer->load($this->relations));
+    }
+
+    public function destroy(Customer $customer)
+    {
+        $customer->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Customer deleted',
+            'data' => ['id' => $customer->id],
+        ]);
+    }
+
+    public function orders(Customer $customer)
+    {
+        return OrderResource::collection(
+            $customer->orders()->with(['customer', 'user', 'items.product'])->paginate(10)
+        );
+    }
+}

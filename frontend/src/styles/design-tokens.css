@@ -1,0 +1,281 @@
+/* =============================================================================
+   Smart Business System — Design Tokens (Phase 16.1)
+   -----------------------------------------------------------------------------
+   Centralized, semantic design tokens for the whole application.
+
+   Architecture:
+   - Light theme values are defined on :root.
+   - Dark theme values are prepared under [data-theme="dark"] (opt-in, not a
+     full redesign — only the tokens are overridden so dark mode can be
+     enabled later without touching component code).
+
+   These tokens intentionally AVOID hardcoded colors scattered across the
+   codebase. Components should consume the variables below.
+   ========================================================================== */
+
+/* -----------------------------------------------------------------------------
+   1. COLOR TOKENS — Semantic color system
+   Primary uses a trustworthy professional navy-blue, aligned with the existing
+   brand direction in Login.jsx (#2D4A9E family).
+   -------------------------------------------------------------------------- */
+:root {
+  /* Brand / Primary */
+  --color-primary: #2D4A9E;
+  --color-primary-hover: #264089;
+  --color-primary-active: #1F3576;
+  --color-primary-soft: #EAF0FB;
+
+  /* Secondary (neutral slate for supporting actions) */
+  --color-secondary: #64748B;
+  --color-secondary-soft: #F1F5F9;
+
+  /* Status: Success */
+  --color-success: #16A34A;
+  --color-success-soft: #E8F5EC;
+
+  /* Status: Warning */
+  --color-warning: #D97706;
+  --color-warning-soft: #FBEFDD;
+
+  /* Status: Danger */
+  --color-danger: #DC2626;
+  --color-danger-soft: #FBE9E9;
+
+  /* Status: Info */
+  --color-info: #0284C7;
+  --color-info-soft: #E6F2FB;
+
+  /* Surfaces & Background (comfortable for long sessions) */
+  --color-bg: #F6F8FB;
+  --color-surface: #FFFFFF;
+  --color-surface-secondary: #F1F4F9;
+  --color-surface-tertiary: #E9EEF5;
+
+  /* Text */
+  --color-text-primary: #0F1B2D;
+  --color-text-secondary: #475569;
+  --color-text-muted: #8A97A8;
+  --color-text-disabled: #B8C2CF;
+  --color-text-inverse: #FFFFFF;
+
+  /* Borders (subtle) */
+  --color-border: #E2E8F0;
+  --color-border-strong: #CBD5E1;
+  --color-border-soft: #EEF2F7;
+
+  /* Sidebar */
+  --color-sidebar-bg: #0F1B2D;
+  --color-sidebar-text: #C7D0DE;
+  --color-sidebar-active: #2D4A9E;
+  --color-sidebar-active-text: #FFFFFF;
+  --color-sidebar-hover: #1B2B45;
+
+  /* Navbar */
+  --color-navbar-bg: #FFFFFF;
+  --color-navbar-border: #E2E8F0;
+}
+
+/* -----------------------------------------------------------------------------
+   2. SPACING TOKENS — Consistent 4px-based scale
+   -------------------------------------------------------------------------- */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+}
+
+/* -----------------------------------------------------------------------------
+   3. BORDER RADIUS TOKENS — Modern but not overly rounded
+   -------------------------------------------------------------------------- */
+:root {
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+}
+
+/* -----------------------------------------------------------------------------
+   4. SHADOW TOKENS — Subtle, clean, lightweight
+   -------------------------------------------------------------------------- */
+:root {
+  --shadow-none: none;
+  --shadow-sm: 0 1px 2px rgba(15, 27, 45, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 27, 45, 0.08);
+  --shadow-lg: 0 8px 24px rgba(15, 27, 45, 0.10);
+}
+
+/* -----------------------------------------------------------------------------
+   5. TYPOGRAPHY TOKENS — English + Khmer support
+   Font stack reuses the existing Inter web font and adds Noto Sans Khmer /
+   Kantumruy Pro so Khmer text renders with a readable, consistent typeface.
+   (Fonts are loaded via <link> in index.html, consistent with the existing
+   Login page approach.)
+   -------------------------------------------------------------------------- */
+:root {
+  --font-sans: 'Inter', 'Noto Sans Khmer', 'Kantumruy Pro', system-ui,
+    -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Font sizes */
+  --font-size-display: 2.5rem;   /* 40px */
+  --font-size-h1: 2rem;          /* 32px */
+  --font-size-h2: 1.5rem;        /* 24px */
+  --font-size-h3: 1.25rem;       /* 20px */
+  --font-size-h4: 1.125rem;      /* 18px */
+  --font-size-body-lg: 1.125rem; /* 18px */
+  --font-size-body: 1rem;        /* 16px */
+  --font-size-body-sm: 0.875rem; /* 14px */
+  --font-size-caption: 0.75rem;  /* 12px */
+  --font-size-label: 0.8125rem;  /* 13px */
+
+  /* Line heights */
+  --line-height-display: 1.15;
+  --line-height-h1: 1.2;
+  --line-height-h2: 1.3;
+  --line-height-h3: 1.4;
+  --line-height-h4: 1.4;
+  --line-height-body-lg: 1.6;
+  --line-height-body: 1.6;
+  --line-height-body-sm: 1.5;
+  --line-height-caption: 1.4;
+  --line-height-label: 1.4;
+
+  /* Font weights */
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Composite typography shorthands (usage: font: var(--text-display);) */
+  --text-display: var(--font-weight-bold) var(--font-size-display) / var(--line-height-display) var(--font-sans);
+  --text-h1: var(--font-weight-bold) var(--font-size-h1) / var(--line-height-h1) var(--font-sans);
+  --text-h2: var(--font-weight-semibold) var(--font-size-h2) / var(--line-height-h2) var(--font-sans);
+  --text-h3: var(--font-weight-semibold) var(--font-size-h3) / var(--line-height-h3) var(--font-sans);
+  --text-h4: var(--font-weight-semibold) var(--font-size-h4) / var(--line-height-h4) var(--font-sans);
+  --text-body-lg: var(--font-weight-regular) var(--font-size-body-lg) / var(--line-height-body-lg) var(--font-sans);
+  --text-body: var(--font-weight-regular) var(--font-size-body) / var(--line-height-body) var(--font-sans);
+  --text-body-sm: var(--font-weight-regular) var(--font-size-body-sm) / var(--line-height-body-sm) var(--font-sans);
+  --text-caption: var(--font-weight-medium) var(--font-size-caption) / var(--line-height-caption) var(--font-sans);
+  --text-label: var(--font-weight-semibold) var(--font-size-label) / var(--line-height-label) var(--font-sans);
+}
+
+/* -----------------------------------------------------------------------------
+   6. Z-INDEX TOKENS — Simple, predictable stacking scale
+   -------------------------------------------------------------------------- */
+:root {
+  --z-base: 1;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+}
+
+/* -----------------------------------------------------------------------------
+   7. TRANSITION TOKENS — Small motion foundation (no animations added yet)
+   -------------------------------------------------------------------------- */
+:root {
+  --transition-fast: 120ms ease;
+  --transition-normal: 200ms ease;
+  --transition-slow: 320ms ease;
+}
+
+/* -----------------------------------------------------------------------------
+   8. BREAKPOINT TOKENS — Reference values for responsive layouts
+   (CSS custom properties cannot be used directly inside media queries, but
+   these document the canonical scale for the project's responsive code.)
+   -------------------------------------------------------------------------- */
+:root {
+  --bp-mobile: 480px;   /* phones */
+  --bp-tablet: 768px;   /* tablets */
+  --bp-laptop: 1024px;  /* small laptops */
+  --bp-desktop: 1280px; /* desktops */
+  --bp-large: 1536px;   /* large desktops */
+
+  /* Layout helper tokens (shared grid/section rhythm) */
+  --grid-min: 260px;        /* min column width for auto-fit card grids */
+  --grid-gap: var(--space-6);
+  --content-max: 1600px;    /* max readable width for content-heavy pages */
+  --header-height: 80px;    /* top header + sidebar brand height (aligned) */
+
+  /* ===========================================================================
+     GLOBAL PAGE LAYOUT SYSTEM TOKENS (Phase 20 — one layout language)
+     Centralized rhythm so every page shares identical spacing/alignment.
+     =========================================================================== */
+
+  /* Vertical page rhythm */
+  --space-page: var(--space-7);     /* top/bottom breathing room of a page */
+  --space-section: var(--space-7);  /* gap between major page sections */
+  --space-content: var(--space-6);  /* base content padding inside a page */
+
+  /* Grid system gaps (single source of truth for all card/content grids) */
+  --layout-gap: var(--space-6);     /* gap between content-grid columns/rows */
+  --card-gap: var(--space-6);       /* gap between cards in a grid */
+  --section-gap: var(--space-7);    /* gap between stacked sections */
+
+  /* Grid columns baseline (12-col system for intentional spans) */
+  --grid-cols: 12;
+
+  /* Consistent width strategy — all pages align to these boundaries */
+  --page-max: var(--content-max);
+  --page-pad: var(--space-6);       /* horizontal page padding baseline */
+}
+
+/* -----------------------------------------------------------------------------
+   9. DARK MODE PREPARATION
+   Only tokens are overridden. No component markup or layout is changed.
+   Enable later by setting <html data-theme="dark">.
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] {
+  /* Surfaces & Background */
+  --color-bg: #0B1220;
+  --color-surface: #131C2E;
+  --color-surface-secondary: #1B263B;
+  --color-surface-tertiary: #243049;
+
+  /* Text */
+  --color-text-primary: #E6ECF5;
+  --color-text-secondary: #A9B6C9;
+  --color-text-muted: #6E7E96;
+  --color-text-disabled: #4A586E;
+
+  /* Borders */
+  --color-border: #243049;
+  --color-border-strong: #33425E;
+  --color-border-soft: #1B263B;
+
+  /* Soft status backgrounds tuned for dark surfaces */
+  --color-primary-soft: #1B2748;
+  --color-secondary-soft: #1B263B;
+  --color-success-soft: #122C1D;
+  --color-warning-soft: #2E2410;
+  --color-danger-soft: #2E1517;
+  --color-info-soft: #10283A;
+
+  /* Sidebar */
+  --color-sidebar-bg: #0B1220;
+  --color-sidebar-text: #A9B6C9;
+  --color-sidebar-hover: #1B263B;
+
+  /* Navbar */
+  --color-navbar-bg: #131C2E;
+  --color-navbar-border: #243049;
+
+  /* Shadows tuned for dark surfaces */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.40);
+
+  /* Primary interactions tuned brighter so they stay accessible on dark
+     surfaces while preserving the navy brand identity. */
+  --color-primary-hover: #3A5BC7;
+  --color-primary-active: #456BDB;
+}

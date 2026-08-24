@@ -1,0 +1,174 @@
+<?php
+
+namespace App\Http\Controllers\Manager;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\ProductResource;
+use App\Models\Category;
+use App\Models\Inventory;
+use App\Models\Product;
+use Illuminate\Http\Request;
+
+class ProductController extends Controller
+{
+    protected array $relations = ['category', 'brand', 'supplier', 'inventory'];
+
+    public function index(Request $request)
+    {
+        $query = Product::with($this->relations);
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('sku', 'like', '%' . $search . '%')
+                  ->orWhere('barcode', 'like', '%' . $search . '%');
+            });
+        }
+
+        if ($request->filled('category')) {
+            $query->whereHas('category', fn ($q) => $q->where('name', $request->category));
+        }
+
+        if ($request->filled('status')) {
+            if ($request->status === 'Inactive') {
+                $query->where('is_active', false);
+            } else {
+                $query->where('is_active', true);
+            }
+        }
+
+        if ($request->filled('is_active')) {
+            $query->where('is_active', $request->boolean('is_active'));
+        }
+
+        $sort = $request->input('sort_by', 'id');
+        $dir = strtolower($request->input('sort_dir', 'asc'));
+        $allowed = ['id', 'name', 'unit_price', 'cost_price', 'reorder_level', 'created_at'];
+        if (! in_array($sort, $allowed)) {
+            $sort = 'id';
+        }
+        if (! in_array($dir, ['asc', 'desc'])) {
+            $dir = 'asc';
+        }
+        $query->orderBy($sort, $dir);
+
+        $perPage = $request->integer('per_page', 15);
+
+        return ProductResource::collection(
+            $query->paginate($perPage)
+        );
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'sku' => 'nullable|string|unique:products,sku',
+            'description' => 'nullable|string',
+            'category' => 'nullable|string',
+            'price' => 'required|numeric|min:0',
+            'cost' => 'nullable|numeric|min:0',
+            'stock' => 'nullable|integer|min:0',
+            'min' => 'nullable|integer|min:0',
+            'status' => 'nullable|string',
+        ]);
+
+        $payload = $this->mapInput($data);
+        $product = Product::create($payload);
+
+        if (array_key_exists('stock', $data)) {
+            Inventory::updateOrCreate(
+                ['product_id' => $product->id],
+                [
+                    'quantity' => $data['stock'],
+                    'reorder_level' => $data['min'] ?? 0,
+                    'reserved_quantity' => 0,
+                ]
+            );
+        }
+
+        return (new ProductResource($product->load($this->relations)))
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    public function show(Product $product)
+    {
+        return new ProductResource($product->load($this->relations));
+    }
+
+    public function update(Request $request, Product $product)
+    {
+        $data = $request->validate([
+            'name' => 'sometimes|required|string|max:255',
+            'sku' => 'nullable|string|unique:products,sku,' . $product->id,
+            'description' => 'nullable|string',
+            'category' => 'nullable|string',
+            'price' => 'sometimes|required|numeric|min:0',
+            'cost' => 'nullable|numeric|min:0',
+            'stock' => 'nullable|integer|min:0',
+            'min' => 'nullable|integer|min:0',
+            'status' => 'nullable|string',
+        ]);
+
+        $payload = $this->mapInput($data, $product);
+        $product->update($payload);
+
+        if (array_key_exists('stock', $data)) {
+            Inventory::updateOrCreate(
+                ['product_id' => $product->id],
+                [
+                    'quantity' => $data['stock'],
+                    'reorder_level' => $data['min'] ?? $product->reorder_level ?? 0,
+                    'reserved_quantity' => 0,
+                ]
+            );
+        }
+
+        return new ProductResource($product->load($this->relations));
+    }
+
+    public function destroy(Product $product)
+    {
+        $product->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Product deleted',
+            'data' => ['id' => $product->id],
+        ]);
+    }
+
+    protected function mapInput(array $data, ?Product $product = null): array
+    {
+        $mapped = [];
+
+        if (isset($data['name'])) {
+            $mapped['name'] = $data['name'];
+        }
+        if (array_key_exists('sku', $data)) {
+            $mapped['sku'] = $data['sku'];
+        }
+        if (array_key_exists('description', $data)) {
+            $mapped['description'] = $data['description'];
+        }
+        if (! empty($data['category'])) {
+            $mapped['category_id'] = optional(Category::where('name', $data['category'])->first())->id;
+        }
+        if (isset($data['price'])) {
+            $mapped['unit_price'] = $data['price'];
+        }
+        if (array_key_exists('cost', $data)) {
+            $mapped['cost_price'] = $data['cost'];
+        }
+        if (array_key_exists('min', $data)) {
+            $mapped['reorder_level'] = $data['min'];
+        }
+        if (isset($data['status'])) {
+            $mapped['is_active'] = $data['status'] !== 'Inactive';
+        }
+
+        return $mapped;
+    }
+}

@@ -1,0 +1,614 @@
+/* =============================================================================
+   Smart Business System — Drag & Drop (Phase 19)
+   Reusable, dependency-free drag interactions built on native HTML5 DnD and
+   keyboard-accessible controls. All values use the existing design tokens.
+   ========================================================================== */
+
+/* -----------------------------------------------------------------------------
+   SORTABLE GRID (dashboard widgets, lists)
+   -------------------------------------------------------------------------- */
+.sortable-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.sortable-item {
+  position: relative;
+  border-radius: var(--radius-lg);
+  transition: box-shadow var(--transition-fast), opacity var(--transition-fast);
+}
+
+.sortable-item.is-dragging {
+  opacity: 0.5;
+}
+
+.sortable-item.is-over {
+  box-shadow: inset 0 3px 0 0 var(--color-primary);
+}
+
+.sortable-grid--enabled .sortable-item {
+  outline: 1px dashed transparent;
+  outline-offset: 4px;
+  transition: outline-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.sortable-grid--enabled .sortable-item:hover {
+  outline-color: var(--color-border-strong);
+}
+
+/* KPI grid: 3 x 2 on desktop, 2 x 3 on tablet, 1 x 6 on mobile.
+   Defined with higher specificity than `.sortable-grid` so it overrides the
+   default flex-column baseline. */
+.sortable-grid.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  align-items: stretch;
+}
+
+@media (max-width: 1024px) {
+  .sortable-grid.kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .sortable-grid.kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Drag affordances are hidden until the card is hovered or focused, so the
+   dashboard stays clean by default. */
+.sortable-handle,
+.sortable-move {
+  opacity: 0;
+  transition: opacity var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.sortable-item:hover .sortable-handle,
+.sortable-item:focus-within .sortable-handle,
+.sortable-item:hover .sortable-move,
+.sortable-item:focus-within .sortable-move {
+  opacity: 1;
+}
+
+.sortable-handle {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-secondary);
+  color: var(--color-text-muted);
+  cursor: grab;
+  user-select: none;
+}
+
+.sortable-handle:active {
+  cursor: grabbing;
+}
+
+/* Within the KPI grid the handles float just above the card's top edge so
+   they never cover the card label or icon. */
+.kpi-grid .sortable-handle {
+  top: -14px;
+  left: 14px;
+}
+
+.sortable-move {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 2;
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.kpi-grid .sortable-move {
+  top: -14px;
+  right: 14px;
+}
+
+.sortable-move-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+  transition: border-color var(--transition-fast), color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.sortable-move-btn:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.sortable-move-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* -----------------------------------------------------------------------------
+   KANBAN BOARD
+   -------------------------------------------------------------------------- */
+.kanban {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(260px, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+  overflow-x: auto;
+  padding-bottom: var(--space-3);
+}
+
+.kanban-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface-secondary);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.kanban-col.is-over {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.kanban-col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
+}
+
+.kanban-col-title {
+  font: var(--text-label);
+  color: var(--color-text-secondary);
+}
+
+.kanban-col-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-tertiary);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+}
+
+.kanban-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 80px;
+}
+
+.kanban-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-3) var(--space-4);
+  cursor: grab;
+  transition: box-shadow var(--transition-fast), border-color var(--transition-fast),
+    opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.kanban-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.kanban-card.is-dragging {
+  opacity: 0.5;
+  cursor: grabbing;
+}
+
+.kanban-card-title {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.kanban-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-secondary);
+}
+
+.kanban-empty {
+  padding: var(--space-5);
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-body-sm);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+/* -----------------------------------------------------------------------------
+   FILE DROPZONE
+   -------------------------------------------------------------------------- */
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-7);
+  text-align: center;
+  background: var(--color-surface-secondary);
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.dropzone:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.dropzone.is-dragover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.dropzone-icon {
+  color: var(--color-primary);
+}
+
+.dropzone-hint {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-muted);
+}
+
+.dropzone-input {
+  display: none;
+}
+
+.dropzone-files {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  width: 100%;
+}
+
+.dropzone-file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.dropzone-preview {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--color-surface-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  overflow: hidden;
+}
+
+.dropzone-file-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dropzone-file-name {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropzone-file-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--font-size-caption);
+  color: var(--color-text-muted);
+}
+
+.dropzone-progress {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-tertiary);
+  overflow: hidden;
+}
+
+.dropzone-progress-bar {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  transition: width var(--transition-normal);
+}
+
+.dropzone-progress-bar.is-success {
+  background: var(--color-success);
+}
+
+.dropzone-progress-bar.is-error {
+  background: var(--color-danger);
+}
+
+.dropzone-file-remove {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.dropzone-file-remove:hover {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+.dropzone-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: var(--font-weight-medium);
+}
+
+.dropzone-status.is-success {
+  color: var(--color-success);
+}
+
+.dropzone-status.is-error {
+  color: var(--color-danger);
+}
+
+/* -----------------------------------------------------------------------------
+   SEGMENTED VIEW TOGGLE (Table / Board)
+   -------------------------------------------------------------------------- */
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--color-surface-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.segmented button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  height: 32px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.segmented button:hover {
+  background: var(--color-surface-tertiary);
+}
+
+.segmented button.is-active {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 767px) {
+  .kanban {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   DASHBOARD WIDGET DRAG & DROP (inline, no customize mode)
+   Handles appear only on hover/focus. Only the handle initiates a drag, so
+   card content (buttons, links, charts, tables) keeps working normally.
+   -------------------------------------------------------------------------- */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--dash-cols, 6), 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.dashboard-grid + .dashboard-grid {
+  margin-top: var(--space-6);
+}
+
+.dashboard-grid--kpi {
+  --dash-cols: 6;
+}
+@media (max-width: 1280px) {
+  .dashboard-grid--kpi {
+    --dash-cols: 3;
+  }
+}
+@media (max-width: 640px) {
+  .dashboard-grid--kpi {
+    --dash-cols: 2;
+  }
+}
+
+.dashboard-grid--main {
+  --dash-cols: 6;
+}
+@media (max-width: 1024px) {
+  .dashboard-grid--main {
+    --dash-cols: 1;
+  }
+}
+
+.dashboard-grid__item {
+  grid-column: span var(--span, 1);
+  min-width: 0;
+}
+
+@media (max-width: 1024px) {
+  .dashboard-grid--main .dashboard-grid__item {
+    grid-column: auto;
+  }
+}
+
+.dashboard-widget {
+  position: relative;
+}
+
+.dashboard-widget__handle {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: grab;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity var(--transition-fast), transform var(--transition-fast),
+    color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+  pointer-events: none;
+  touch-action: none; /* handle is the drag target; never scrolls the page */
+}
+
+.dashboard-widget:hover .dashboard-widget__handle,
+.dashboard-widget:focus-within .dashboard-widget__handle,
+.dashboard-widget__handle:focus-visible {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.dashboard-widget__handle:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.dashboard-widget__handle:active {
+  cursor: grabbing;
+}
+
+.dashboard-widget__handle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Reserve room at the top-right so the hover handle never overlaps a card's
+   title, action button or KPI icon. */
+.dashboard-widget .card-header {
+  padding-right: 48px;
+}
+.dashboard-widget .stat-card-top {
+  padding-right: 40px;
+}
+
+body.is-dragging-widget {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.dashboard-drag-preview {
+  position: fixed;
+  z-index: var(--z-modal);
+  pointer-events: none;
+  opacity: 0.97;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+.dashboard-drag-preview > * {
+  box-shadow: none !important;
+  border-color: var(--color-border) !important;
+}
+
+.dashboard-grid__indicator {
+  display: flex;
+}
+
+.dashboard-drop-indicator {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed var(--color-primary);
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-soft);
+  min-height: 56px;
+}
+
+.dashboard-drop-indicator__label {
+  font: var(--text-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-widget__handle {
+    transition: none;
+  }
+}
