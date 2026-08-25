@@ -1,3 +1,57 @@
-﻿// en/manager translations
-export default {};
-
+﻿export default {
+  title: 'Manager Dashboard',
+  viewReports: 'View Reports',
+  kpi: {
+    totalSales: 'Total Sales',
+    revenue: 'Revenue',
+    orders: 'Orders',
+    customers: 'Customers',
+    products: 'Products',
+    lowStock: 'Low Stock',
+    thisPeriod: 'This period',
+    activeCatalog: 'Active catalog',
+    needsAttention: 'Needs attention',
+  },
+  salesTrend: {
+    title: 'Sales Trend',
+    description: 'Sales performance over time',
+  },
+  topProducts: {
+    title: 'Top Products',
+    description: 'Best sellers by revenue',
+    product: 'Product',
+    sku: 'SKU',
+    sold: 'Sold',
+    revenue: 'Revenue',
+  },
+  recentOrders: {
+    title: 'Recent Orders',
+    description: 'Latest customer transactions',
+    order: 'Order',
+    customer: 'Customer',
+    date: 'Date',
+    amount: 'Amount',
+    status: 'Status',
+    emptyTitle: 'No orders yet',
+    emptyDesc: 'Orders will appear here.',
+    viewDetails: 'View details',
+  },
+  lowStock: {
+    title: 'Low Stock Alerts',
+    description: 'Products that need replenishment',
+    product: 'Product',
+    sku: 'SKU',
+    stock: 'Stock',
+    status: 'Status',
+    outOfStock: 'Out of Stock',
+    lowStock: 'Low Stock',
+    emptyTitle: 'All stocked up',
+    emptyDesc: 'No low-stock items.',
+  },
+  insights: {
+    title: 'Business Insights',
+    description: 'AI-generated recommendations',
+    emptyTitle: 'No insights available right now.',
+  },
+  viewAll: 'View All',
+};

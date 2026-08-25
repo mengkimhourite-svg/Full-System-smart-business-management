@@ -12,11 +12,16 @@ use Illuminate\Support\Facades\DB;
 
 class InventoryController extends Controller
 {
-    protected array $relations = ['product', 'product.category'];
+    /**
+     * Eager-load with only columns needed by InventoryResource.
+     * InventoryResource needs: product.name, product.sku, product.category.name
+     */
+    protected array $relations = ['product:id,name,sku,category_id', 'product.category:id,name'];
 
     public function index(Request $request)
     {
-        $query = Inventory::with($this->relations);
+        $query = Inventory::with($this->relations)
+            ->select('id', 'product_id', 'quantity', 'reorder_level', 'reserved_quantity', 'last_counted_at');
 
         if ($request->filled('product_id')) {
             $query->where('product_id', $request->product_id);
@@ -298,7 +303,7 @@ class InventoryController extends Controller
 
     public function movements(Request $request)
     {
-        $query = StockMovement::with(['product', 'user']);
+        $query = StockMovement::with(['product:id,name,sku', 'user:id,name']);
 
         if ($request->filled('product_id')) {
             $query->where('product_id', $request->product_id);
@@ -320,6 +325,7 @@ class InventoryController extends Controller
     public function lowStock(Request $request)
     {
         $query = Inventory::with($this->relations)
+            ->select('id', 'product_id', 'quantity', 'reorder_level', 'reserved_quantity')
             ->whereColumn('quantity', '<=', 'reorder_level');
 
         if ($request->filled('search')) {

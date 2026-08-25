@@ -1,3 +1,61 @@
-﻿// en/ai translations
-export default {};
-
+﻿export default {
+  title: 'AI Dashboard',
+  subtitle: 'AI-powered business insights and predictions',
+  tabs: {
+    dashboard: 'Dashboard',
+    salesPrediction: 'Sales Prediction',
+    inventoryPrediction: 'Inventory Prediction',
+    customerInsights: 'Customer Insights',
+    recommendations: 'Recommendations',
+    chat: 'AI Chat',
+  },
+  dashboard: {
+    title: 'AI Overview',
+    description: 'Summary of AI-generated insights',
+  },
+  salesPrediction: {
+    title: 'Sales Prediction',
+    description: 'Forecast future sales based on historical data',
+    period: 'Prediction Period',
+    accuracy: 'Model Accuracy',
+    confidence: 'Confidence Level',
+  },
+  inventoryPrediction: {
+    title: 'Inventory Prediction',
+    description: 'Predict stock requirements and reorder points',
+    reorderPoint: 'Reorder Point',
+    suggestedOrder: 'Suggested Order Quantity',
+    daysUntilStockout: 'Days Until Stockout',
+  },
+  customerInsights: {
+    title: 'Customer Insights',
+    description: 'Understand customer behavior and segments',
+    totalCustomers: 'Total Customers',
+    newCustomers: 'New Customers',
+    retentionRate: 'Retention Rate',
+    avgOrderValue: 'Avg Order Value',
+  },
+  recommendations: {
+    title: 'Recommendations',
+    description: 'AI-generated business recommendations',
+    priority: 'Priority',
+    high: 'High',
+    medium: 'Medium',
+    low: 'Low',
+    category: 'Category',
+    impact: 'Expected Impact',
+  },
+  chat: {
+    title: 'AI Chat',
+    subtitle: 'Ask questions about your business data',
+    placeholder: 'Type your question…',
+    send: 'Send',
+    thinking: 'Thinking…',
+    noMessages: 'No messages yet. Ask a question to get started.',
+    error: 'Sorry, something went wrong. Please try again.',
+  },
+  loading: 'Loading AI data…',
+  errorTitle: 'AI unavailable',
+  errorDesc: 'Could not load AI insights.',
+  refresh: 'Refresh',
+};

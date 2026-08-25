@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Table from '../../components/common/Table.jsx';
@@ -30,6 +31,7 @@ const CATEGORY_OPTIONS = EXPENSE_CATEGORIES.map((c) => ({
 }));
 
 export default function Expenses() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
@@ -78,7 +80,7 @@ export default function Expenses() {
   const columns = [
     {
       key: 'title',
-      header: 'Title',
+      header: t('columns.title'),
       render: (v, row) => (
         <div>
           <div style={{ fontWeight: 'var(--font-weight-medium)' }}>{v}</div>
@@ -92,22 +94,22 @@ export default function Expenses() {
     },
     {
       key: 'category',
-      header: 'Category',
+      header: t('columns.category'),
       render: (v) => <Badge variant={expenseCategoryVariant(v)}>{v}</Badge>,
     },
     {
       key: 'amount',
-      header: 'Amount',
+      header: t('columns.amount'),
       render: (v) => formatCurrency(v),
     },
     {
       key: 'date',
-      header: 'Date',
+      header: t('columns.date'),
       render: (v) => v,
     },
     {
       key: 'action',
-      header: 'Actions',
+      header: t('columns.actions'),
       headerClassName: 'actions-col',
       className: 'actions-col',
       render: (_, row) => (
@@ -133,27 +135,27 @@ export default function Expenses() {
   return (
     <div>
       <PageHeader
-        title="Expenses"
+        title={t('title')}
         
         actions={
           <Button leftIcon={<Icon name="reports" size={18} />} onClick={() => navigate('/expenses/create')}>
-            Add Expense
+            {t('addExpense')}
           </Button>
         }
       />
 
       <div className="stat-grid">
         <StatCard
-          label="Total Expenses"
+          label={t('totalExpenses')}
           value={formatCurrency(totalExpenses)}
           icon="reports"
           hint={`${filtered.length} entr${filtered.length === 1 ? 'y' : 'ies'}`}
         />
         <StatCard
-          label="Average Expense"
+          label={t('averageExpense')}
           value={formatCurrency(avgExpense)}
           icon="products"
-          hint="Per entry (filtered)"
+          hint={t('perEntry')}
         />
       </div>
 
@@ -166,7 +168,7 @@ export default function Expenses() {
       <div className="page-toolbar">
         <div className="toolbar-field">
           <Input
-            placeholder="Search title, category, or note…"
+            placeholder={t('search')}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -176,7 +178,7 @@ export default function Expenses() {
         </div>
         <div className="toolbar-field--sm">
           <Select
-            placeholder="Category"
+            placeholder={t('category')}
             options={CATEGORY_OPTIONS}
             value={category}
             onChange={(e) => {
@@ -186,13 +188,13 @@ export default function Expenses() {
           />
         </div>
         <div className="toolbar-field--sm">
-          <Input type="date" label="From" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} />
+          <Input type="date" label={t('from')} value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} />
         </div>
         <div className="toolbar-field--sm">
-          <Input type="date" label="To" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} />
+          <Input type="date" label={t('to')} value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} />
         </div>
         <Button variant="ghost" onClick={resetFilters}>
-          Reset
+          {t('reset')}
         </Button>
       </div>
 
@@ -203,8 +205,8 @@ export default function Expenses() {
         emptyState={
           <EmptyState
             icon={<Icon name="reports" size={36} />}
-            title="No expenses found"
-            description="Adjust your search or filters, or add a new expense."
+            title={t('noExpenses')}
+            description={t('noExpensesDesc')}
           />
         }
       />
@@ -213,13 +215,13 @@ export default function Expenses() {
 
       <ConfirmModal
         open={!!deleteTarget}
-        title="Delete Expense"
+        title={t('deleteExpense')}
         message={
           deleteTarget
-            ? `Are you sure you want to delete "${deleteTarget.title}"? This action cannot be undone.`
+            ? t('deleteConfirm', { name: deleteTarget.title })
             : ''
         }
-        confirmLabel="Delete"
+        confirmLabel={t('delete')}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
       />

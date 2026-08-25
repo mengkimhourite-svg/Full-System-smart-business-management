@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import StatCard from '../../components/common/StatCard.jsx';
 import Card from '../../components/common/Card.jsx';
@@ -20,6 +21,7 @@ import { getInventory } from '../../services/inventoryApi.js';
 
 export default function StaffDashboard() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { data: products = [], loading: lp } = useAsync(() => getProducts(), []);
   const { data: customers = [], loading: lc } = useAsync(() => getCustomers(), []);
   const { data: orders = [], loading: lo } = useAsync(() => getOrders(), []);
@@ -29,67 +31,67 @@ export default function StaffDashboard() {
   const lowStock = inventory.filter((i) => i.stock !== undefined && i.stock <= (i.min ?? 20)).slice(0, 5);
 
   const orderColumns = [
-    { key: 'id', header: 'Order' },
-    { key: 'customer', header: 'Customer' },
-    { key: 'date', header: 'Date', render: (v) => formatDate(v) },
-    { key: 'total', header: 'Amount', render: (v) => formatCurrency(v) },
+    { key: 'id', header: t('columns.order') },
+    { key: 'customer', header: t('columns.customer') },
+    { key: 'date', header: t('columns.date'), render: (v) => formatDate(v) },
+    { key: 'total', header: t('columns.amount'), render: (v) => formatCurrency(v) },
     {
       key: 'action',
       header: '',
       render: (_, row) => (
-        <IconButton icon="eye" label="View details" onClick={() => navigate(`/staff/orders/${row.id}`)} />
+        <IconButton icon="eye" label={t('recentOrders.viewDetails')} onClick={() => navigate(`/staff/orders/${row.id}`)} />
       ),
     },
   ];
 
   const stockColumns = [
-    { key: 'name', header: 'Product' },
-    { key: 'sku', header: 'SKU' },
-    { key: 'stock', header: 'Stock' },
+    { key: 'name', header: t('columns.product') },
+    { key: 'sku', header: t('columns.sku') },
+    { key: 'stock', header: t('columns.stock') },
   ];
 
   return (
     <div>
       <PageHeader
-        title="Staff Workspace"
+        title={t('title')}
         
         actions={
           <Button variant="outline" onClick={() => navigate('/staff/products')}>
-            Browse Products
+            {t('browseProducts')}
           </Button>
         }
       />
 
       <div className="stat-grid stat-grid--4">
-        <StatCard label="Products" value={products.length} icon="products" hint="Catalog items" loading={lp} />
-        <StatCard label="Customers" value={customers.length} icon="customers" hint="Records" loading={lc} />
-        <StatCard label="Orders" value={orders.length} icon="sales" hint="All orders" loading={lo} />
-        <StatCard label="Inventory Items" value={inventory.length} icon="inventory" hint="Stock records" loading={li} />
+        <StatCard label={t('products')} value={products.length} icon="products" hint={t('catalogItems')} loading={lp} />
+        <StatCard label={t('customers')} value={customers.length} icon="customers" hint={t('records')} loading={lc} />
+        <StatCard label={t('orders')} value={orders.length} icon="sales" hint={t('allOrders')} loading={lo} />
+        <StatCard label={t('inventoryItems')} value={inventory.length} icon="inventory" hint={t('stockRecords')} loading={li} />
       </div>
 
       <ContentGrid>
         <GridItem span={7}>
-          <Card title="Recent Orders" description="Latest transactions">
+          <Card title={t('recentOrders.title')} description={t('recentOrders.description')}>
             {lo ? (
               <Loading variant="block" />
             ) : (
               <Table
                 columns={orderColumns}
                 data={recentOrders}
-                emptyState={<EmptyState icon={<Icon name="sales" size={32} />} title="No orders yet" />}
+                emptyState={<EmptyState icon={<Icon name="sales" size={32} />} title={t('recentOrders.emptyTitle')} />}
               />
             )}
           </Card>
         </GridItem>
         <GridItem span={5}>
-          <Card title="Low Stock Watch" description="Items at or below threshold">
+          <Card title={t('lowStock.title')} description={t('lowStock.description')}>
             {li ? (
               <Loading variant="block" />
             ) : (
               <Table
                 columns={stockColumns}
                 data={lowStock}
-                emptyState={<EmptyState icon={<Icon name="inventory" size={32} />} title="All stocked up" />}
+                emptyState={<EmptyState icon={<Icon name="inventory" size={32} />} title={t('lowStock.emptyTitle')} />}
               />
             )}
           </Card>

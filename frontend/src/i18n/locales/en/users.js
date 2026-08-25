@@ -1,0 +1,21 @@
+export default {
+  title: 'Users',
+  addUser: 'Add User',
+  search: 'Search name or email\u2026',
+  role: 'Role',
+  status: 'Status',
+  reset: 'Reset',
+  noUsers: 'No users found',
+  noUsersDesc: 'Adjust your search or filters, or add a new user.',
+  deleteUser: 'Delete User',
+  deleteConfirm: 'Are you sure you want to delete "{{name}}"? This action cannot be undone.',
+  delete: 'Delete',
+  deleteFailed: 'Delete failed.',
+  columns: {
+    user: 'User',
+    role: 'Role',
+    status: 'Status',
+    created: 'Created',
+    actions: 'Actions',
+  },
+};

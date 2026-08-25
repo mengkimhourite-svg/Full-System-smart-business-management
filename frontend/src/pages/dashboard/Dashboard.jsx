@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import StatCard from '../../components/common/StatCard.jsx';
@@ -31,21 +32,21 @@ const KPI_ORDER_DEFAULT = ['kpi-sales', 'kpi-revenue', 'kpi-orders', 'kpi-custom
 const MAIN_ORDER_DEFAULT = ['sales', 'insights', 'top', 'orders', 'lowstock'];
 const DEFAULT_LAYOUT = { kpi: KPI_ORDER_DEFAULT, main: MAIN_ORDER_DEFAULT };
 
-const KPI_LABELS = {
-  'kpi-sales': 'Total Sales',
-  'kpi-revenue': 'Revenue',
-  'kpi-orders': 'Orders',
-  'kpi-customers': 'Customers',
-  'kpi-products': 'Products',
-  'kpi-lowstock': 'Low Stock',
+const KPI_KEYS = {
+  'kpi-sales': 'totalSales',
+  'kpi-revenue': 'revenue',
+  'kpi-orders': 'orders',
+  'kpi-customers': 'customers',
+  'kpi-products': 'products',
+  'kpi-lowstock': 'lowStock',
 };
 
-const MAIN_LABELS = {
-  sales: 'Sales Trend',
-  insights: 'AI Business Insights',
-  top: 'Top Products',
-  orders: 'Recent Orders',
-  lowstock: 'Low Stock Alerts',
+const MAIN_KEYS = {
+  sales: 'salesTrend.title',
+  insights: 'insights.title',
+  top: 'topProducts.title',
+  orders: 'recentOrders.title',
+  lowstock: 'lowStock.title',
 };
 
 const MAIN_SPANS = {
@@ -71,6 +72,7 @@ function SkeletonKpi() {
 export default function Dashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [layout, setLayout] = useState(DEFAULT_LAYOUT);
 
   const { data: summary, loading, refetch: refetchSummary } = useAsync(() => getDashboardSummary(), []);
@@ -110,41 +112,41 @@ export default function Dashboard() {
   };
 
   const orderColumns = [
-    { key: 'id', header: 'Order' },
-    { key: 'customer', header: 'Customer' },
-    { key: 'date', header: 'Date', render: (v) => formatDate(v) },
-    { key: 'total', header: 'Amount', render: (v) => formatCurrency(v) },
+    { key: 'id', header: t('dashboard.recentOrders.order') },
+    { key: 'customer', header: t('dashboard.recentOrders.customer') },
+    { key: 'date', header: t('dashboard.recentOrders.date'), render: (v) => formatDate(v) },
+    { key: 'total', header: t('dashboard.recentOrders.amount'), render: (v) => formatCurrency(v) },
     {
       key: 'status',
-      header: 'Status',
+      header: t('dashboard.recentOrders.status'),
       render: (v) => <Badge variant={statusVariant(v)}>{v}</Badge>,
     },
     {
       key: 'action',
       header: '',
       render: (_, row) => (
-        <IconButton icon="eye" label="View details" onClick={() => navigate(`/orders/${row.id}`)} />
+        <IconButton icon="eye" label={t('dashboard.recentOrders.viewDetails')} onClick={() => navigate(`/orders/${row.id}`)} />
       ),
     },
   ];
 
   const topColumns = [
-    { key: 'name', header: 'Product' },
-    { key: 'sku', header: 'SKU' },
-    { key: 'sold', header: 'Sold' },
-    { key: 'revenue', header: 'Revenue', render: (v) => formatCurrency(v) },
+    { key: 'name', header: t('dashboard.topProducts.product') },
+    { key: 'sku', header: t('dashboard.topProducts.sku') },
+    { key: 'sold', header: t('dashboard.topProducts.sold') },
+    { key: 'revenue', header: t('dashboard.topProducts.revenue'), render: (v) => formatCurrency(v) },
   ];
 
   const lowStockColumns = [
-    { key: 'name', header: 'Product' },
-    { key: 'sku', header: 'SKU' },
-    { key: 'current', header: 'Stock' },
+    { key: 'name', header: t('dashboard.lowStock.product') },
+    { key: 'sku', header: t('dashboard.lowStock.sku') },
+    { key: 'current', header: t('dashboard.lowStock.stock') },
     {
       key: 'status',
-      header: 'Status',
+      header: t('dashboard.lowStock.status'),
       render: (_, row) => (
         <Badge variant={row.current === 0 ? 'danger' : 'warning'}>
-          {row.current === 0 ? 'Out of Stock' : 'Low Stock'}
+          {row.current === 0 ? t('dashboard.lowStock.outOfStock') : t('dashboard.lowStock.lowStock')}
         </Badge>
       ),
     },
@@ -152,51 +154,51 @@ export default function Dashboard() {
 
   const kpiCards = {
     'kpi-sales': (
-      <StatCard cardId="kpi-sales" label="Total Sales" value={formatCurrency(totals.totalSales)} icon="reports" trend="+12.4%" trendVariant="success" />
+      <StatCard cardId="kpi-sales" label={t('dashboard.kpi.totalSales')} value={formatCurrency(totals.totalSales)} icon="reports" trend="+12.4%" trendVariant="success" />
     ),
     'kpi-revenue': (
-      <StatCard cardId="kpi-revenue" label="Revenue" value={formatCurrency(totals.totalSales)} icon="sales" hint="This period" />
+      <StatCard cardId="kpi-revenue" label={t('dashboard.kpi.revenue')} value={formatCurrency(totals.totalSales)} icon="sales" hint={t('dashboard.kpi.thisPeriod')} />
     ),
     'kpi-orders': (
-      <StatCard cardId="kpi-orders" label="Orders" value={totals.totalOrders} icon="sales" trend="+5.1%" trendVariant="success" />
+      <StatCard cardId="kpi-orders" label={t('dashboard.kpi.orders')} value={totals.totalOrders} icon="sales" trend="+5.1%" trendVariant="success" />
     ),
     'kpi-customers': (
-      <StatCard cardId="kpi-customers" label="Customers" value={totals.totalCustomers} icon="customers" trend="+3.2%" trendVariant="info" />
+      <StatCard cardId="kpi-customers" label={t('dashboard.kpi.customers')} value={totals.totalCustomers} icon="customers" trend="+3.2%" trendVariant="info" />
     ),
     'kpi-products': (
-      <StatCard cardId="kpi-products" label="Products" value={totals.totalProducts} icon="products" hint="Active catalog" />
+      <StatCard cardId="kpi-products" label={t('dashboard.kpi.products')} value={totals.totalProducts} icon="products" hint={t('dashboard.kpi.activeCatalog')} />
     ),
     'kpi-lowstock': (
-      <StatCard cardId="kpi-lowstock" label="Low Stock" value={totals.lowStock} icon="inventory" trend="Needs attention" trendVariant="warning" />
+      <StatCard cardId="kpi-lowstock" label={t('dashboard.kpi.lowStock')} value={totals.lowStock} icon="inventory" trend={t('dashboard.kpi.needsAttention')} trendVariant="warning" />
     ),
   };
 
   const mainCards = {
     sales: (
-      <Card title="Sales Trend" description="Sales performance over time">
+      <Card title={t('dashboard.salesTrend.title')} description={t('dashboard.salesTrend.description')}>
         {salesLoading ? (
-          <Loading variant="block" text="Loading sales trend…" />
+          <Loading variant="block" text={t('dashboard.salesTrend.loading')} />
         ) : salesError ? (
           <EmptyState
             icon={<Icon name="alert" size={32} />}
-            title="Couldn't load sales data"
-            description="Something went wrong while fetching the trend."
+            title={t('dashboard.salesTrend.errorTitle')}
+            description={t('dashboard.salesTrend.errorDesc')}
             action={
               <Button size="sm" variant="outline" leftIcon={<Icon name="refresh" size={16} />} onClick={refetchSales}>
-                Retry
+                {t('common.retry')}
               </Button>
             }
           />
         ) : overview?.labels?.length ? (
           <LineChart
             labels={overview.labels}
-            series={[{ name: 'Sales', color: 'var(--color-primary)', values: overview.data || [] }]}
+            series={[{ name: t('dashboard.topProducts.revenue'), color: 'var(--color-primary)', values: overview.data || [] }]}
           />
         ) : (
           <EmptyState
             icon={<Icon name="reports" size={32} />}
-            title="No sales data"
-            description="No sales data available for this period."
+            title={t('dashboard.salesTrend.emptyTitle')}
+            description={t('dashboard.salesTrend.emptyDesc')}
           />
         )}
       </Card>
@@ -210,32 +212,32 @@ export default function Dashboard() {
               <Icon name="sparkles" size={20} />
             </span>
             <div className="ai-insights-titles">
-              <Typography variant="h3">AI Business Insights</Typography>
+              <Typography variant="h3">{t('dashboard.insights.title')}</Typography>
               <Typography variant="body-sm" color="muted">
-                Generated from your latest business data.
+                {t('dashboard.insights.subtitle')}
               </Typography>
             </div>
           </div>
         }
       >
         {insightsLoading ? (
-          <Loading variant="block" text="Analyzing your data…" />
+          <Loading variant="block" text={t('dashboard.insights.loading')} />
         ) : insightsError ? (
           <EmptyState
             icon={<Icon name="alert" size={32} />}
-            title="Insights unavailable"
-            description="We couldn't generate insights right now."
+            title={t('dashboard.insights.errorTitle')}
+            description={t('dashboard.insights.errorDesc')}
             action={
               <Button size="sm" variant="outline" leftIcon={<Icon name="refresh" size={16} />} onClick={refetchInsights}>
-                Retry
+                {t('common.retry')}
               </Button>
             }
           />
         ) : insights.length === 0 ? (
           <EmptyState
             icon={<Icon name="sparkles" size={32} />}
-            title="No insights yet"
-            description="Insights will appear here once more data is available."
+            title={t('dashboard.insights.emptyTitle')}
+            description={t('dashboard.insights.emptyDesc')}
           />
         ) : (
           <ul className="insights-list">
@@ -251,11 +253,11 @@ export default function Dashboard() {
     ),
     top: (
       <Card
-        title="Top Products"
-        description="Best sellers by revenue"
+        title={t('dashboard.topProducts.title')}
+        description={t('dashboard.topProducts.description')}
         action={
           <Button size="sm" variant="ghost" onClick={() => navigate('/products')}>
-            View All
+            {t('dashboard.viewAll')}
           </Button>
         }
       >
@@ -264,11 +266,11 @@ export default function Dashboard() {
     ),
     orders: (
       <Card
-        title="Recent Orders"
-        description="Latest customer transactions"
+        title={t('dashboard.recentOrders.title')}
+        description={t('dashboard.recentOrders.description')}
         action={
           <Button size="sm" variant="ghost" onClick={() => navigate('/orders')}>
-            View All
+            {t('dashboard.viewAll')}
           </Button>
         }
       >
@@ -277,18 +279,18 @@ export default function Dashboard() {
           data={recentOrders}
           loading={loading}
           emptyState={
-            <EmptyState icon={<Icon name="sales" size={32} />} title="No orders yet" description="Orders will appear here." />
+            <EmptyState icon={<Icon name="sales" size={32} />} title={t('dashboard.recentOrders.emptyTitle')} description={t('dashboard.recentOrders.emptyDesc')} />
           }
         />
       </Card>
     ),
     lowstock: (
       <Card
-        title="Low Stock Alerts"
-        description="Products that need replenishment"
+        title={t('dashboard.lowStock.title')}
+        description={t('dashboard.lowStock.description')}
         action={
           <Button size="sm" variant="ghost" onClick={() => navigate('/inventory')}>
-            View All
+            {t('dashboard.viewAll')}
           </Button>
         }
       >
@@ -297,7 +299,7 @@ export default function Dashboard() {
           data={lowStock}
           loading={loading}
           emptyState={
-            <EmptyState icon={<Icon name="inventory" size={32} />} title="All stocked up" description="No low-stock items." />
+            <EmptyState icon={<Icon name="inventory" size={32} />} title={t('dashboard.lowStock.emptyTitle')} description={t('dashboard.lowStock.emptyDesc')} />
           }
         />
       </Card>
@@ -312,24 +314,24 @@ export default function Dashboard() {
 
   const kpiItems = (
     initialLoading
-      ? KPI_ORDER_DEFAULT.map((id) => ({ id, label: KPI_LABELS[id], span: 1, node: <SkeletonKpi key={id} /> }))
-      : layout.kpi.map((id) => ({ id, label: KPI_LABELS[id], span: 1, node: kpiCards[id] }))
+      ? KPI_ORDER_DEFAULT.map((id) => ({ id, label: t(`dashboard.kpi.${KPI_KEYS[id]}`), span: 1, node: <SkeletonKpi key={id} /> }))
+      : layout.kpi.map((id) => ({ id, label: t(`dashboard.kpi.${KPI_KEYS[id]}`), span: 1, node: kpiCards[id] }))
   ).filter(Boolean);
 
   const mainItems = layout.main
-    .map((id) => ({ id, label: MAIN_LABELS[id], span: MAIN_SPANS[id], node: mainCards[id] }))
+    .map((id) => ({ id, label: t(`dashboard.${MAIN_KEYS[id]}`), span: MAIN_SPANS[id], node: mainCards[id] }))
     .filter(Boolean);
 
   return (
     <div>
       <PageHeader
-        title={`Welcome back, ${user?.name?.split(' ')[0] || 'there'} 👋`}
-        subtitle="Here's what's happening with your business today."
+        title={t('dashboard.welcomeBack', { name: user?.name?.split(' ')[0] || '' })}
+        subtitle={t('dashboard.subtitle')}
         actions={
           <>
             <CardColorManager />
             <Button variant="outline" leftIcon={<Icon name="refresh" size={18} />} onClick={refreshAll}>
-              Refresh
+              {t('dashboard.refresh')}
             </Button>
           </>
         }

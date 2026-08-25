@@ -12,7 +12,7 @@ export const config = {
   apiBaseUrl: (env.VITE_API_BASE_URL || 'http://localhost:8000/api').replace(/\/+$/, ''),
 
   // Simulated network latency (ms) for the mock backend.
-  mockLatency: Number(env.VITE_MOCK_LATENCY ?? 300),
+  mockLatency: Number(env.VITE_MOCK_LATENCY ?? 100),
 
   // Auth token storage key (kept in sync with AuthContext).
   tokenStorageKey: 'sbs_token',

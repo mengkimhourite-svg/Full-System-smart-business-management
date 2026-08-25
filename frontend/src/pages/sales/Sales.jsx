@@ -16,10 +16,12 @@ import { formatCurrency, formatDate, statusVariant } from '../../utils/format.js
 import { useAsync } from '../../hooks/useAsync.js';
 import { getSales } from '../../services/salesApi.js';
 import { ORDER_STATUSES } from '../../services/reference.js';
+import { useTranslation } from 'react-i18next';
 
 const PAGE_SIZE = 5;
 
 export default function Sales() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
@@ -48,24 +50,24 @@ export default function Sales() {
   const pageRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const columns = [
-    { key: 'invoice', header: 'Invoice' },
-    { key: 'customer', header: 'Customer' },
-    { key: 'date', header: 'Date', render: (v) => formatDate(v) },
-    { key: 'items', header: 'Items' },
-    { key: 'total', header: 'Total', render: (v) => formatCurrency(v) },
+    { key: 'invoice', header: t('sales.columns.invoice') },
+    { key: 'customer', header: t('sales.columns.customer') },
+    { key: 'date', header: t('sales.columns.date'), render: (v) => formatDate(v) },
+    { key: 'items', header: t('sales.columns.items') },
+    { key: 'total', header: t('sales.columns.total'), render: (v) => formatCurrency(v) },
     {
       key: 'payment',
-      header: 'Payment Status',
+      header: t('sales.columns.paymentStatus'),
       render: (v) => <Badge variant={statusVariant(v)}>{v}</Badge>,
     },
     {
       key: 'status',
-      header: 'Order Status',
+      header: t('sales.columns.orderStatus'),
       render: (v) => <Badge variant={statusVariant(v)}>{v}</Badge>,
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('sales.columns.action'),
       headerClassName: 'actions-col',
       className: 'actions-col',
       render: (_, row) => (
@@ -77,44 +79,44 @@ export default function Sales() {
   return (
     <div>
       <PageHeader
-        title="Sales"
+        title={t('sales.title')}
         
         actions={
           <Button variant="outline" onClick={refetch} leftIcon={<Icon name="reports" size={18} />}>
-            Refresh
+            {t('sales.refresh')}
           </Button>
         }
       />
 
       <div className="stat-grid">
-        <StatCard label="Revenue" value={formatCurrency(revenue)} icon="reports" trend="+8.6%" trendVariant="success" />
-        <StatCard label="Orders" value={sales.length} icon="sales" hint="This period" />
-        <StatCard label="Avg Order Value" value={formatCurrency(avg)} icon="products" />
-        <StatCard label="Pending" value={pending} icon="bell" trend="Awaiting payment" trendVariant="warning" />
+        <StatCard label={t('sales.revenue')} value={formatCurrency(revenue)} icon="reports" trend="+8.6%" trendVariant="success" />
+        <StatCard label={t('sales.orders')} value={sales.length} icon="sales" hint="This period" />
+        <StatCard label={t('sales.avgOrderValue')} value={formatCurrency(avg)} icon="products" />
+        <StatCard label={t('sales.pending')} value={pending} icon="bell" trend="Awaiting payment" trendVariant="warning" />
       </div>
 
       <div className="page-toolbar">
         <div className="toolbar-field">
-          <Input placeholder="Search invoice or customer…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+          <Input placeholder={t('sales.search')} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
         </div>
         <div className="toolbar-field--sm">
           <Select
-            placeholder="Date range"
-            options={['This Week', 'This Month', 'This Quarter']}
+            placeholder={t('sales.dateRange')}
+            options={[t('sales.thisWeek'), t('sales.thisMonth'), t('sales.thisQuarter')]}
             value={dateRange}
             onChange={(e) => setDateRange(e.target.value)}
           />
         </div>
         <div className="toolbar-field--sm">
           <Select
-            placeholder="Status"
+            placeholder={t('sales.status')}
             options={ORDER_STATUSES}
             value={status}
             onChange={(e) => { setStatus(e.target.value); setPage(1); }}
           />
         </div>
         <Button variant="ghost" onClick={() => { setSearch(''); setStatus(''); setDateRange(''); setPage(1); }}>
-          Reset
+          {t('common.reset')}
         </Button>
       </div>
 
@@ -122,7 +124,7 @@ export default function Sales() {
         columns={columns}
         data={pageRows}
         loading={loading}
-        emptyState={<EmptyState icon={<Icon name="sales" size={36} />} title="No sales found" description="Try adjusting your search or filters." />}
+        emptyState={<EmptyState icon={<Icon name="sales" size={36} />} title={t('sales.noSales')} description={t('sales.noSalesDesc')} />}
       />
 
       <Pagination page={safePage} totalPages={totalPages} onPageChange={setPage} />

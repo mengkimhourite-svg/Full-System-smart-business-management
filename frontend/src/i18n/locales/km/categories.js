@@ -1,0 +1,20 @@
+export default {
+  title: 'ប្រភេទ',
+  addCategory: 'បន្ថែមប្រភេទ',
+  search: 'ស្វែងរកប្រភេទ\u2026',
+  reset: 'កំណត់ឡើងវិញ',
+  noCategories: 'រកមិនឃើញប្រភេទទេ',
+  noCategoriesDesc: 'កែសម្រួលការស្វែងរកឬបន្ថែមប្រភេទថ្មី។',
+  deleteCategory: 'លុបប្រភេទ',
+  deleteConfirm: 'តើអ្នកពិតជាចង់លុប "{{name}}" មែនទេ? ប្រតិបត្តិការនេះមិនអាចត្រឡប់វិញបានទេ។',
+  delete: 'លុប',
+  deleteFailed: 'បរាជ័យក្នុងការលុប។',
+  subcategory: 'ប្រភេទរង',
+  columns: {
+    name: 'ឈ្មោះ',
+    slug: 'Slug',
+    description: 'ការពិពណ៌នា',
+    products: 'ផលិតផល',
+    actions: 'សកម្មភាព',
+  },
+};

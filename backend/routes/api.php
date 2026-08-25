@@ -170,6 +170,8 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         ->middleware('permission:manage_suppliers');
     Route::get('suppliers/{supplier}/products', [SupplierController::class, 'products'])
         ->middleware('permission:manage_suppliers,view_suppliers');
+    Route::get('suppliers/{supplier}/purchases', [SupplierController::class, 'purchases'])
+        ->middleware('permission:manage_suppliers,view_suppliers');
 
     // Customers are addressed by email in the frontend data layer.
     // Reads accept view_customers, mutations require manage_customers.

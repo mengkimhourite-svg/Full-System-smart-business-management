@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Table from '../../components/common/Table.jsx';
@@ -13,6 +14,7 @@ import { useAsync } from '../../hooks/useAsync.js';
 import { getRoles, deleteRole } from '../../services/roleApi.js';
 
 export default function Roles() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
@@ -22,27 +24,38 @@ export default function Roles() {
   const columns = [
     {
       key: 'name',
-      header: 'Role',
+      header: t('roles.columns.role'),
       render: (v, row) => (
-        <div>
-          <div style={{ fontWeight: 'var(--font-weight-medium)' }}>{v}</div>
-          <div style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-muted)' }}>{row.slug}</div>
+        <div className="role-cell">
+          <div className="role-avatar">{v?.charAt(0)?.toUpperCase() || 'R'}</div>
+          <div>
+            <div className="role-name">{v}</div>
+            <div className="role-slug">{row.slug}</div>
+          </div>
         </div>
       ),
     },
     {
       key: 'description',
-      header: 'Description',
-      render: (v) => <span style={{ color: 'var(--color-text-secondary)' }}>{v || '—'}</span>,
+      header: t('roles.columns.description'),
+      render: (v) => (
+        <span className="role-description">
+          {v || <span className="text-muted">—</span>}
+        </span>
+      ),
     },
     {
       key: 'permissions',
-      header: 'Permissions',
-      render: (_, row) => <Badge variant="info">{(row.permissions || []).length}</Badge>,
+      header: t('roles.columns.permissions'),
+      render: (_, row) => (
+        <Badge variant="info">
+          {(row.permissions || []).length} {t('roles.perms')}
+        </Badge>
+      ),
     },
     {
       key: 'action',
-      header: 'Actions',
+      header: '',
       headerClassName: 'actions-col',
       className: 'actions-col',
       render: (_, row) => (
@@ -61,26 +74,24 @@ export default function Roles() {
       setDeleteTarget(null);
       refetch();
     } catch (err) {
-      setDeleteError(err.message || 'Delete failed.');
+      setDeleteError(err.message || t('roles.deleteFailed'));
     }
   };
 
   return (
-    <div>
+    <div className="page-stack">
       <PageHeader
-        title="Roles"
-        
+        title={t('roles.title')}
+        subtitle={t('roles.subtitle')}
         actions={
-          <Button leftIcon={<Icon name="settings" size={18} />} onClick={() => navigate('/admin/roles/create')}>
-            Add Role
+          <Button leftIcon={<Icon name="plus" size={16} />} onClick={() => navigate('/admin/roles/create')}>
+            {t('roles.addRole')}
           </Button>
         }
       />
 
       {deleteError && (
-        <Alert variant="danger" className="login-alert">
-          {deleteError}
-        </Alert>
+        <Alert variant="danger">{deleteError}</Alert>
       )}
 
       <Table
@@ -89,23 +100,27 @@ export default function Roles() {
         loading={loading}
         emptyState={
           <EmptyState
-            icon={<Icon name="settings" size={36} />}
-            title="No roles found"
-            description="Create a role to start grouping permissions."
-            action={<Button onClick={() => navigate('/admin/roles/create')}>Add Role</Button>}
+            icon={<Icon name="settings" size={32} />}
+            title={t('roles.noRoles')}
+            description={t('roles.noRolesDesc')}
+            action={
+              <Button onClick={() => navigate('/admin/roles/create')} leftIcon={<Icon name="plus" size={16} />}>
+                {t('roles.addRole')}
+              </Button>
+            }
           />
         }
       />
 
       <ConfirmModal
         open={!!deleteTarget}
-        title="Delete Role"
+        title={t('roles.deleteRole')}
         message={
           deleteTarget
-            ? `Are you sure you want to delete the "${deleteTarget.name}" role? This action cannot be undone.`
+            ? t('roles.deleteConfirm', { name: deleteTarget.name })
             : ''
         }
-        confirmLabel="Delete"
+        confirmLabel={t('roles.delete')}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
       />

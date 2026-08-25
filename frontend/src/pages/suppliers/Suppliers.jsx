@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Table from '../../components/common/Table.jsx';
 import StatusBadge from '../../components/business/StatusBadge.jsx';
@@ -17,18 +18,19 @@ import { getSuppliers, deleteSupplier } from '../../services/supplierApi.js';
 
 const PAGE_SIZE = 5;
 
-const STATUS_OPTIONS = [
-  { value: 'active', label: 'Active' },
-  { value: 'inactive', label: 'Inactive' },
-];
-
 export default function Suppliers() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
+
+  const STATUS_OPTIONS = [
+    { value: 'active', label: t('suppliers.statusActive') },
+    { value: 'inactive', label: t('suppliers.statusInactive') },
+  ];
 
   const { data: suppliers = [], loading, refetch } = useAsync(() => getSuppliers(), []);
 
@@ -59,7 +61,7 @@ export default function Suppliers() {
   const columns = [
     {
       key: 'name',
-      header: 'Name',
+      header: t('suppliers.columns.name'),
       render: (v, row) => (
         <div>
           <div style={{ fontWeight: 'var(--font-weight-medium)' }}>{v}</div>
@@ -69,17 +71,17 @@ export default function Suppliers() {
         </div>
       ),
     },
-    { key: 'contact_name', header: 'Contact' },
-    { key: 'email', header: 'Email' },
-    { key: 'phone', header: 'Phone' },
+    { key: 'contact_name', header: t('suppliers.columns.contact') },
+    { key: 'email', header: t('suppliers.columns.email') },
+    { key: 'phone', header: t('suppliers.columns.phone') },
     {
       key: 'status',
-      header: 'Status',
+      header: t('suppliers.columns.status'),
       render: (v) => <StatusBadge status={v} />,
     },
     {
       key: 'action',
-      header: 'Actions',
+      header: t('suppliers.columns.actions'),
       headerClassName: 'actions-col',
       className: 'actions-col',
       render: (_, row) => (
@@ -99,18 +101,18 @@ export default function Suppliers() {
       setDeleteTarget(null);
       refetch();
     } catch (err) {
-      setDeleteError(err.message || 'Delete failed.');
+      setDeleteError(err.message || t('suppliers.deleteFailed'));
     }
   };
 
   return (
     <div>
       <PageHeader
-        title="Suppliers"
+        title={t('suppliers.title')}
         
         actions={
           <Button leftIcon={<Icon name="customers" size={18} />} onClick={() => navigate('/suppliers/create')}>
-            Add Supplier
+            {t('suppliers.addSupplier')}
           </Button>
         }
       />
@@ -124,7 +126,7 @@ export default function Suppliers() {
       <div className="page-toolbar">
         <div className="toolbar-field">
           <Input
-            placeholder="Search name, contact, email or phone…"
+            placeholder={t('suppliers.search')}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -134,7 +136,7 @@ export default function Suppliers() {
         </div>
         <div className="toolbar-field--sm">
           <Select
-            placeholder="Status"
+            placeholder={t('suppliers.status')}
             options={STATUS_OPTIONS}
             value={status}
             onChange={(e) => {
@@ -144,7 +146,7 @@ export default function Suppliers() {
           />
         </div>
         <Button variant="ghost" onClick={resetFilters}>
-          Reset
+          {t('suppliers.reset')}
         </Button>
       </div>
 
@@ -155,8 +157,8 @@ export default function Suppliers() {
         emptyState={
           <EmptyState
             icon={<Icon name="customers" size={36} />}
-            title="No suppliers found"
-            description="Adjust your search or filters, or add a new supplier."
+            title={t('suppliers.noSuppliers')}
+            description={t('suppliers.noSuppliersDesc')}
           />
         }
       />
@@ -165,13 +167,13 @@ export default function Suppliers() {
 
       <ConfirmModal
         open={!!deleteTarget}
-        title="Delete Supplier"
+        title={t('suppliers.deleteSupplier')}
         message={
           deleteTarget
-            ? `Are you sure you want to delete "${deleteTarget.name}"? This action cannot be undone.`
+            ? t('suppliers.deleteConfirm', { name: deleteTarget.name })
             : ''
         }
-        confirmLabel="Delete"
+        confirmLabel={t('suppliers.delete')}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
       />

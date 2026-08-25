@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Table from '../../components/common/Table.jsx';
 import Input from '../../components/common/Input.jsx';
@@ -11,18 +12,21 @@ import ConfirmModal from '../../components/business/ConfirmModal.jsx';
 import Pagination from '../../components/business/Pagination.jsx';
 import RowActions from '../../components/common/actions/RowActions.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
+import { useDebounce } from '../../hooks/useDebounce.js';
 import { getCategories, deleteCategory } from '../../services/categoryApi.js';
 
 const PAGE_SIZE = 8;
 
 export default function Categories() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
 
-  const { data: categories = [], loading, refetch } = useAsync(() => getCategories({ search }), [search]);
+  const debouncedSearch = useDebounce(search, 300);
+  const { data: categories = [], loading, refetch } = useAsync(() => getCategories({ search: debouncedSearch }), [debouncedSearch]);
 
   const totalPages = Math.max(1, Math.ceil(categories.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -31,28 +35,28 @@ export default function Categories() {
   const columns = [
     {
       key: 'name',
-      header: 'Name',
+      header: t('categories.columns.name'),
       render: (v, row) => (
         <div>
           <div style={{ fontWeight: 'var(--font-weight-medium)' }}>{v}</div>
           {row.parent_id != null && (
             <div style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-muted)' }}>
-              Subcategory
+              {t('categories.subcategory')}
             </div>
           )}
         </div>
       ),
     },
-    { key: 'slug', header: 'Slug', render: (v) => <span style={{ fontFamily: 'var(--font-mono, monospace)' }}>{v}</span> },
-    { key: 'description', header: 'Description', render: (v) => v || <span style={{ color: 'var(--color-text-muted)' }}>—</span> },
+    { key: 'slug', header: t('categories.columns.slug'), render: (v) => <span style={{ fontFamily: 'var(--font-mono, monospace)' }}>{v}</span> },
+    { key: 'description', header: t('categories.columns.description'), render: (v) => v || <span style={{ color: 'var(--color-text-muted)' }}>—</span> },
     {
       key: 'products_count',
-      header: 'Products',
+      header: t('categories.columns.products'),
       render: (v) => <span className="badge badge-neutral">{v}</span>,
     },
     {
       key: 'action',
-      header: 'Actions',
+      header: t('categories.columns.actions'),
       headerClassName: 'actions-col',
       className: 'actions-col',
       render: (_, row) => (
@@ -71,18 +75,18 @@ export default function Categories() {
       setDeleteTarget(null);
       refetch();
     } catch (err) {
-      setDeleteError(err.message || 'Delete failed.');
+      setDeleteError(err.message || t('categories.deleteFailed'));
     }
   };
 
   return (
     <div>
       <PageHeader
-        title="Categories"
+        title={t('categories.title')}
         
         actions={
           <Button leftIcon={<Icon name="products" size={18} />} onClick={() => navigate('/categories/create')}>
-            Add Category
+            {t('categories.addCategory')}
           </Button>
         }
       />
@@ -96,7 +100,7 @@ export default function Categories() {
       <div className="page-toolbar">
         <div className="toolbar-field">
           <Input
-            placeholder="Search categories…"
+            placeholder={t('categories.search')}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -106,7 +110,7 @@ export default function Categories() {
         </div>
         {search && (
           <Button variant="ghost" onClick={() => { setSearch(''); setPage(1); }}>
-            Reset
+            {t('categories.reset')}
           </Button>
         )}
       </div>
@@ -118,8 +122,8 @@ export default function Categories() {
         emptyState={
           <EmptyState
             icon={<Icon name="products" size={36} />}
-            title="No categories found"
-            description="Adjust your search or add a new category."
+            title={t('categories.noCategories')}
+            description={t('categories.noCategoriesDesc')}
           />
         }
       />
@@ -128,13 +132,13 @@ export default function Categories() {
 
       <ConfirmModal
         open={!!deleteTarget}
-        title="Delete Category"
+        title={t('categories.deleteCategory')}
         message={
           deleteTarget
-            ? `Are you sure you want to delete "${deleteTarget.name}"? This action cannot be undone.`
+            ? t('categories.deleteConfirm', { name: deleteTarget.name })
             : ''
         }
-        confirmLabel="Delete"
+        confirmLabel={t('categories.delete')}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
       />

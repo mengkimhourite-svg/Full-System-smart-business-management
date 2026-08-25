@@ -17,10 +17,12 @@ import { formatDate, statusVariant } from '../../utils/format.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { getInventory, adjustStock } from '../../services/inventoryApi.js';
 import { CATEGORIES, STOCK_STATUSES } from '../../services/reference.js';
+import { useTranslation } from 'react-i18next';
 
 const PAGE_SIZE = 5;
 
 export default function Inventory() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
@@ -61,26 +63,26 @@ export default function Inventory() {
   const pageRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const columns = [
-    { key: 'product', header: 'Product' },
-    { key: 'sku', header: 'SKU' },
-    { key: 'category', header: 'Category' },
-    { key: 'current', header: 'Current Stock' },
-    { key: 'min', header: 'Minimum Stock' },
+    { key: 'product', header: t('inventory.columns.product') },
+    { key: 'sku', header: t('inventory.columns.sku') },
+    { key: 'category', header: t('inventory.columns.category') },
+    { key: 'current', header: t('inventory.columns.currentStock') },
+    { key: 'min', header: t('inventory.columns.minimumStock') },
     {
       key: 'status',
-      header: 'Status',
+      header: t('inventory.columns.status'),
       render: (v) => <Badge variant={statusVariant(v)}>{v}</Badge>,
     },
-    { key: 'updated', header: 'Last Updated', render: (v) => formatDate(v) },
+    { key: 'updated', header: t('inventory.columns.lastUpdated'), render: (v) => formatDate(v) },
     {
       key: 'action',
-      header: 'Action',
+      header: t('inventory.columns.action'),
       headerClassName: 'actions-col',
       className: 'actions-col',
       render: (_, row) => (
         <RowActions
           onView={() => navigate(`/inventory/${row.sku}`)}
-          moreItems={[{ label: 'Adjust stock', icon: 'refresh', onClick: () => setAdjustTarget(row.product) }]}
+          moreItems={[{ label: t('inventory.adjustStock'), icon: 'refresh', onClick: () => setAdjustTarget(row.product) }]}
         />
       ),
     },
@@ -99,18 +101,18 @@ export default function Inventory() {
 
   return (
     <div>
-      <PageHeader title="Inventory"  />
+      <PageHeader title={t('inventory.title')}  />
 
       <div className="stat-grid">
-        <StatCard label="Total Items" value={total} icon="inventory" />
-        <StatCard label="In Stock" value={inStock} icon="products" trend="Healthy" trendVariant="success" />
-        <StatCard label="Low Stock" value={lowStock} icon="bell" trend="Reorder soon" trendVariant="warning" />
-        <StatCard label="Out of Stock" value={outOfStock} icon="inventory" trend="Urgent" trendVariant="danger" />
+        <StatCard label={t('inventory.totalItems')} value={total} icon="inventory" />
+        <StatCard label={t('inventory.inStock')} value={inStock} icon="products" trend={t('inventory.healthy')} trendVariant="success" />
+        <StatCard label={t('inventory.lowStock')} value={lowStock} icon="bell" trend={t('inventory.reorderSoon')} trendVariant="warning" />
+        <StatCard label={t('inventory.outOfStock')} value={outOfStock} icon="inventory" trend={t('inventory.urgent')} trendVariant="danger" />
       </div>
 
       {needsAttention.length > 0 && (
-        <Alert variant="warning" title="Low stock warning" className="login-alert">
-          {needsAttention.length} item(s) need attention — {lowStock} low and {outOfStock} out of stock.
+        <Alert variant="warning" title={t('inventory.lowStockWarning')} className="login-alert">
+          {t('inventory.lowStockWarningDesc', { count: needsAttention.length, low: lowStock, out: outOfStock })}
         </Alert>
       )}
 
@@ -122,16 +124,16 @@ export default function Inventory() {
 
       <div className="page-toolbar mt-section">
         <div className="toolbar-field">
-          <Input placeholder="Search products or SKU…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+          <Input placeholder={t('inventory.search')} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
         </div>
         <div className="toolbar-field--sm">
-          <Select placeholder="Category" options={CATEGORIES} value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} />
+          <Select placeholder={t('inventory.category')} options={CATEGORIES} value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} />
         </div>
         <div className="toolbar-field--sm">
-          <Select placeholder="Stock Status" options={STOCK_STATUSES} value={stockStatus} onChange={(e) => { setStockStatus(e.target.value); setPage(1); }} />
+          <Select placeholder={t('inventory.stockStatus')} options={STOCK_STATUSES} value={stockStatus} onChange={(e) => { setStockStatus(e.target.value); setPage(1); }} />
         </div>
         <Button variant="ghost" onClick={resetFilters}>
-          Reset
+          {t('common.reset')}
         </Button>
       </div>
 
@@ -139,7 +141,7 @@ export default function Inventory() {
         columns={columns}
         data={pageRows}
         loading={loading}
-        emptyState={<EmptyState icon={<Icon name="inventory" size={36} />} title="No inventory items" description="No items match your current filters." />}
+        emptyState={<EmptyState icon={<Icon name="inventory" size={36} />} title={t('inventory.noItems')} description={t('inventory.noItemsDesc')} />}
       />
 
       <Pagination page={safePage} totalPages={totalPages} onPageChange={setPage} />

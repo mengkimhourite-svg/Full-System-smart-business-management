@@ -1,3 +1,33 @@
-﻿// km/expenses translations
-export default {};
-
+﻿export default {
+  title: 'ចំណាយ',
+  subtitle: 'តាមដាននិងគ្រប់គ្រងចំណាយ',
+  addExpense: 'បន្ថែមចំណាយ',
+  editExpense: 'កែសម្រួលចំណាយ',
+  deleteExpense: 'លុបចំណាយ',
+  deleteConfirm: 'តើអ្នកពិតជាចង់លុប "{{name}}" មែនទេ?',
+  noExpenses: 'រកមិនឃើញចំណាយទេ',
+  noExpensesDesc: 'កែសម្រួលការស្វែងរកឬតម្រងរបស់អ្នក ឬបន្ថែមចំណាយថ្មី។',
+  totalExpenses: 'ចំណាយសរុប',
+  averageExpense: 'ចំណាយជាមធ្យម',
+  perEntry: 'ក្នុងមួយធាតុ (បានតម្រង)',
+  search: 'ស្វែងរកចំណងជើង ប្រភេទ ឬកំណត់សម្គាល់\u2026',
+  category: 'ប្រភេទ',
+  from: 'ពី',
+  to: 'ដល់',
+  reset: 'កំណត់ឡើងវិញ',
+  delete: 'លុប',
+  title_field: 'ចំណងជើង',
+  amount: 'ចំនួនទឹកប្រាក់',
+  date: 'កាលបរិច្ឆេទ',
+  note: 'កំណត់សម្គាល់',
+  saveExpense: 'រក្សាទុកចំណាយ',
+  cancel: 'បោះបង់',
+  saving: 'កំពុងរក្សាទុក\u2026',
+  columns: {
+    title: 'ចំណងជើង',
+    category: 'ប្រភេទ',
+    amount: 'ចំនួនទឹកប្រាក់',
+    date: 'កាលបរិច្ឆេទ',
+    actions: 'សកម្មភាព',
+  },
+};

@@ -27,6 +27,8 @@ export default {
   createAccountSubtitle: "Create your account",
   createAccount: "Create account",
   alreadyHaveAccount: "Already have an account?",
+  dontHaveAccount: "Don't have an account?",
+  signUp: "Sign up",
   passwordUpdated: "Password updated",
   passwordUpdatedMessage: "Your password has been reset. You can now sign in with your new password.",
   setNewPassword: "Set a new password",

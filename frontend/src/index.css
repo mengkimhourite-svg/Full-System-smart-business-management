@@ -67,8 +67,7 @@ body {
    width to avoid broken buttons or overflowing headers. */
 html[data-lang='km'] body,
 html[data-lang='km'] {
-  font-family: 'Khmer OS', 'Khmer OS Content', 'Noto Sans Khmer', 'Battambang',
-    'Leelawadee UI', var(--font-sans);
+  font-family: var(--font-sans);
   line-height: 1.65;
 }
 

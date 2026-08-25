@@ -1,10 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext.jsx';
 import Icon from '../common/Icon.jsx';
 import { useWorkspaceBase } from '../../utils/workspace.js';
 
 export default function UserProfileMenu() {
+  const { t } = useTranslation();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const base = useWorkspaceBase();
@@ -57,10 +59,10 @@ export default function UserProfileMenu() {
             <div className="profile-email">{user?.email}</div>
           </div>
           <Link to={`${base}/profile`} className="profile-item" role="menuitem" onClick={() => setOpen(false)}>
-            <Icon name="settings" size={16} /> My Profile
+            <Icon name="settings" size={16} /> {t('nav.user.profile')}
           </Link>
           <button className="profile-item" role="menuitem" onClick={handleLogout}>
-            <Icon name="logout" size={16} /> Sign out
+            <Icon name="logout" size={16} /> {t('nav.user.signOut')}
           </button>
         </div>
       )}

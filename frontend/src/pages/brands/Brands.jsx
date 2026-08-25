@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Table from '../../components/common/Table.jsx';
 import Input from '../../components/common/Input.jsx';
@@ -11,18 +12,21 @@ import ConfirmModal from '../../components/business/ConfirmModal.jsx';
 import Pagination from '../../components/business/Pagination.jsx';
 import RowActions from '../../components/common/actions/RowActions.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
+import { useDebounce } from '../../hooks/useDebounce.js';
 import { getBrands, deleteBrand } from '../../services/brandApi.js';
 
 const PAGE_SIZE = 8;
 
 export default function Brands() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
 
-  const { data: brands = [], loading, refetch } = useAsync(() => getBrands({ search }), [search]);
+  const debouncedSearch = useDebounce(search, 300);
+  const { data: brands = [], loading, refetch } = useAsync(() => getBrands({ search: debouncedSearch }), [debouncedSearch]);
 
   const totalPages = Math.max(1, Math.ceil(brands.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -31,19 +35,19 @@ export default function Brands() {
   const columns = [
     {
       key: 'name',
-      header: 'Name',
+      header: t('brands.columns.name'),
       render: (v) => <div style={{ fontWeight: 'var(--font-weight-medium)' }}>{v}</div>,
     },
-    { key: 'slug', header: 'Slug', render: (v) => <span style={{ fontFamily: 'var(--font-mono, monospace)' }}>{v}</span> },
-    { key: 'description', header: 'Description', render: (v) => v || <span style={{ color: 'var(--color-text-muted)' }}>—</span> },
+    { key: 'slug', header: t('brands.columns.slug'), render: (v) => <span style={{ fontFamily: 'var(--font-mono, monospace)' }}>{v}</span> },
+    { key: 'description', header: t('brands.columns.description'), render: (v) => v || <span style={{ color: 'var(--color-text-muted)' }}>—</span> },
     {
       key: 'products_count',
-      header: 'Products',
+      header: t('brands.columns.products'),
       render: (v) => <span className="badge badge-neutral">{v}</span>,
     },
     {
       key: 'action',
-      header: 'Actions',
+      header: t('brands.columns.actions'),
       headerClassName: 'actions-col',
       className: 'actions-col',
       render: (_, row) => (
@@ -62,18 +66,18 @@ export default function Brands() {
       setDeleteTarget(null);
       refetch();
     } catch (err) {
-      setDeleteError(err.message || 'Delete failed.');
+      setDeleteError(err.message || t('brands.deleteFailed'));
     }
   };
 
   return (
     <div>
       <PageHeader
-        title="Brands"
+        title={t('brands.title')}
         
         actions={
           <Button leftIcon={<Icon name="products" size={18} />} onClick={() => navigate('/brands/create')}>
-            Add Brand
+            {t('brands.addBrand')}
           </Button>
         }
       />
@@ -87,7 +91,7 @@ export default function Brands() {
       <div className="page-toolbar">
         <div className="toolbar-field">
           <Input
-            placeholder="Search brands…"
+            placeholder={t('brands.search')}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -97,7 +101,7 @@ export default function Brands() {
         </div>
         {search && (
           <Button variant="ghost" onClick={() => { setSearch(''); setPage(1); }}>
-            Reset
+            {t('brands.reset')}
           </Button>
         )}
       </div>
@@ -109,8 +113,8 @@ export default function Brands() {
         emptyState={
           <EmptyState
             icon={<Icon name="products" size={36} />}
-            title="No brands found"
-            description="Adjust your search or add a new brand."
+            title={t('brands.noBrands')}
+            description={t('brands.noBrandsDesc')}
           />
         }
       />
@@ -119,13 +123,13 @@ export default function Brands() {
 
       <ConfirmModal
         open={!!deleteTarget}
-        title="Delete Brand"
+        title={t('brands.deleteBrand')}
         message={
           deleteTarget
-            ? `Are you sure you want to delete "${deleteTarget.name}"? This action cannot be undone.`
+            ? t('brands.deleteConfirm', { name: deleteTarget.name })
             : ''
         }
-        confirmLabel="Delete"
+        confirmLabel={t('brands.delete')}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
       />

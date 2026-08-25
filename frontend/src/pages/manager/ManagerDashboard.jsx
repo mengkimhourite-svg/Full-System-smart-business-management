@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import StatCard from '../../components/common/StatCard.jsx';
 import Card from '../../components/common/Card.jsx';
@@ -21,6 +22,7 @@ import { getRecommendations } from '../../services/aiApi.js';
 
 export default function ManagerDashboard() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const { data: summary, loading } = useAsync(() => getDashboardSummary(), []);
   const { data: overview } = useAsync(() => getSalesReport(), []);
   const { data: topProducts = [] } = useAsync(() => getTopProducts(), []);
@@ -37,36 +39,36 @@ export default function ManagerDashboard() {
   };
 
   const orderColumns = [
-    { key: 'id', header: 'Order' },
-    { key: 'customer', header: 'Customer' },
-    { key: 'date', header: 'Date', render: (v) => formatDate(v) },
-    { key: 'total', header: 'Amount', render: (v) => formatCurrency(v) },
-    { key: 'status', header: 'Status', render: (v) => <Badge variant={statusVariant(v)}>{v}</Badge> },
+    { key: 'id', header: t('recentOrders.order') },
+    { key: 'customer', header: t('recentOrders.customer') },
+    { key: 'date', header: t('recentOrders.date'), render: (v) => formatDate(v) },
+    { key: 'total', header: t('recentOrders.amount'), render: (v) => formatCurrency(v) },
+    { key: 'status', header: t('recentOrders.status'), render: (v) => <Badge variant={statusVariant(v)}>{v}</Badge> },
     {
       key: 'action',
       header: '',
       render: (_, row) => (
-        <IconButton icon="eye" label="View details" onClick={() => navigate(`/orders/${row.id}`)} />
+        <IconButton icon="eye" label={t('recentOrders.viewDetails')} onClick={() => navigate(`/orders/${row.id}`)} />
       ),
     },
   ];
 
   const topColumns = [
-    { key: 'name', header: 'Product' },
-    { key: 'sku', header: 'SKU' },
-    { key: 'sold', header: 'Sold' },
-    { key: 'revenue', header: 'Revenue', render: (v) => formatCurrency(v) },
+    { key: 'name', header: t('topProducts.product') },
+    { key: 'sku', header: t('topProducts.sku') },
+    { key: 'sold', header: t('topProducts.sold') },
+    { key: 'revenue', header: t('topProducts.revenue'), render: (v) => formatCurrency(v) },
   ];
 
   const lowStockColumns = [
-    { key: 'name', header: 'Product' },
-    { key: 'sku', header: 'SKU' },
-    { key: 'current', header: 'Stock' },
+    { key: 'name', header: t('lowStock.product') },
+    { key: 'sku', header: t('lowStock.sku') },
+    { key: 'current', header: t('lowStock.stock') },
     {
       key: 'status',
-      header: 'Status',
+      header: t('lowStock.status'),
       render: (_, row) => (
-        <Badge variant={row.current === 0 ? 'danger' : 'warning'}>{row.current === 0 ? 'Out of Stock' : 'Low Stock'}</Badge>
+        <Badge variant={row.current === 0 ? 'danger' : 'warning'}>{row.current === 0 ? t('lowStock.outOfStock') : t('lowStock.lowStock')}</Badge>
       ),
     },
   ];
@@ -74,71 +76,71 @@ export default function ManagerDashboard() {
   return (
     <div>
       <PageHeader
-        title="Manager Dashboard"
+        title={t('title')}
         
         actions={
           <Button variant="outline" onClick={() => navigate('/manager/reports')}>
-            View Reports
+            {t('viewReports')}
           </Button>
         }
       />
 
       <div className="stat-grid stat-grid--6">
-        <StatCard cardId="kpi-sales" label="Total Sales" value={formatCurrency(totals.totalSales)} icon="reports" trend="+12.4%" trendVariant="success" />
-        <StatCard cardId="kpi-revenue" label="Revenue" value={formatCurrency(totals.totalSales)} icon="sales" hint="This period" />
-        <StatCard cardId="kpi-orders" label="Orders" value={totals.totalOrders} icon="sales" trend="+5.1%" trendVariant="success" />
-        <StatCard cardId="kpi-customers" label="Customers" value={totals.totalCustomers} icon="customers" trend="+3.2%" trendVariant="info" />
-        <StatCard cardId="kpi-products" label="Products" value={totals.totalProducts} icon="products" hint="Active catalog" />
-        <StatCard cardId="kpi-lowstock" label="Low Stock" value={totals.lowStock} icon="inventory" trend="Needs attention" trendVariant="warning" />
+        <StatCard cardId="kpi-sales" label={t('kpi.totalSales')} value={formatCurrency(totals.totalSales)} icon="reports" trend="+12.4%" trendVariant="success" />
+        <StatCard cardId="kpi-revenue" label={t('kpi.revenue')} value={formatCurrency(totals.totalSales)} icon="sales" hint={t('kpi.thisPeriod')} />
+        <StatCard cardId="kpi-orders" label={t('kpi.orders')} value={totals.totalOrders} icon="sales" trend="+5.1%" trendVariant="success" />
+        <StatCard cardId="kpi-customers" label={t('kpi.customers')} value={totals.totalCustomers} icon="customers" trend="+3.2%" trendVariant="info" />
+        <StatCard cardId="kpi-products" label={t('kpi.products')} value={totals.totalProducts} icon="products" hint={t('kpi.activeCatalog')} />
+        <StatCard cardId="kpi-lowstock" label={t('kpi.lowStock')} value={totals.lowStock} icon="inventory" trend={t('kpi.needsAttention')} trendVariant="warning" />
       </div>
 
       <ContentGrid>
         <GridItem span={7}>
-          <Card title="Sales Trend" description="Sales performance over time">
+          <Card title={t('salesTrend.title')} description={t('salesTrend.description')}>
             {loading ? (
               <Loading variant="block" />
             ) : (
               <LineChart
                 labels={overview?.labels || []}
-                series={[{ name: 'Sales', color: 'var(--color-primary)', values: overview?.data || [] }]}
+                series={[{ name: t('salesTrend.title'), color: 'var(--color-primary)', values: overview?.data || [] }]}
               />
             )}
           </Card>
         </GridItem>
         <GridItem span={5}>
-          <Card title="Top Products" description="Best sellers by revenue">
+          <Card title={t('topProducts.title')} description={t('topProducts.description')}>
             <Table columns={topColumns} data={topProducts} loading={loading} />
           </Card>
         </GridItem>
       </ContentGrid>
 
-      <ContentGrid>
+      <ContentGrid className="mt-section">
         <GridItem span={6}>
-          <Card title="Recent Orders" description="Latest customer transactions">
+          <Card title={t('recentOrders.title')} description={t('recentOrders.description')}>
             <Table
               columns={orderColumns}
               data={recentOrders}
               loading={loading}
-              emptyState={<EmptyState icon={<Icon name="sales" size={32} />} title="No orders yet" />}
+              emptyState={<EmptyState icon={<Icon name="sales" size={32} />} title={t('recentOrders.emptyTitle')} />}
             />
           </Card>
         </GridItem>
         <GridItem span={6}>
-          <Card title="Low Stock Alerts" description="Products that need replenishment">
+          <Card title={t('lowStock.title')} description={t('lowStock.description')}>
             <Table
               columns={lowStockColumns}
               data={lowStock}
               loading={loading}
-              emptyState={<EmptyState icon={<Icon name="inventory" size={32} />} title="All stocked up" />}
+              emptyState={<EmptyState icon={<Icon name="inventory" size={32} />} title={t('lowStock.emptyTitle')} />}
             />
           </Card>
         </GridItem>
       </ContentGrid>
 
-      <Card title="Business Insights" description="AI-generated recommendations" className="manager-insights">
+      <Card title={t('insights.title')} description={t('insights.description')} className="mt-section manager-insights">
         {insights.length === 0 ? (
           <Typography variant="body" color="muted">
-            No insights available right now.
+            {t('insights.emptyTitle')}
           </Typography>
         ) : (
           <ul className="insights-list">

@@ -1,3 +1,14 @@
-﻿// km/settings translations
-export default {};
-
+﻿export default {
+  title: 'ការកំណត់',
+  subtitle: 'គ្រប់គ្រងការកំណត់កម្មវិធីរបស់អ្នក',
+  refresh: 'ផ្ទុកឡើងវិញ',
+  generalSettings: 'ការកំណត់ទូទៅ',
+  generalDesc: 'តម្លៃទាំងនេះអនុវត្តនៅទូទាំងប្រព័ន្ធ។',
+  loading: 'កំពុងផ្ទុកការកំណត់\u2026',
+  noSettings: 'រកមិនឃើញការកំណត់ទេ',
+  noSettingsDesc: 'ការកំណត់មិនអាចប្រើបាននៅពេលនេះទេ។',
+  save: 'រក្សាទុក',
+  saved: 'បានរក្សាទុក',
+  saveError: 'មិនអាចរក្សាទុកការកំណត់បានទេ។',
+  savedSuccess: 'រក្សាទុកការកំណត់បានជោគជ័យ',
+};

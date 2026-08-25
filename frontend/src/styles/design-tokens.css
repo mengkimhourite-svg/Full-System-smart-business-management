@@ -76,29 +76,29 @@
 }
 
 /* -----------------------------------------------------------------------------
-   2. SPACING TOKENS — Consistent 4px-based scale
+   2. SPACING TOKENS — Compact 4px-based scale
    -------------------------------------------------------------------------- */
 :root {
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-7: 32px;
-  --space-8: 40px;
-  --space-9: 48px;
-  --space-10: 64px;
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 20px;
+  --space-7: 24px;
+  --space-8: 32px;
+  --space-9: 40px;
+  --space-10: 48px;
 }
 
 /* -----------------------------------------------------------------------------
-   3. BORDER RADIUS TOKENS — Modern but not overly rounded
+   3. BORDER RADIUS TOKENS — Professional, consistent radius
    -------------------------------------------------------------------------- */
 :root {
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
   --radius-pill: 999px;
 }
 
@@ -113,7 +113,7 @@
 }
 
 /* -----------------------------------------------------------------------------
-   5. TYPOGRAPHY TOKENS — English + Khmer support
+   5. TYPOGRAPHY TOKENS — Compact, professional typography
    Font stack reuses the existing Inter web font and adds Noto Sans Khmer /
    Kantumruy Pro so Khmer text renders with a readable, consistent typeface.
    (Fonts are loaded via <link> in index.html, consistent with the existing
@@ -122,28 +122,46 @@
 :root {
   --font-sans: 'Inter', 'Noto Sans Khmer', 'Kantumruy Pro', system-ui,
     -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
 
-  /* Font sizes */
-  --font-size-display: 2.5rem;   /* 40px */
-  --font-size-h1: 2rem;          /* 32px */
-  --font-size-h2: 1.5rem;        /* 24px */
-  --font-size-h3: 1.25rem;       /* 20px */
-  --font-size-h4: 1.125rem;      /* 18px */
-  --font-size-body-lg: 1.125rem; /* 18px */
-  --font-size-body: 1rem;        /* 16px */
-  --font-size-body-sm: 0.875rem; /* 14px */
-  --font-size-caption: 0.75rem;  /* 12px */
-  --font-size-label: 0.8125rem;  /* 13px */
+[data-lang="km"] {
+  --font-sans: 'Kantumruy Pro', 'Noto Sans Khmer', 'Inter', system-ui,
+    -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+[data-lang="en"] {
+  --font-sans: 'Inter', 'Noto Sans Khmer', 'Kantumruy Pro', system-ui,
+    -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Smooth font transition when switching languages */
+body,
+.language-switcher-native {
+  transition: font-family 0.15s ease;
+}
+
+:root {
+  /* Font sizes — compact professional scale */
+  --font-size-display: 1.5rem;    /* 24px */
+  --font-size-h1: 1.25rem;        /* 20px */
+  --font-size-h2: 1.125rem;       /* 18px */
+  --font-size-h3: 1rem;           /* 16px */
+  --font-size-h4: 0.9375rem;      /* 15px */
+  --font-size-body-lg: 0.9375rem; /* 15px */
+  --font-size-body: 0.875rem;     /* 14px */
+  --font-size-body-sm: 0.8125rem; /* 13px */
+  --font-size-caption: 0.75rem;   /* 12px */
+  --font-size-label: 0.8125rem;   /* 13px */
 
   /* Line heights */
-  --line-height-display: 1.15;
-  --line-height-h1: 1.2;
-  --line-height-h2: 1.3;
+  --line-height-display: 1.2;
+  --line-height-h1: 1.3;
+  --line-height-h2: 1.4;
   --line-height-h3: 1.4;
   --line-height-h4: 1.4;
-  --line-height-body-lg: 1.6;
-  --line-height-body: 1.6;
-  --line-height-body-sm: 1.5;
+  --line-height-body-lg: 1.5;
+  --line-height-body: 1.5;
+  --line-height-body-sm: 1.4;
   --line-height-caption: 1.4;
   --line-height-label: 1.4;
 
@@ -201,32 +219,32 @@
   --bp-large: 1536px;   /* large desktops */
 
   /* Layout helper tokens (shared grid/section rhythm) */
-  --grid-min: 260px;        /* min column width for auto-fit card grids */
-  --grid-gap: var(--space-6);
-  --content-max: 1600px;    /* max readable width for content-heavy pages */
-  --header-height: 80px;    /* top header + sidebar brand height (aligned) */
+  --grid-min: 220px;        /* min column width for auto-fit card grids */
+  --grid-gap: var(--space-5);
+  --content-max: 1400px;    /* max readable width for content-heavy pages */
+  --header-height: 56px;    /* compact header height */
 
   /* ===========================================================================
-     GLOBAL PAGE LAYOUT SYSTEM TOKENS (Phase 20 — one layout language)
+     GLOBAL PAGE LAYOUT SYSTEM TOKENS — Compact layout
      Centralized rhythm so every page shares identical spacing/alignment.
      =========================================================================== */
 
-  /* Vertical page rhythm */
-  --space-page: var(--space-7);     /* top/bottom breathing room of a page */
-  --space-section: var(--space-7);  /* gap between major page sections */
-  --space-content: var(--space-6);  /* base content padding inside a page */
+  /* Vertical page rhythm — compact */
+  --space-page: var(--space-5);     /* top/bottom breathing room of a page */
+  --space-section: var(--space-5);  /* gap between major page sections */
+  --space-content: var(--space-5);  /* base content padding inside a page */
 
   /* Grid system gaps (single source of truth for all card/content grids) */
   --layout-gap: var(--space-6);     /* gap between content-grid columns/rows */
   --card-gap: var(--space-6);       /* gap between cards in a grid */
-  --section-gap: var(--space-7);    /* gap between stacked sections */
+  --section-gap: var(--space-6);    /* gap between stacked sections */
 
   /* Grid columns baseline (12-col system for intentional spans) */
   --grid-cols: 12;
 
   /* Consistent width strategy — all pages align to these boundaries */
   --page-max: var(--content-max);
-  --page-pad: var(--space-6);       /* horizontal page padding baseline */
+  --page-pad: var(--space-5);       /* horizontal page padding baseline */
 }
 
 /* -----------------------------------------------------------------------------

@@ -1,3 +1,19 @@
-﻿// en/profile translations
-export default {};
-
+﻿export default {
+  title: 'My Profile',
+  user: 'User',
+  member: 'Member',
+  email: 'Email',
+  role: 'Role',
+  branch: 'Branch',
+  signOut: 'Sign out',
+  permissions: 'Permissions',
+  permissionsDesc: 'What this account can do in the system.',
+  noPermissions: 'No specific permissions assigned.',
+  editProfile: 'Edit Profile',
+  changePassword: 'Change Password',
+  currentPassword: 'Current Password',
+  newPassword: 'New Password',
+  confirmPassword: 'Confirm Password',
+  saveChanges: 'Save Changes',
+  profileUpdated: 'Profile updated successfully',
+};

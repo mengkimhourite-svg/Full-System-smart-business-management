@@ -2,204 +2,221 @@
 
 namespace App\Services;
 
-use App\Models\Customer;
-use App\Models\Inventory;
-use App\Models\Sale;
-use App\Models\SaleItem;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class AIService
 {
-    protected int $velocityWindowDays = 30;
+    protected string $baseUrl;
+
+    public function __construct()
+    {
+        $this->baseUrl = rtrim(config('services.ai.url', env('AI_SERVICE_URL', 'http://localhost:8001')), '/');
+    }
+
+    protected function post(string $endpoint, array $payload = []): ?array
+    {
+        try {
+            $response = Http::timeout(30)->post("{$this->baseUrl}{$endpoint}", $payload);
+            if ($response->successful()) {
+                return $response->json('data');
+            }
+            Log::warning("AI service {$endpoint} returned {$response->status()}");
+        } catch (\Exception $e) {
+            Log::error("AI service {$endpoint} error: {$e->getMessage()}");
+        }
+        return null;
+    }
+
+    protected function get(string $endpoint): ?array
+    {
+        try {
+            $response = Http::timeout(30)->get("{$this->baseUrl}{$endpoint}");
+            if ($response->successful()) {
+                return $response->json('data');
+            }
+            Log::warning("AI service {$endpoint} returned {$response->status()}");
+        } catch (\Exception $e) {
+            Log::error("AI service {$endpoint} error: {$e->getMessage()}");
+        }
+        return null;
+    }
 
     public function salesPrediction(int $days = 30): array
     {
-        $days = max(1, $days);
-        $since = Carbon::now()->subDays($this->velocityWindowDays);
-
-        $recentRevenue = (float) Sale::where('status', 'completed')
-            ->where('created_at', '>=', $since)
-            ->sum('total');
-
-        $avgDailyRevenue = $recentRevenue / $this->velocityWindowDays;
-        $predictedRevenue = $avgDailyRevenue * $days;
-
-        return [
-            'method' => 'Heuristic: average daily completed-sales revenue over the last '
-                . $this->velocityWindowDays . ' days, extrapolated linearly.',
-            'window_days' => $this->velocityWindowDays,
-            'average_daily_revenue' => round($avgDailyRevenue, 2),
-            'predicted_period_days' => $days,
-            'predicted_revenue' => round($predictedRevenue, 2),
-            'note' => 'Estimate only; does not account for seasonality, promotions, or stock constraints.',
-        ];
+        $data = $this->post('/predict/sales', ['days' => $days]);
+        if ($data) {
+            return $data;
+        }
+        return $this->localSalesPrediction($days);
     }
 
     public function inventoryPrediction(int $horizonDays = 30): array
     {
-        $since = Carbon::now()->subDays($this->velocityWindowDays);
-
-        $sold = SaleItem::query()
-            ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
-            ->where('sales.status', 'completed')
-            ->where('sales.created_at', '>=', $since)
-            ->select('sale_items.product_id', DB::raw('SUM(sale_items.quantity) as qty'))
-            ->groupBy('sale_items.product_id')
-            ->pluck('qty', 'product_id')
-            ->toArray();
-
-        $items = Inventory::with('product')->get()->map(function ($inv) use ($sold, $horizonDays) {
-            $velocity = ($sold[$inv->product_id] ?? 0) / $this->velocityWindowDays;
-            $daysUntilReorder = $velocity > 0
-                ? max(0, ($inv->quantity - $inv->reorder_level) / $velocity)
-                : null;
-            $daysUntilStockout = $velocity > 0
-                ? max(0, $inv->quantity / $velocity)
-                : null;
-
-            return [
-                'product_id' => $inv->product_id,
-                'name' => optional($inv->product)->name,
-                'quantity' => $inv->quantity,
-                'reorder_level' => $inv->reorder_level,
-                'avg_daily_outflow' => round($velocity, 3),
-                'days_until_reorder' => $daysUntilReorder === null ? null : (int) ceil($daysUntilReorder),
-                'days_until_stockout' => $daysUntilStockout === null ? null : (int) ceil($daysUntilStockout),
-                'at_risk' => $daysUntilReorder !== null && $daysUntilReorder <= $horizonDays,
-            ];
-        });
-
-        return [
-            'method' => 'Heuristic: average daily outbound quantity (completed sales) over the last '
-                . $this->velocityWindowDays . ' days per product.',
-            'velocity_window_days' => $this->velocityWindowDays,
-            'horizon_days' => $horizonDays,
-            'at_risk_count' => $items->where('at_risk', true)->count(),
-            'items' => $items->sortBy('days_until_reorder')->values()->all(),
-        ];
+        $data = $this->post('/predict/inventory', ['horizon_days' => $horizonDays]);
+        if ($data) {
+            return $data;
+        }
+        return $this->localInventoryPrediction($horizonDays);
     }
 
     public function customerAnalysis(): array
     {
-        $since = Carbon::now()->subDays($this->velocityWindowDays);
+        $data = $this->get('/recommendations');
+        if ($data) {
+            return $data;
+        }
+        return $this->localCustomerAnalysis();
+    }
 
-        $topCustomers = Sale::where('status', 'completed')
-            ->whereNotNull('customer_id')
-            ->select('customer_id', DB::raw('SUM(total) as total_spent'), DB::raw('COUNT(*) as order_count'))
-            ->groupBy('customer_id')
-            ->orderByDesc('total_spent')
-            ->limit(10)
+    public function chatReply(string $message): string
+    {
+        $data = $this->post('/chat', ['message' => $message, 'history' => []]);
+        if ($data && isset($data['reply'])) {
+            return $data['reply'];
+        }
+        return "I'm currently unable to process your request. Please try again later.";
+    }
+
+    public function recommendations(): array
+    {
+        $data = $this->get('/recommendations');
+        if ($data && isset($data['recommendations'])) {
+            return $data['recommendations'];
+        }
+        return $this->localRecommendations();
+    }
+
+    public function getAnalytics(): ?array
+    {
+        return $this->get('/reports/kpi');
+    }
+
+    public function getTopProducts(int $limit = 10): ?array
+    {
+        return $this->get("/reports/top-products?limit={$limit}");
+    }
+
+    public function getRevenueTrends(int $months = 12): ?array
+    {
+        return $this->get("/reports/revenue-trends?months={$months}");
+    }
+
+    public function getMonthlyReport(?int $year = null, ?int $month = null): ?array
+    {
+        $params = http_build_query(array_filter([
+            'year' => $year,
+            'month' => $month,
+        ]));
+        return $this->get("/reports/monthly?{$params}");
+    }
+
+    public function getProfitLoss(int $months = 6): ?array
+    {
+        return $this->get("/reports/profit-loss?months={$months}");
+    }
+
+    public function getSalesReport(int $days = 30): ?array
+    {
+        return $this->get("/reports/sales?days={$days}");
+    }
+
+    public function getInventoryReport(): ?array
+    {
+        return $this->get('/reports/inventory');
+    }
+
+    public function getExpensesReport(int $months = 6): ?array
+    {
+        return $this->get("/reports/expenses?months={$months}");
+    }
+
+    protected function localSalesPrediction(int $days): array
+    {
+        $since = now()->subDays(30);
+        $recentRevenue = (float) \App\Models\Sale::where('status', 'completed')
+            ->where('created_at', '>=', $since)
+            ->sum('total');
+        $avgDaily = $recentRevenue / 30;
+        $predicted = $avgDaily * $days;
+
+        return [
+            'method' => 'Local fallback: average daily revenue over 30 days',
+            'average_daily_revenue' => round($avgDaily, 2),
+            'predicted_revenue' => round($predicted, 2),
+            'predictions' => [],
+        ];
+    }
+
+    protected function localInventoryPrediction(int $horizonDays): array
+    {
+        $since = now()->subDays(30);
+        $sold = \App\Models\SaleItem::query()
+            ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
+            ->where('sales.status', 'completed')
+            ->where('sales.created_at', '>=', $since)
+            ->select('sale_items.product_id', \Illuminate\Support\Facades\DB::raw('SUM(sale_items.quantity) as qty'))
+            ->groupBy('sale_items.product_id')
+            ->pluck('qty', 'product_id')
+            ->toArray();
+
+        $items = \App\Models\Inventory::select('id', 'product_id', 'quantity', 'reorder_level')
+            ->with('product:id,name')
             ->get()
-            ->map(function ($row) {
+            ->map(function ($inv) use ($sold, $horizonDays) {
+                $velocity = ($sold[$inv->product_id] ?? 0) / 30;
                 return [
-                    'customer_id' => $row->customer_id,
-                    'name' => optional(Customer::find($row->customer_id))->name,
-                    'total_spent' => (float) $row->total_spent,
-                    'order_count' => (int) $row->order_count,
+                    'product_id' => $inv->product_id,
+                    'name' => optional($inv->product)->name,
+                    'quantity' => $inv->quantity,
+                    'reorder_level' => $inv->reorder_level,
+                    'avg_daily_outflow' => round($velocity, 3),
+                    'at_risk' => $velocity > 0 && ($inv->quantity - $inv->reorder_level) / $velocity <= $horizonDays,
                 ];
             });
 
         return [
-            'method' => 'Aggregated from completed sales linked to customers.',
-            'total_customers' => Customer::count(),
-            'new_customers_last_30_days' => Customer::where('created_at', '>=', $since)->count(),
-            'customers_with_orders' => Sale::where('status', 'completed')
-                ->whereNotNull('customer_id')->distinct('customer_id')->count('customer_id'),
-            'top_customers' => $topCustomers->all(),
+            'method' => 'Local fallback: velocity-based prediction',
+            'at_risk_count' => $items->where('at_risk', true)->count(),
+            'items' => $items->values()->all(),
         ];
     }
 
-    /**
-     * Data-aware, heuristic chatbot reply. It inspects the user's message for
-     * common business intents and answers using the authenticated business's
-     * real, live metrics (sales, inventory, customers). No external model is
-     * used, so it works fully offline and never leaks data outside tenancy.
-     */
-    public function chatReply(string $message): string
+    protected function localCustomerAnalysis(): array
     {
-        $text = strtolower(trim($message));
-
-        $since = Carbon::now()->subDays($this->velocityWindowDays);
-        $revenue30 = (float) Sale::where('status', 'completed')
-            ->where('created_at', '>=', $since)
-            ->sum('total');
-
-        $lowStock = Inventory::with('product')
-            ->whereColumn('quantity', '<=', 'reorder_level')
-            ->get();
-
-        $topCustomers = Sale::where('status', 'completed')
+        $topCustomers = \App\Models\Sale::where('status', 'completed')
             ->whereNotNull('customer_id')
-            ->select('customer_id', DB::raw('SUM(total) as total_spent'))
+            ->select('customer_id', \Illuminate\Support\Facades\DB::raw('SUM(total) as total_spent'), \Illuminate\Support\Facades\DB::raw('COUNT(*) as order_count'))
             ->groupBy('customer_id')
             ->orderByDesc('total_spent')
-            ->limit(3)
-            ->get()
-            ->map(fn ($r) => optional(Customer::find($r->customer_id))->name ?? 'a customer')
-            ->all();
+            ->limit(10)
+            ->get();
 
-        if (preg_match('/\b(hi|hello|hey|good (morning|afternoon|evening))\b/', $text)) {
-            return "Hello! I'm your AI business assistant. I can help with sales forecasts, "
-                . "inventory levels, customer insights, and recommendations. What would you like to know?";
-        }
+        $customerIds = $topCustomers->pluck('customer_id')->toArray();
+        $customerMap = \App\Models\Customer::select('id', 'name')
+            ->whereIn('id', $customerIds)->get()->keyBy('id');
 
-        if (preg_match('/\b(sales?|revenue|forecast|predict|earn|income|trend)\b/', $text)) {
-            $pred = $this->salesPrediction(30);
-            $top = $topCustomers ? ' Your top customer is ' . $topCustomers[0] . '.' : '';
-            return "Over the last 30 days you generated " . number_format($revenue30, 2)
-                . " in completed sales. Based on that trend I project about "
-                . number_format($pred['predicted_revenue'], 2) . " over the next 30 days ("
-                . number_format($pred['average_daily_revenue'], 2) . " per day)."
-                . $top;
-        }
-
-        if (preg_match('/\b(inventory|stock|reorder|low stock|out of stock|supplies?)\b/', $text)) {
-            if ($lowStock->isEmpty()) {
-                return "Good news — you currently have no items at or below their reorder level.";
-            }
-            $sample = $lowStock->take(3)->map(
-                fn ($i) => optional($i->product)->name . ' (' . $i->quantity . ' left)'
-            )->all();
-            return "You have " . $lowStock->count() . " item(s) at or below reorder level. "
-                . "Examples: " . implode(', ', $sample)
-                . ". Consider restocking these soon to avoid stockouts.";
-        }
-
-        if (preg_match('/\b(customer|vip|loyal|client|buyer)\b/', $text)) {
-            if (empty($topCustomers)) {
-                return "You don't have any customer-linked sales yet. Encourage repeat purchases "
-                    . "to build a loyal customer base.";
-            }
-            return "Your top customers by spend are: " . implode(', ', $topCustomers)
-                . ". Consider a loyalty or re-engagement campaign for your highest-value customers.";
-        }
-
-        if (preg_match('/\b(recommend|suggest|advice|improve|what should|tips?)\b/', $text)) {
-            $recs = $this->recommendations();
-            return "Here are my recommendations:\n- " . implode("\n- ", $recs);
-        }
-
-        $snapshot = "Quick snapshot: " . number_format($revenue30, 2)
-            . " in sales over the last 30 days, with " . $lowStock->count()
-            . " item(s) at or below reorder level.";
-        return $snapshot . " I can help with sales forecasts, inventory status, customer insights, "
-            . "and recommendations — just ask!";
+        return [
+            'method' => 'Local fallback: aggregated from completed sales',
+            'top_customers' => $topCustomers->map(function ($row) use ($customerMap) {
+                return [
+                    'customer_id' => $row->customer_id,
+                    'name' => $customerMap->get($row->customer_id)?->name,
+                    'total_spent' => (float) $row->total_spent,
+                    'order_count' => (int) $row->order_count,
+                ];
+            })->all(),
+        ];
     }
 
-    /**
-     * Builds concrete, data-driven business recommendations. Extracted so both
-     * the recommendations endpoint and the chatbot can reuse the same logic.
-     */
-    public function recommendations(): array
+    protected function localRecommendations(): array
     {
-        $lowStock = Inventory::with('product')
+        $lowStock = \App\Models\Inventory::with('product')
             ->whereColumn('quantity', '<=', 'reorder_level')
             ->get();
 
         $recs = $lowStock->map(
-            fn ($i) => 'Restock "' . optional($i->product)->name
-                . '" — only ' . $i->quantity . ' left (min ' . $i->reorder_level . ').'
+            fn ($i) => 'Restock "' . optional($i->product)->name . '" — only ' . $i->quantity . ' left.'
         )->all();
 
         if (empty($recs)) {

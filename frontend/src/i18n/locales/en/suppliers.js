@@ -1,3 +1,34 @@
-﻿// en/suppliers translations
-export default {};
-
+﻿export default {
+  title: 'Suppliers',
+  subtitle: 'Manage your suppliers',
+  addSupplier: 'Add Supplier',
+  editSupplier: 'Edit Supplier',
+  deleteSupplier: 'Delete Supplier',
+  deleteConfirm: 'Are you sure you want to delete "{{name}}"? This action cannot be undone.',
+  noSuppliers: 'No suppliers found',
+  noSuppliersDesc: 'Adjust your search or filters, or add a new supplier.',
+  search: 'Search name, contact, email or phone…',
+  columns: {
+    name: 'Name',
+    contact: 'Contact',
+    email: 'Email',
+    phone: 'Phone',
+    status: 'Status',
+    actions: 'Actions',
+  },
+  status: {
+    active: 'Active',
+    inactive: 'Inactive',
+  },
+  form: {
+    name: 'Supplier Name',
+    contact: 'Contact Person',
+    email: 'Email',
+    phone: 'Phone',
+    address: 'Address',
+    notes: 'Notes',
+    status: 'Status',
+    save: 'Save Supplier',
+    saving: 'Saving…',
+  },
+};

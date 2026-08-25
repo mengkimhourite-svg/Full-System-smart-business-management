@@ -1,3 +1,57 @@
-﻿// km/manager translations
-export default {};
-
+﻿export default {
+  title: 'ផ្ទាំងគ្រប់គ្រងអ្នកគ្រប់គ្រង',
+  viewReports: 'មើលរបាយការណ៍',
+  kpi: {
+    totalSales: 'ការលក់សរុប',
+    revenue: 'ចំណូល',
+    orders: 'ការបញ្ជាទិញ',
+    customers: 'អតិថិជន',
+    products: 'ផលិតផល',
+    lowStock: 'ស្តុកទាប',
+    thisPeriod: 'រយៈពេលនេះ',
+    activeCatalog: 'កាតាឡុកសកម្ម',
+    needsAttention: 'ត្រូវការការយកចិត្តទុកដាក់',
+  },
+  salesTrend: {
+    title: 'និន្ននានការលក់',
+    description: 'សមត្ថភាពលក់ក្នុងរយៈពេលជាក់លាក់',
+  },
+  topProducts: {
+    title: 'ផលិតផលកំពុងពេញនិយម',
+    description: 'លក់ដាច់បំផុតតាមចំណូល',
+    product: 'ផលិតផល',
+    sku: 'SKU',
+    sold: 'បានលក់',
+    revenue: 'ចំណូល',
+  },
+  recentOrders: {
+    title: 'ការបញ្ជាទិញថ្មីៗ',
+    description: 'ប្រតិបត្តិការអតិថិជនចុងក្រោយ',
+    order: 'ការបញ្ជាទិញ',
+    customer: 'អតិថិជន',
+    date: 'កាលបរិច្ឆេទ',
+    amount: 'ចំនួនទឹកប្រាក់',
+    status: 'ស្ថានភាព',
+    emptyTitle: 'មិនទាន់មានការបញ្ជាទិញ',
+    emptyDesc: 'ការបញ្ជាទិញនឹងបង្ហាញនៅទីនេះ។',
+    viewDetails: 'មើលលម្អិត',
+  },
+  lowStock: {
+    title: 'ការជូនដំណឹងស្តុកទាប',
+    description: 'ផលិតផលដែលត្រូវការបំពេញស្តុកឡើងវិញ',
+    product: 'ផលិតផល',
+    sku: 'SKU',
+    stock: 'ស្តុក',
+    status: 'ស្ថានភាព',
+    outOfStock: 'អស់ស្តុក',
+    lowStock: 'ស្តុកទាប',
+    emptyTitle: 'ស្តុកពេញលេញ',
+    emptyDesc: 'គ្មានទំនិញស្តុកទាបទេ។',
+  },
+  insights: {
+    title: 'ព័ត៌មានអាជីវកម្ម',
+    description: 'ការណែនាំដោយ AI',
+    emptyTitle: 'មិនមានព័ត៌មាននៅពេលនេះទេ។',
+  },
+  viewAll: 'មើលទាំងអស់',
+};

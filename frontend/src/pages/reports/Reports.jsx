@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import Button from '../../components/common/Button.jsx';
@@ -24,16 +25,6 @@ import {
   getProfitLoss,
 } from '../../services/reportApi.js';
 
-const RANGES = ['Today', 'This Week', 'This Month', 'This Quarter', 'This Year'];
-
-const TABS = [
-  { key: 'sales', label: 'Sales' },
-  { key: 'purchases', label: 'Purchases' },
-  { key: 'inventory', label: 'Inventory' },
-  { key: 'expenses', label: 'Expenses' },
-  { key: 'profit-loss', label: 'Profit & Loss' },
-];
-
 const FETCHERS = {
   sales: getSalesReport,
   purchases: getPurchasesReport,
@@ -43,6 +34,7 @@ const FETCHERS = {
 };
 
 function ComparisonStat({ label, data }) {
+  const { t } = useTranslation();
   if (!data?.comparison) return null;
   const { value, unit = '%', trend } = data.comparison;
   const variant = trend === 'down' ? 'danger' : 'success';
@@ -54,19 +46,20 @@ function ComparisonStat({ label, data }) {
       icon="reports"
       trend={`${sign}${value}${unit}`}
       trendVariant={variant}
-      hint="vs. previous period"
+      hint={t('reports.vsPrevious')}
     />
   );
 }
 
 function ReportPanel({ tab, range }) {
+  const { t } = useTranslation();
   const { data, loading, error } = useAsync(() => FETCHERS[tab]({ period: range }), [tab, range]);
 
-  if (loading) return <Loading variant="page" text="Loading report…" />;
+  if (loading) return <Loading variant="page" text={t('reports.loading')} />;
   if (error) {
     return (
       <Alert variant="danger">
-        {error.message || 'Failed to load this report.'}
+        {error.message || t('reports.errorTitle')}
       </Alert>
     );
   }
@@ -74,8 +67,8 @@ function ReportPanel({ tab, range }) {
     return (
       <EmptyState
         icon={<Icon name="reports" size={36} />}
-        title="No report data"
-        description="There is nothing to show for this period."
+        title={t('reports.noData')}
+        description={t('reports.noDataDesc')}
       />
     );
   }
@@ -84,13 +77,13 @@ function ReportPanel({ tab, range }) {
     return (
       <>
         <div className="stat-grid">
-          <ComparisonStat label="Total Sales" data={data} />
-          <StatCard label="Months Tracked" value={data.labels?.length || 0} icon="sales" />
+          <ComparisonStat label={t('reports.sales.totalSales')} data={data} />
+          <StatCard label={t('reports.sales.monthsTracked')} value={data.labels?.length || 0} icon="sales" />
         </div>
-        <Card title="Sales Trend" description={`Revenue over time (${range})`}>
+        <Card title={t('reports.sales.title')} description={t('reports.sales.description', { range })}>
           <LineChart
             labels={data.labels || []}
-            series={[{ name: 'Sales', color: 'var(--color-primary)', values: data.data || [] }]}
+            series={[{ name: t('reports.tabs.sales'), color: 'var(--color-primary)', values: data.data || [] }]}
             height={280}
           />
         </Card>
@@ -102,13 +95,13 @@ function ReportPanel({ tab, range }) {
     return (
       <>
         <div className="stat-grid">
-          <ComparisonStat label="Total Purchases" data={data} />
-          <StatCard label="Months Tracked" value={data.labels?.length || 0} icon="products" />
+          <ComparisonStat label={t('reports.purchases.totalPurchases')} data={data} />
+          <StatCard label={t('reports.purchases.monthsTracked')} value={data.labels?.length || 0} icon="products" />
         </div>
-        <Card title="Purchases Trend" description={`Procurement spend over time (${range})`}>
+        <Card title={t('reports.purchases.title')} description={t('reports.purchases.description', { range })}>
           <LineChart
             labels={data.labels || []}
-            series={[{ name: 'Purchases', color: 'var(--color-success)', values: data.data || [] }]}
+            series={[{ name: t('reports.tabs.purchases'), color: 'var(--color-success)', values: data.data || [] }]}
             height={280}
           />
         </Card>
@@ -124,29 +117,29 @@ function ReportPanel({ tab, range }) {
     return (
       <>
         <div className="stat-grid">
-          <ComparisonStat label="Total Expenses" data={data} />
-          <StatCard label="Months Tracked" value={data.labels?.length || 0} icon="reports" />
+          <ComparisonStat label={t('reports.expenses.totalExpenses')} data={data} />
+          <StatCard label={t('reports.expenses.monthsTracked')} value={data.labels?.length || 0} icon="reports" />
         </div>
-        <Card title="Expenses Trend" description={`Expense outlay over time (${range})`}>
+        <Card title={t('reports.expenses.title')} description={t('reports.expenses.description', { range })}>
           <LineChart
             labels={data.labels || []}
-            series={[{ name: 'Expenses', color: 'var(--color-warning)', values: data.data || [] }]}
+            series={[{ name: t('reports.tabs.expenses'), color: 'var(--color-warning)', values: data.data || [] }]}
             height={280}
           />
         </Card>
-        <Card title="Expenses by Category" description="Breakdown of spend per category">
+        <Card title={t('reports.expenses.byCategory')} description={t('reports.expenses.byCategoryDesc')}>
           <Table
             columns={[
-              { key: 'category', header: 'Category', render: (v) => <Badge variant="neutral">{v}</Badge> },
+              { key: 'category', header: t('reports.expenses.category'), render: (v) => <Badge variant="neutral">{v}</Badge> },
               {
                 key: 'amount',
-                header: 'Amount',
+                header: t('reports.expenses.amount'),
                 render: (v) => formatCurrency(v),
               },
             ]}
             data={categoryRows}
             rowKey="category"
-            emptyState={<EmptyState icon={<Icon name="reports" size={32} />} title="No categories" />}
+            emptyState={<EmptyState icon={<Icon name="reports" size={32} />} title={t('reports.expenses.noCategories')} />}
           />
         </Card>
       </>
@@ -157,26 +150,26 @@ function ReportPanel({ tab, range }) {
     return (
       <>
         <div className="stat-grid">
-          <StatCard label="Total Stock Value" value={formatCurrency(data.totalValue)} icon="inventory" />
-          <StatCard label="Total Items" value={formatNumber(data.totalItems)} icon="products" />
+          <StatCard label={t('reports.inventory.totalStockValue')} value={formatCurrency(data.totalValue)} icon="inventory" />
+          <StatCard label={t('reports.inventory.totalItems')} value={formatNumber(data.totalItems)} icon="products" />
           <StatCard
-            label="Low Stock SKUs"
+            label={t('reports.inventory.lowStockSKUs')}
             value={formatNumber(data.lowStock)}
             icon="alert"
             trendVariant="warning"
-            hint="Needs reorder"
+            hint={t('reports.inventory.needsReorder')}
           />
         </div>
-        <Card title="Inventory by Category" description="Valuation and item counts per category">
+        <Card title={t('reports.inventory.byCategory')} description={t('reports.inventory.byCategoryDesc')}>
           <Table
             columns={[
-              { key: 'category', header: 'Category' },
-              { key: 'value', header: 'Stock Value', render: (v) => formatCurrency(v) },
-              { key: 'items', header: 'Items', render: (v) => formatNumber(v) },
+              { key: 'category', header: t('reports.inventory.category') },
+              { key: 'value', header: t('reports.inventory.stockValue'), render: (v) => formatCurrency(v) },
+              { key: 'items', header: t('reports.inventory.items'), render: (v) => formatNumber(v) },
             ]}
             data={data.byCategory || []}
             rowKey="category"
-            emptyState={<EmptyState icon={<Icon name="inventory" size={32} />} title="No inventory" />}
+            emptyState={<EmptyState icon={<Icon name="inventory" size={32} />} title={t('reports.inventory.noInventory')} />}
           />
         </Card>
       </>
@@ -187,17 +180,17 @@ function ReportPanel({ tab, range }) {
   return (
     <>
       <div className="stat-grid">
-        <StatCard label="Revenue" value={formatCurrency(data.revenue)} icon="sales" trendVariant="success" />
-        <StatCard label="Expenses" value={formatCurrency(data.expenses)} icon="reports" trendVariant="warning" />
-        <StatCard label="Net Profit" value={formatCurrency(data.profit)} icon="reports" trendVariant="success" />
-        <StatCard label="Margin" value={`${data.margin}%`} icon="reports" trendVariant="info" />
+        <StatCard label={t('reports.profitLoss.revenue')} value={formatCurrency(data.revenue)} icon="sales" trendVariant="success" />
+        <StatCard label={t('reports.profitLoss.expenses')} value={formatCurrency(data.expenses)} icon="reports" trendVariant="warning" />
+        <StatCard label={t('reports.profitLoss.netProfit')} value={formatCurrency(data.profit)} icon="reports" trendVariant="success" />
+        <StatCard label={t('reports.profitLoss.margin')} value={`${data.margin}%`} icon="reports" trendVariant="info" />
       </div>
-      <Card title="Revenue vs Expenses" description={`Monthly performance (${range})`}>
+      <Card title={t('reports.profitLoss.title')} description={t('reports.profitLoss.description', { range })}>
         <LineChart
           labels={data.monthly?.labels || []}
           series={[
-            { name: 'Revenue', color: 'var(--color-primary)', values: data.monthly?.revenue || [] },
-            { name: 'Expenses', color: 'var(--color-danger)', values: data.monthly?.expenses || [] },
+            { name: t('reports.profitLoss.revenue'), color: 'var(--color-primary)', values: data.monthly?.revenue || [] },
+            { name: t('reports.profitLoss.expenses'), color: 'var(--color-danger)', values: data.monthly?.expenses || [] },
           ]}
           height={280}
         />
@@ -207,47 +200,58 @@ function ReportPanel({ tab, range }) {
 }
 
 export default function Reports() {
+  const { t } = useTranslation();
   const [range, setRange] = useState('This Month');
   const [tab, setTab] = useState('sales');
 
   const { data: overview, loading: overviewLoading } = useAsync(() => getSalesOverview(), []);
   const { data: dashboard, loading: dashboardLoading } = useAsync(() => getReportDashboard(), []);
 
+  const RANGES = [t('common.time.today'), t('common.time.thisWeek'), t('common.time.thisMonth'), t('common.time.thisQuarter'), t('common.time.thisYear')];
+
+  const TABS = [
+    { key: 'sales', label: t('reports.tabs.sales') },
+    { key: 'purchases', label: t('reports.tabs.purchases') },
+    { key: 'inventory', label: t('reports.tabs.inventory') },
+    { key: 'expenses', label: t('reports.tabs.expenses') },
+    { key: 'profit-loss', label: t('reports.tabs.profitLoss') },
+  ];
+
   return (
     <div>
       <PageHeader
-        title="Reports"
+        title={t('reports.title')}
         
         actions={
           <Button variant="outline" leftIcon={<Icon name="reports" size={18} />}>
-            Export
+            {t('reports.export')}
           </Button>
         }
       />
 
       <div className="stat-grid">
         <StatCard
-          label="Total Sales"
+          label={t('reports.overview.totalSales')}
           value={dashboardLoading ? '…' : formatCurrency(dashboard?.totalSales)}
           icon="sales"
         />
         <StatCard
-          label="Total Expenses"
+          label={t('reports.overview.totalExpenses')}
           value={dashboardLoading ? '…' : formatCurrency(dashboard?.totalExpenses)}
           icon="reports"
         />
         <StatCard
-          label="Net Profit"
+          label={t('reports.overview.netProfit')}
           value={dashboardLoading ? '…' : formatCurrency(dashboard?.netProfit)}
           icon="reports"
         />
-        <StatCard label="Open Orders" value={dashboardLoading ? '…' : formatNumber(dashboard?.orders)} icon="products" />
+        <StatCard label={t('reports.overview.openOrders')} value={dashboardLoading ? '…' : formatNumber(dashboard?.orders)} icon="products" />
       </div>
 
       <div className="page-toolbar">
         <div className="toolbar-field--sm">
           <Select
-            label="Date range"
+            label={t('reports.dateRange')}
             options={RANGES}
             value={range}
             onChange={(e) => setRange(e.target.value)}
@@ -257,8 +261,8 @@ export default function Reports() {
 
       <div className="page-section">
         <ChartPlaceholder
-          title="Sales Trend"
-          subtitle={`Overview for ${range}`}
+          title={t('reports.sales.title')}
+          subtitle={t('reports.sales.description', { range })}
           data={overview?.data || []}
           labels={overview?.labels || []}
           height={240}
@@ -267,14 +271,14 @@ export default function Reports() {
       </div>
 
       <div className="tab-row">
-        {TABS.map((t) => (
+        {TABS.map((tabItem) => (
           <Button
-            key={t.key}
+            key={tabItem.key}
             size="sm"
-            variant={tab === t.key ? 'primary' : 'outline'}
-            onClick={() => setTab(t.key)}
+            variant={tab === tabItem.key ? 'primary' : 'outline'}
+            onClick={() => setTab(tabItem.key)}
           >
-            {t.label}
+            {tabItem.label}
           </Button>
         ))}
       </div>

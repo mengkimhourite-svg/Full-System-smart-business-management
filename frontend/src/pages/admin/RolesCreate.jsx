@@ -5,10 +5,9 @@ import Card from '../../components/common/Card.jsx';
 import Button from '../../components/common/Button.jsx';
 import Input from '../../components/common/Input.jsx';
 import Alert from '../../components/common/Alert.jsx';
-import Icon from '../../components/common/Icon.jsx';
 import Loading from '../../components/common/Loading.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
-import { createRole, assignPermission } from '../../services/roleApi.js';
+import { createRole, assignPermission, getPermissions } from '../../services/roleApi.js';
 
 export default function RolesCreate() {
   const navigate = useNavigate();
@@ -68,22 +67,30 @@ export default function RolesCreate() {
   };
 
   return (
-    <div>
+    <div className="page-stack">
       <PageHeader
-        title="Add Role"
-        
-        actions={<Button variant="outline" onClick={() => navigate('/admin/roles')}>Back</Button>}
+        title="Create Role"
+        actions={
+          <Button variant="outline" onClick={() => navigate('/admin/roles')}>
+            Back
+          </Button>
+        }
       />
 
       {error && (
-        <Alert variant="danger" className="login-alert">
-          {error}
-        </Alert>
+        <Alert variant="danger">{error}</Alert>
       )}
 
       <Card>
         <form className="form-grid" onSubmit={handleSubmit} noValidate>
-          <Input label="Name" required value={values.name} onChange={update('name')} error={errors.name} />
+          <Input
+            label="Name"
+            required
+            value={values.name}
+            onChange={update('name')}
+            error={errors.name}
+            placeholder="e.g. Manager"
+          />
           <Input
             label="Slug"
             required
@@ -124,7 +131,7 @@ export default function RolesCreate() {
             <Button type="button" variant="outline" onClick={() => navigate('/admin/roles')}>
               Cancel
             </Button>
-            <Button type="submit" loading={saving} leftIcon={<Icon name="settings" size={18} />}>
+            <Button type="submit" loading={saving}>
               Create Role
             </Button>
           </div>

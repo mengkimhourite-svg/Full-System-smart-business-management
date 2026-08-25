@@ -1,3 +1,61 @@
-﻿// km/ai translations
-export default {};
-
+﻿export default {
+  title: 'ផ្ទាំងគ្រប់គ្រង AI',
+  subtitle: 'ព័ត៌មាននិងការព្យាករណ៍អាជីវកម្មដោយ AI',
+  tabs: {
+    dashboard: 'ផ្ទាំងគ្រប់គ្រង',
+    salesPrediction: 'ការព្យាករណ៍ការលក់',
+    inventoryPrediction: 'ការព្យាករណ៍ស្តុក',
+    customerInsights: 'ព័ត៌មានអតិថិជន',
+    recommendations: 'ការណែនាំ',
+    chat: 'ជជែកជាមួយ AI',
+  },
+  dashboard: {
+    title: 'ទិន្នន័យ AI',
+    description: 'សង្ខេបព័ត៌មានដែលបង្កើតដោយ AI',
+  },
+  salesPrediction: {
+    title: 'ការព្យាករណ៍ការលក់',
+    description: 'ព្យាករណ៍ការលក់នាពេលអនាគតផ្អែកលើទិន្នន័យពីមុន',
+    period: 'រយៈពេលព្យាករណ៍',
+    accuracy: 'ភាពត្រឹមត្រូវម៉ូដែល',
+    confidence: 'កម្រិតទុកចិត្ត',
+  },
+  inventoryPrediction: {
+    title: 'ការព្យាករណ៍ស្តុក',
+    description: 'ព្យាករណ៍តម្រូវការស្តុកនិងចំណុចបញ្ជាទិញឡើងវិញ',
+    reorderPoint: 'ចំណុចបញ្ជាទិញឡើងវិញ',
+    suggestedOrder: 'ចំនួនបញ្ជាទិញដែលអនុសាសន៍',
+    daysUntilStockout: 'ថ្ងៃរហូតដល់អស់ស្តុក',
+  },
+  customerInsights: {
+    title: 'ព័ត៌មានអតិថិជន',
+    description: 'យល់ដឹងពីឥរិយាបថនិងសំណុំបែបបទអតិថិជន',
+    totalCustomers: 'អតិថិជនសរុប',
+    newCustomers: 'អតិថិជនថ្មី',
+    retentionRate: 'អត្រារក្សាទុក',
+    avgOrderValue: 'តម្លៃបញ្ជាទិញជាមធ្យម',
+  },
+  recommendations: {
+    title: 'ការណែនាំ',
+    description: 'ការណែនាំអាជីវកម្មដែលបង្កើតដោយ AI',
+    priority: 'អាទិភាព',
+    high: 'ខ្ពស់',
+    medium: 'មធ្យម',
+    low: 'ទាប',
+    category: 'ប្រភេទ',
+    impact: 'ផលប៉ះពាល់ដែលរំពឹងទុក',
+  },
+  chat: {
+    title: 'ជជែកជាមួយ AI',
+    subtitle: 'សួរសំណួរអំពីទិន្នន័យអាជីវកម្មរបស់អ្នក',
+    placeholder: 'វាយសំណួររបស់អ្នក…',
+    send: 'ផ្ញើ',
+    thinking: 'កំពុងគិត…',
+    noMessages: 'មិនទាន់មានសារទេ។ សួរសំណួរដើម្បីចាប់ផ្តើម។',
+    error: 'សូមអភ័យទោស មានអ្វីមួយខុសប្រក្រតី។ សូមព្យាយាមម្តងទៀត។',
+  },
+  loading: 'កំពុងផ្ទុកទិន្នន័យ AI…',
+  errorTitle: 'AI មិនអាចប្រើបាន',
+  errorDesc: 'មិនអាចផ្ទុកព័ត៌មាន AI បានទេ។',
+  refresh: 'ផ្ទុកឡើងវិញ',
+};

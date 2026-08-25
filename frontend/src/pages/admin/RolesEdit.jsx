@@ -6,7 +6,6 @@ import Button from '../../components/common/Button.jsx';
 import Input from '../../components/common/Input.jsx';
 import Badge from '../../components/common/Badge.jsx';
 import Alert from '../../components/common/Alert.jsx';
-import Icon from '../../components/common/Icon.jsx';
 import Loading from '../../components/common/Loading.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import ConfirmModal from '../../components/business/ConfirmModal.jsx';
@@ -98,7 +97,7 @@ export default function RolesEdit() {
   if (!role) {
     return (
       <EmptyState
-        icon={<Icon name="settings" size={36} />}
+        icon={<Icon name="settings" size={32} />}
         title="Role not found"
         description="This role may have been removed or the link is invalid."
         action={<Button onClick={() => navigate('/admin/roles')}>Back to Roles</Button>}
@@ -111,12 +110,11 @@ export default function RolesEdit() {
   }
 
   return (
-    <div>
+    <div className="page-stack">
       <PageHeader
         title="Edit Role"
-        description={role.name}
         actions={
-          <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
+          <div className="page-header-actions">
             <Badge variant="info">{(role.permissions || []).length} permissions</Badge>
             <Button variant="outline" onClick={() => navigate('/admin/roles')}>
               Back
@@ -126,20 +124,26 @@ export default function RolesEdit() {
       />
 
       {error && (
-        <Alert variant="danger" className="login-alert">
-          {error}
-        </Alert>
+        <Alert variant="danger">{error}</Alert>
       )}
       {permError && (
-        <Alert variant="danger" className="login-alert">
-          {permError}
-        </Alert>
+        <Alert variant="danger">{permError}</Alert>
       )}
 
       <Card>
         <form className="form-grid" onSubmit={handleSubmit} noValidate>
-          <Input label="Name" required value={values?.name ?? ''} onChange={update('name')} />
-          <Input label="Slug" required value={values?.slug ?? ''} onChange={update('slug')} />
+          <Input
+            label="Name"
+            required
+            value={values?.name ?? ''}
+            onChange={update('name')}
+          />
+          <Input
+            label="Slug"
+            required
+            value={values?.slug ?? ''}
+            onChange={update('slug')}
+          />
           <div className="form-field-wide">
             <Input
               label="Description"
@@ -173,14 +177,14 @@ export default function RolesEdit() {
 
           <div className="form-actions">
             <Button type="button" variant="danger" onClick={() => setDeleteTarget(role)}>
-              Delete Role
+              Delete
             </Button>
             <div style={{ flex: 1 }} />
             <Button type="button" variant="outline" onClick={() => navigate('/admin/roles')}>
               Cancel
             </Button>
             <Button type="submit" loading={saving}>
-              Save Changes
+              Save
             </Button>
           </div>
         </form>
@@ -191,7 +195,7 @@ export default function RolesEdit() {
         title="Delete Role"
         message={
           deleteTarget
-            ? `Are you sure you want to delete the "${deleteTarget.name}" role? This action cannot be undone.`
+            ? `Are you sure you want to delete "${deleteTarget.name}"? This action cannot be undone.`
             : ''
         }
         confirmLabel="Delete"

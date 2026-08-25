@@ -22,6 +22,11 @@ import enManager from './locales/en/manager.js';
 import enStaff from './locales/en/staff.js';
 import enStore from './locales/en/store.js';
 import enComponents from './locales/en/components.js';
+import enUsers from './locales/en/users.js';
+import enRoles from './locales/en/roles.js';
+import enBranches from './locales/en/branches.js';
+import enBrands from './locales/en/brands.js';
+import enCategories from './locales/en/categories.js';
 
 import kmCommon from './locales/km/common.js';
 import kmValidation from './locales/km/validation.js';
@@ -44,6 +49,11 @@ import kmManager from './locales/km/manager.js';
 import kmStaff from './locales/km/staff.js';
 import kmStore from './locales/km/store.js';
 import kmComponents from './locales/km/components.js';
+import kmUsers from './locales/km/users.js';
+import kmRoles from './locales/km/roles.js';
+import kmBranches from './locales/km/branches.js';
+import kmBrands from './locales/km/brands.js';
+import kmCategories from './locales/km/categories.js';
 
 export const SUPPORTED_LANGUAGES = [
   { code: 'en', label: 'English', native: 'English' },
@@ -75,6 +85,11 @@ const en = {
   staff: enStaff,
   store: enStore,
   components: enComponents,
+  users: enUsers,
+  roles: enRoles,
+  branches: enBranches,
+  brands: enBrands,
+  categories: enCategories,
 };
 
 const km = {
@@ -99,6 +114,11 @@ const km = {
   staff: kmStaff,
   store: kmStore,
   components: kmComponents,
+  users: kmUsers,
+  roles: kmRoles,
+  branches: kmBranches,
+  brands: kmBrands,
+  categories: kmCategories,
 };
 
 function readStoredLanguage() {

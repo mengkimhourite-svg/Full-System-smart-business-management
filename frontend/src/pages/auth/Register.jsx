@@ -55,69 +55,89 @@ export default function Register() {
     }
   };
 
+  const setField = (field) => (e) => {
+    const val = typeof e === 'string' ? e : e.target.value;
+    setForm((f) => ({ ...f, [field]: val }));
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: '' }));
+  };
+
   return (
     <div className="login-page">
-      <div className="login-card">
-        <div className="login-brand">
-          <span className="login-logo">
-            <Icon name="ai" size={24} />
-          </span>
-          <Typography variant="h2">Smart Business</Typography>
+      <div className="login-container">
+        {/* Left panel */}
+        <div className="login-left">
+          <div className="login-left-content">
+            <span className="login-left-logo">
+              <Icon name="ai" size={28} />
+            </span>
+            <h1 className="login-left-title">Welcome!</h1>
+            <div className="login-left-divider" />
+            <p className="login-left-desc">
+              Create your account to start managing your business with smart tools and insights.
+            </p>
+          </div>
         </div>
-        <Typography variant="body" color="muted">
-          {t('auth.createAccountSubtitle')}
-        </Typography>
 
-        {error && (
-          <Alert variant="danger" className="login-alert" role="alert">
-            {error}
-          </Alert>
-        )}
+        {/* Right panel */}
+        <div className="login-right">
+          <div className="login-card">
+            <div className="login-head">
+              <Typography variant="h2" className="login-title">
+                {t('auth.createAccount')}
+              </Typography>
+            </div>
 
-        <form className="login-form" onSubmit={handleSubmit} noValidate>
-          <Input
-            label={t('common.field.name')}
-            placeholder="Jane Doe"
-            value={form.name}
-            onChange={(v) => setForm((f) => ({ ...f, name: v }))}
-            error={errors.name}
-            required
-            autoComplete="name"
-            disabled={loading}
-          />
-          <Input
-            label={t('common.field.email')}
-            type="email"
-            placeholder="admin@example.com"
-            value={form.email}
-            onChange={(v) => setForm((f) => ({ ...f, email: v }))}
-            error={errors.email}
-            required
-            autoComplete="email"
-            disabled={loading}
-          />
-          <Input
-            label={t('common.field.password')}
-            type="password"
-            placeholder="••••••••"
-            value={form.password}
-            onChange={(v) => setForm((f) => ({ ...f, password: v }))}
-            error={errors.password}
-            required
-            autoComplete="new-password"
-            disabled={loading}
-          />
-          <Button type="submit" loading={loading} className="login-submit" disabled={loading}>
-            {t('auth.createAccount')}
-          </Button>
-        </form>
+            {error && (
+              <Alert variant="danger" className="login-alert" role="alert">
+                {error}
+              </Alert>
+            )}
 
-        <Typography variant="body" color="muted" align="center" className="login-alt-link">
-          {t('auth.alreadyHaveAccount')}{' '}
-          <Link to="/login" className="login-link">
-            {t('common.signIn')}
-          </Link>
-        </Typography>
+            <form className="login-form" onSubmit={handleSubmit} noValidate>
+              <Input
+                label={t('common.field.name')}
+                placeholder="Jane Doe"
+                value={form.name}
+                onChange={setField('name')}
+                error={errors.name}
+                required
+                autoComplete="name"
+                disabled={loading}
+              />
+              <Input
+                label={t('common.field.email')}
+                type="email"
+                placeholder="admin@example.com"
+                value={form.email}
+                onChange={setField('email')}
+                error={errors.email}
+                required
+                autoComplete="email"
+                disabled={loading}
+              />
+              <Input
+                label={t('common.field.password')}
+                type="password"
+                placeholder="••••••••"
+                value={form.password}
+                onChange={setField('password')}
+                error={errors.password}
+                required
+                autoComplete="new-password"
+                disabled={loading}
+              />
+              <Button type="submit" loading={loading} className="login-submit" disabled={loading}>
+                {t('auth.createAccount')}
+              </Button>
+            </form>
+
+            <div className="login-footer">
+              <Link to="/login" className="login-register-link">
+                {t('auth.alreadyHaveAccount')} <span>{t('common.signIn')}</span>
+              </Link>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

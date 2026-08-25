@@ -27,6 +27,8 @@ export default {
   createAccountSubtitle: "បង្កើតគណនីរបស់អ្នក",
   createAccount: "បង្កើតគណនី",
   alreadyHaveAccount: "មានគណនីរួចហើយ?",
+  dontHaveAccount: "មិនទាន់មានគណនី?",
+  signUp: "ចុះឈ្មោះ",
   passwordUpdated: "បានអាប់ដេតលេខសម្ងាត់",
   passwordUpdatedMessage: "លេខសម្ងាត់របស់អ្នកត្រូវបានកំណត់ឡើងវិញ។ ឥឡូវអ្នកអាចចូលដោយលេខសម្ងាត់ថ្មីរបស់អ្នក។",
   setNewPassword: "កំណត់លេខសម្ងាត់ថ្មី",

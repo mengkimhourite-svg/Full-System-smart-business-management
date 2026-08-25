@@ -82,8 +82,7 @@
 }
 
 /* -----------------------------------------------------------------------------
-   ICON BUTTON
-   32–36px hit area, 16–18px icon, transparent surface, quiet hover, focus ring.
+   ICON BUTTON — Professional
    -------------------------------------------------------------------------- */
 .icon-btn {
   display: inline-flex;
@@ -93,29 +92,29 @@
   border: 1px solid transparent;
   background: transparent;
   color: var(--color-text-secondary);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast),
-    border-color var(--transition-fast);
+  transition: all 0.2s ease;
 }
 
 .icon-btn--md {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
 }
 .icon-btn--sm {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
 }
 
 .icon-btn:hover:not(:disabled) {
   background: var(--color-surface-secondary);
   color: var(--color-text-primary);
+  transform: translateY(-1px);
 }
 
 .icon-btn:focus-visible {
   outline: 2px solid var(--color-primary);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .icon-btn:disabled {
@@ -128,7 +127,7 @@
   color: var(--color-primary);
 }
 
-/* Variant accents (used sparingly — only where color communicates meaning) */
+/* Variant accents */
 .icon-btn--primary {
   color: var(--color-primary);
 }
@@ -162,8 +161,7 @@
 }
 
 /* -----------------------------------------------------------------------------
-   ACTION GROUP
-   Compact cluster of actions that reads as a single control area.
+   ACTION GROUP — Professional
    -------------------------------------------------------------------------- */
 .action-group {
   display: inline-flex;
@@ -176,7 +174,7 @@
 }
 
 /* -----------------------------------------------------------------------------
-   ACTION MENU (kebab / more-actions dropdown)
+   ACTION MENU (kebab / more-actions dropdown) — Professional
    -------------------------------------------------------------------------- */
 .action-menu {
   position: relative;
@@ -194,8 +192,8 @@
   padding: var(--space-1);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   animation: action-menu-in var(--transition-fast);
 }
 
@@ -242,14 +240,14 @@
   padding: var(--space-2) var(--space-3);
   border: none;
   background: transparent;
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   color: var(--color-text-primary);
   font-family: var(--font-sans);
   font-size: var(--font-size-body-sm);
   font-weight: var(--font-weight-medium);
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition: all 0.15s ease;
 }
 
 .action-menu-item:hover,
@@ -274,7 +272,7 @@
   font-size: var(--font-size-caption);
 }
 
-/* Destructive menu item — subtle until hovered, then clearly dangerous */
+/* Destructive menu item */
 .action-menu-item.is-danger {
   color: var(--color-danger);
 }

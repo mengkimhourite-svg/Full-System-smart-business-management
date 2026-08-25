@@ -11,13 +11,14 @@ use App\Models\SaleItem;
 use App\Models\StockMovement;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class SaleController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Sale::with(['customer', 'user', 'items.product']);
+        $query = Sale::with(['customer:id,name,email', 'user:id,name', 'items.product:id,name,sku']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -72,11 +73,13 @@ class SaleController extends Controller
 
             $subtotal = 0;
             $itemRows = [];
+            $inventoryUpdates = [];
 
             foreach ($data['items'] as $item) {
-                $product = Product::findOrFail($item['product_id']);
+                $product = Product::select('id', 'name')->findOrFail($item['product_id']);
 
                 $inventory = Inventory::lockForUpdate()
+                    ->select('id', 'product_id', 'quantity', 'reserved_quantity')
                     ->where('product_id', $item['product_id'])
                     ->first();
 
@@ -103,6 +106,10 @@ class SaleController extends Controller
                     'unit_price' => $item['unit_price'],
                     'total' => $lineTotal,
                 ];
+                $inventoryUpdates[] = [
+                    'inventory' => $inventory,
+                    'quantity' => $item['quantity'],
+                ];
             }
 
             $tax = $data['tax'] ?? 0;
@@ -121,15 +128,13 @@ class SaleController extends Controller
                 'payment_status' => $data['payment_status'] ?? 'paid',
             ]);
 
-            foreach ($itemRows as $row) {
+            foreach ($itemRows as $index => $row) {
                 $row['sale_id'] = $sale->id;
                 SaleItem::create($row);
 
-                $inventory = Inventory::lockForUpdate()
-                    ->where('product_id', $row['product_id'])
-                    ->first();
-                $inventory->quantity -= $row['quantity'];
-                $inventory->save();
+                $update = $inventoryUpdates[$index];
+                $update['inventory']->quantity -= $update['quantity'];
+                $update['inventory']->save();
 
                 StockMovement::create([
                     'product_id' => $row['product_id'],
@@ -152,14 +157,14 @@ class SaleController extends Controller
             ], 500);
         }
 
-        return (new SaleResource($sale->load(['customer', 'user', 'items.product'])))
+        return (new SaleResource($sale->load(['customer:id,name,email', 'user:id,name', 'items.product:id,name,sku'])))
             ->response()
             ->setStatusCode(201);
     }
 
     public function show(Sale $sale)
     {
-        return new SaleResource($sale->load(['customer', 'user', 'items.product']));
+        return new SaleResource($sale->load(['customer:id,name,email', 'user:id,name', 'items.product:id,name,sku']));
     }
 
     public function update(Request $request, Sale $sale)
@@ -204,7 +209,7 @@ class SaleController extends Controller
             ], 500);
         }
 
-        return new SaleResource($sale->load(['customer', 'user', 'items.product']));
+        return new SaleResource($sale->load(['customer:id,name,email', 'user:id,name', 'items.product:id,name,sku']));
     }
 
     public function destroy(Sale $sale)
@@ -301,20 +306,40 @@ class SaleController extends Controller
      */
     public function overview()
     {
-        $months = collect(range(7, 0))->map(fn ($i) => Carbon::now()->subMonths($i));
+        $userId = request()->user()->id;
+        $cacheKey = "sales:overview:{$userId}";
 
-        $labels = $months->map(fn ($m) => $m->format('M'))->all();
-        $data = $months->map(function ($m) {
-            return (float) Sale::where('status', 'completed')
-                ->whereYear('created_at', $m->year)
-                ->whereMonth('created_at', $m->month)
-                ->sum('total');
-        })->all();
+        $data = Cache::remember($cacheKey, now()->addMinutes(5), function () {
+            $months = collect(range(7, 0))->map(fn ($i) => Carbon::now()->subMonths($i));
+            $labels = $months->map(fn ($m) => $m->format('M'))->all();
+
+            $startOfMonth = Carbon::now()->subMonths(7)->startOfMonth();
+            $endOfMonth = Carbon::now()->endOfMonth();
+
+            $monthlyData = Sale::where('status', 'completed')
+                ->where('created_at', '>=', $startOfMonth)
+                ->where('created_at', '<=', $endOfMonth)
+                ->select(
+                    DB::raw('YEAR(created_at) as year'),
+                    DB::raw('MONTH(created_at) as month'),
+                    DB::raw('SUM(total) as total')
+                )
+                ->groupBy(DB::raw('YEAR(created_at)'), DB::raw('MONTH(created_at)'))
+                ->get()
+                ->keyBy(fn ($r) => $r->year . '-' . str_pad($r->month, 2, '0', STR_PAD_LEFT));
+
+            $data = $months->map(function ($m) use ($monthlyData) {
+                $key = $m->year . '-' . str_pad($m->month, 2, '0', STR_PAD_LEFT);
+                return (float) ($monthlyData[$key]->total ?? 0);
+            })->all();
+
+            return ['labels' => $labels, 'data' => $data];
+        });
 
         return response()->json([
             'success' => true,
             'message' => 'Sales overview',
-            'data' => ['labels' => $labels, 'data' => $data],
+            'data' => $data,
         ]);
     }
 }

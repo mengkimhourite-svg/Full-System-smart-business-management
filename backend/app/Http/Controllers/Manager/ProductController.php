@@ -11,7 +11,14 @@ use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
-    protected array $relations = ['category', 'brand', 'supplier', 'inventory'];
+    /**
+     * Eager-load relations with only the columns the API actually needs.
+     *
+     * BEFORE: Product::with(['category', 'brand', 'supplier', 'inventory']) loaded ALL columns
+     *         from each related table (name, slug, description, logo, created_at, updated_at, etc.)
+     * AFTER:  Only select columns used by ProductResource: id, name for lookups; id,product_id,quantity,reorder_level for inventory
+     */
+    protected array $relations = ['category:id,name', 'brand:id,name', 'supplier:id,name', 'inventory:id,product_id,quantity,reorder_level'];
 
     public function index(Request $request)
     {

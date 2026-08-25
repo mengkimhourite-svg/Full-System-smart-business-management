@@ -1,3 +1,33 @@
-﻿// en/expenses translations
-export default {};
-
+﻿export default {
+  title: 'Expenses',
+  subtitle: 'Track and manage expenses',
+  addExpense: 'Add Expense',
+  editExpense: 'Edit Expense',
+  deleteExpense: 'Delete Expense',
+  deleteConfirm: 'Are you sure you want to delete "{{name}}"?',
+  noExpenses: 'No expenses found',
+  noExpensesDesc: 'Adjust your search or filters, or add a new expense.',
+  totalExpenses: 'Total Expenses',
+  averageExpense: 'Average Expense',
+  perEntry: 'Per entry (filtered)',
+  search: 'Search title, category, or note\u2026',
+  category: 'Category',
+  from: 'From',
+  to: 'To',
+  reset: 'Reset',
+  delete: 'Delete',
+  title_field: 'Title',
+  amount: 'Amount',
+  date: 'Date',
+  note: 'Note',
+  saveExpense: 'Save Expense',
+  cancel: 'Cancel',
+  saving: 'Saving\u2026',
+  columns: {
+    title: 'Title',
+    category: 'Category',
+    amount: 'Amount',
+    date: 'Date',
+    actions: 'Actions',
+  },
+};

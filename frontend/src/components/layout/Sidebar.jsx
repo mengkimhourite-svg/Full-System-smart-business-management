@@ -1,69 +1,68 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext.jsx';
 import Icon from '../common/Icon.jsx';
 import { homePathFor } from '../../utils/rbac.js';
 import { useWorkspaceBase } from '../../utils/workspace.js';
 
-// Navigation grouped by area. Each item declares the permission(s) required to
-// view it (ANY of the listed permissions grants access). Items the user lacks
-// are hidden. This is UX only — the backend enforces the real authorization.
 const NAV_SECTIONS = [
   {
-    title: 'Overview',
+    sectionKey: 'overview',
     items: [
-      { to: '/dashboard', label: 'Dashboard', icon: 'dashboard', end: true, permission: 'view_reports' },
-      { to: '/sales', label: 'Sales', icon: 'sales', permission: 'manage_sales' },
-      { to: '/products', label: 'Products', icon: 'products', permission: ['manage_products', 'view_products'] },
-      { to: '/inventory', label: 'Inventory', icon: 'inventory', permission: ['manage_inventory', 'view_inventory'] },
-      { to: '/customers', label: 'Customers', icon: 'customers', permission: ['manage_customers', 'view_customers'] },
-      { to: '/orders', label: 'Orders', icon: 'sales', permission: ['manage_orders', 'view_orders'] },
-      { to: '/reports', label: 'Reports', icon: 'reports', permission: 'view_reports' },
+      { to: '/dashboard', itemKey: 'dashboard', icon: 'dashboard', end: true, permission: 'view_reports' },
+      { to: '/sales', itemKey: 'sales', icon: 'sales', permission: 'manage_sales' },
+      { to: '/products', itemKey: 'products', icon: 'products', permission: ['manage_products', 'view_products'] },
+      { to: '/inventory', itemKey: 'inventory', icon: 'inventory', permission: ['manage_inventory', 'view_inventory'] },
+      { to: '/customers', itemKey: 'customers', icon: 'customers', permission: ['manage_customers', 'view_customers'] },
+      { to: '/orders', itemKey: 'orders', icon: 'sales', permission: ['manage_orders', 'view_orders'] },
+      { to: '/reports', itemKey: 'reports', icon: 'reports', permission: 'view_reports' },
     ],
   },
   {
-    title: 'Business',
+    sectionKey: 'business',
     items: [
-      { to: '/categories', label: 'Categories', icon: 'products', permission: 'manage_categories' },
-      { to: '/brands', label: 'Brands', icon: 'reports', permission: 'manage_brands' },
-      { to: '/suppliers', label: 'Suppliers', icon: 'customers', permission: ['manage_suppliers', 'view_suppliers'] },
+      { to: '/categories', itemKey: 'categories', icon: 'products', permission: 'manage_categories' },
+      { to: '/brands', itemKey: 'brands', icon: 'reports', permission: 'manage_brands' },
+      { to: '/suppliers', itemKey: 'suppliers', icon: 'customers', permission: ['manage_suppliers', 'view_suppliers'] },
     ],
   },
   {
-    title: 'Operations',
+    sectionKey: 'operations',
     items: [
-      { to: '/purchases', label: 'Purchases', icon: 'sales', permission: 'manage_purchases' },
-      { to: '/expenses', label: 'Expenses', icon: 'reports', permission: 'manage_expenses' },
+      { to: '/purchases', itemKey: 'purchases', icon: 'sales', permission: 'manage_purchases' },
+      { to: '/expenses', itemKey: 'expenses', icon: 'reports', permission: 'manage_expenses' },
     ],
   },
   {
-    title: 'Management',
+    sectionKey: 'management',
     items: [
-      { to: '/admin/users', label: 'Users', icon: 'customers', permission: 'manage_users' },
-      { to: '/admin/roles', label: 'Roles & Permissions', icon: 'settings', permission: 'manage_roles' },
-      { to: '/branches', label: 'Branches', icon: 'inventory', permission: 'manage_branches' },
+      { to: '/admin/users', itemKey: 'users', icon: 'customers', permission: 'manage_users' },
+      { to: '/admin/roles', itemKey: 'roles', icon: 'settings', permission: 'manage_roles' },
+      { to: '/branches', itemKey: 'branches', icon: 'inventory', permission: 'manage_branches' },
     ],
   },
   {
-    title: 'Analytics',
+    sectionKey: 'analytics',
     items: [
-      { to: '/ai', label: 'AI Insights', icon: 'ai', end: true, permission: 'view_reports' },
-      { to: '/ai/sales', label: 'Sales Forecast', icon: 'sales', permission: 'view_reports' },
-      { to: '/ai/inventory', label: 'Inventory Forecast', icon: 'inventory', permission: 'view_reports' },
-      { to: '/ai/customers', label: 'Customer Insights', icon: 'customers', permission: 'view_reports' },
-      { to: '/ai/recommendations', label: 'Recommendations', icon: 'sparkles', permission: 'view_reports' },
-      { to: '/ai/chat', label: 'AI Chat', icon: 'chat', permission: 'view_reports' },
+      { to: '/ai', itemKey: 'aiInsights', icon: 'ai', end: true, permission: 'view_reports' },
+      { to: '/ai/sales', itemKey: 'salesForecast', icon: 'sales', permission: 'view_reports' },
+      { to: '/ai/inventory', itemKey: 'inventoryForecast', icon: 'inventory', permission: 'view_reports' },
+      { to: '/ai/customers', itemKey: 'customerInsights', icon: 'customers', permission: 'view_reports' },
+      { to: '/ai/recommendations', itemKey: 'recommendations', icon: 'sparkles', permission: 'view_reports' },
+      { to: '/ai/chat', itemKey: 'aiChat', icon: 'chat', permission: 'view_reports' },
     ],
   },
   {
-    title: 'System',
+    sectionKey: 'system',
     items: [
-      { to: '/admin/settings', label: 'Settings', icon: 'settings', permission: 'manage_settings' },
+      { to: '/admin/settings', itemKey: 'settings', icon: 'settings', permission: 'manage_settings' },
     ],
   },
 ];
 
 export default function Sidebar({ open, onClose, collapsed, onToggleCollapsed }) {
+  const { t } = useTranslation();
   const { user, logout, hasPermission } = useAuth();
   const navigate = useNavigate();
   const dashboardPath = homePathFor(user?.role?.slug);
@@ -86,14 +85,14 @@ export default function Sidebar({ open, onClose, collapsed, onToggleCollapsed })
   return (
     <aside
       className={`sidebar${open ? ' sidebar-open' : ''}${collapsed ? ' sidebar--collapsed' : ''}`}
-      aria-label="Main navigation"
+      aria-label={t('nav.mainNavigation')}
     >
       <div className="sidebar-brand">
         <span className="sidebar-logo">
           <Icon name="ai" size={22} />
         </span>
-        <span className="sidebar-brand-name">Smart Business</span>
-        <button type="button" className="sidebar-close" aria-label="Close menu" onClick={onClose}>
+        <span className="sidebar-brand-name">{t('nav.brand')}</span>
+        <button type="button" className="sidebar-close" aria-label={t('nav.closeMenu')} onClick={onClose}>
           <Icon name="close" size={20} />
         </button>
       </div>
@@ -103,19 +102,19 @@ export default function Sidebar({ open, onClose, collapsed, onToggleCollapsed })
           const items = visibleItems(section.items);
           if (items.length === 0) return null;
           return (
-            <div className="sidebar-section" key={section.title}>
-              <span className="sidebar-section-title">{section.title}</span>
+            <div className="sidebar-section" key={section.sectionKey}>
+              <span className="sidebar-section-title">{t(`nav.sections.${section.sectionKey}`)}</span>
               {items.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to === '/dashboard' ? dashboardPath : `${base}${item.to}`}
                   end={item.end}
-                  title={collapsed ? item.label : undefined}
+                  title={collapsed ? t(`nav.items.${item.itemKey}`) : undefined}
                   className={({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`}
                   onClick={onClose}
                 >
                   <Icon name={item.icon} size={20} className="sidebar-link-icon" />
-                  <span className="sidebar-link-label">{item.label}</span>
+                  <span className="sidebar-link-label">{t(`nav.items.${item.itemKey}`)}</span>
                 </NavLink>
               ))}
             </div>
@@ -134,14 +133,14 @@ export default function Sidebar({ open, onClose, collapsed, onToggleCollapsed })
           </span>
         </div>
         <div className="sidebar-footer-actions">
-          <button type="button" className="sidebar-logout" onClick={handleLogout} title="Sign out">
+          <button type="button" className="sidebar-logout" onClick={handleLogout} title={t('nav.signOut')}>
             <Icon name="logout" size={18} />
-            <span className="sidebar-link-label">Sign out</span>
+            <span className="sidebar-link-label">{t('nav.signOut')}</span>
           </button>
           <button
             type="button"
             className="sidebar-collapse"
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')}
             onClick={onToggleCollapsed}
           >
             <Icon name={collapsed ? 'arrow-right' : 'arrow-left'} size={18} />

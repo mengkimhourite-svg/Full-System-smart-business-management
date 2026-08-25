@@ -13,7 +13,8 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-        $query = User::with('role');
+        $query = User::select('id', 'name', 'email', 'role_id', 'is_active', 'business_id', 'branch_id', 'created_at')
+            ->with('role:id,name,slug');
 
         if ($request->filled('search')) {
             $search = $request->search;

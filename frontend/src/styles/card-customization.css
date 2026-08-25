@@ -7,20 +7,77 @@
    ========================================================================== */
 
 /* -----------------------------------------------------------------------------
-   1. STAT CARD — applied customization
+   1. STAT CARD — Compact Professional
    -------------------------------------------------------------------------- */
 .stat-card {
-  /* Accent line on the left; transparent when no custom color is set. */
   border-left: 3px solid var(--cc-accent, transparent);
-  /* Subtle card tint blended with the active surface (Light/Dark safe). */
   background: var(--cc-tint, var(--color-surface));
-  transition: background-color var(--transition-normal), border-color var(--transition-normal);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.stat-card:hover {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.stat-card .stat-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stat-card .stat-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.stat-card .stat-card-label {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.stat-card .stat-card-value {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .stat-card .stat-card-icon {
   background: var(--cc-icon-bg, var(--color-primary-soft));
   color: var(--cc-icon-fg, var(--color-primary));
-  transition: background-color var(--transition-normal), color var(--transition-normal);
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-card .stat-card-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border-soft);
 }
 
 /* -----------------------------------------------------------------------------

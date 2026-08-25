@@ -173,6 +173,7 @@ export default {
     cost: 'តម្លៃដើម',
     name: 'ឈ្មោះ',
     email: 'អ៊ីមែល',
+    password: 'ពាក្យសម្ងាត់',
     phone: 'ទូរស័ព្ទ',
     address: 'អាសយដ្ឋាន',
     notes: 'កំណត់សម្គាល់',

@@ -6,6 +6,9 @@ import Button from '../../components/common/Button.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import Typography from '../../components/common/Typography.jsx';
 import Icon from '../../components/common/Icon.jsx';
+import AiShowcase from '../../components/ai/AiShowcase.jsx';
+import AiParticles from '../../components/ai/AiParticles.jsx';
+import MouseGlow from '../../components/common/MouseGlow.jsx';
 import { ApiError } from '../../services/http.js';
 import { homePathFor } from '../../utils/rbac.js';
 import { useTranslation } from 'react-i18next';
@@ -73,96 +76,201 @@ export default function Login() {
 
   return (
     <div className="login-page">
-      <div className="login-card">
-        <div className="login-brand">
-          <span className="login-logo">
-            <Icon name="ai" size={24} />
-          </span>
-          <Typography variant="h3">Smart Business</Typography>
-        </div>
+      <MouseGlow />
+      <AiParticles />
+      <div className="login-grid" />
+      <div className="login-streak login-streak--1" />
+      <div className="login-streak login-streak--2" />
+      <div className="login-streak login-streak--3" />
+      <div className="login-orb login-orb--blue" />
+      <div className="login-orb login-orb--cyan" />
+      <div className="login-orb login-orb--violet" />
+      <div className="login-container">
+        {/* Left panel — Brand, Dashboard Preview & Features */}
+        <div className="login-left">
+          <div className="login-left-content">
+            {/* Logo & Brand */}
+            <div className="login-left-brand">
+              <span className="login-left-logo">
+                <Icon name="ai" size={28} />
+              </span>
+              <div className="login-left-brand-text">
+                <span className="login-left-brand-name">Smart Business</span>
+                <span className="login-left-brand-tag">Management System</span>
+              </div>
+            </div>
 
-        <div className="login-head">
-          <Typography variant="h2" className="login-title">
-            {t('auth.welcomeBack')}
-          </Typography>
-          <Typography variant="body" color="muted" className="login-subtitle">
-            {t('auth.signInSubtitle')}
-          </Typography>
-        </div>
+            <h1 className="login-left-title">
+              Grow Your Business<br />With Intelligence
+            </h1>
+            <p className="login-left-desc">
+              Manage inventory, track sales, monitor financial performance, and grow your business from a single platform.
+            </p>
 
-        {errors.form && (
-          <Alert variant="danger" className="login-alert" role="alert">
-            {errors.form}
-          </Alert>
-        )}
+            {/* Dashboard Preview Cards */}
+            <div className="login-dashboard-preview">
+              <div className="login-kpi-row">
+                <div className="login-kpi-card" style={{ animationDelay: '0s' }}>
+                  <div className="login-kpi-icon" style={{ background: 'rgba(34, 197, 94, 0.15)', color: '#22c55e' }}>
+                    <Icon name="sales" size={16} />
+                  </div>
+                  <div className="login-kpi-info">
+                    <span className="login-kpi-label">Revenue</span>
+                    <span className="login-kpi-value">$24,500</span>
+                  </div>
+                </div>
+                <div className="login-kpi-card" style={{ animationDelay: '0.1s' }}>
+                  <div className="login-kpi-icon" style={{ background: 'rgba(59, 130, 246, 0.15)', color: '#3b82f6' }}>
+                    <Icon name="cart" size={16} />
+                  </div>
+                  <div className="login-kpi-info">
+                    <span className="login-kpi-label">Orders</span>
+                    <span className="login-kpi-value">1,245</span>
+                  </div>
+                </div>
+                <div className="login-kpi-card" style={{ animationDelay: '0.2s' }}>
+                  <div className="login-kpi-icon" style={{ background: 'rgba(168, 85, 247, 0.15)', color: '#a855f7' }}>
+                    <Icon name="customers" size={16} />
+                  </div>
+                  <div className="login-kpi-info">
+                    <span className="login-kpi-label">Customers</span>
+                    <span className="login-kpi-value">387</span>
+                  </div>
+                </div>
+                <div className="login-kpi-card" style={{ animationDelay: '0.3s' }}>
+                  <div className="login-kpi-icon" style={{ background: 'rgba(245, 158, 11, 0.15)', color: '#f59e0b' }}>
+                    <Icon name="products" size={16} />
+                  </div>
+                  <div className="login-kpi-info">
+                    <span className="login-kpi-label">Products</span>
+                    <span className="login-kpi-value">532</span>
+                  </div>
+                </div>
+              </div>
+            </div>
 
-        <form className="login-form" onSubmit={handleSubmit} noValidate>
-          <Input
-            label={t('common.field.email')}
-            type="email"
-            placeholder="admin@example.com"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (errors.email) setErrors((p) => ({ ...p, email: '' }));
-            }}
-            error={errors.email}
-            required
-            autoComplete="email"
-            disabled={loading}
-          />
+            {/* AI Powered Badge */}
+            <div className="login-ai-badge" style={{ animationDelay: '0.4s' }}>
+              <span className="login-ai-badge-icon">&#10024;</span>
+              <span className="login-ai-badge-text">AI Powered Business Intelligence</span>
+              <span className="login-ai-badge-dot" />
+            </div>
 
-          <div className="login-password-field">
-            <Input
-              label={t('common.field.password')}
-              type={showPassword ? 'text' : 'password'}
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (errors.password) setErrors((p) => ({ ...p, password: '' }));
-              }}
-              error={errors.password}
-              required
-              autoComplete="current-password"
-              disabled={loading}
-            />
-            <button
-              type="button"
-              className="login-password-toggle"
-              aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
-              onClick={() => setShowPassword((v) => !v)}
-              disabled={loading}
-            >
-              <Icon name={showPassword ? 'eye-off' : 'eye'} size={18} />
-            </button>
+            {/* Dynamic AI Showcase */}
+            <AiShowcase />
           </div>
+        </div>
 
-          <div className="login-options">
-            <label className="login-remember">
-              <input
-                type="checkbox"
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
+        {/* Right panel — Sign in form */}
+        <div className="login-right">
+          <div className="login-card">
+            <div className="login-head">
+              <span className="login-card-logo">
+                <Icon name="ai" size={22} />
+              </span>
+              <Typography variant="h2" className="login-title">
+                Sign In
+              </Typography>
+              <p className="login-subtitle">
+                Welcome back! Please sign in to your account.
+              </p>
+            </div>
+
+            {errors.form && (
+              <Alert variant="danger" className="login-alert" role="alert">
+                {errors.form}
+              </Alert>
+            )}
+
+            <form className="login-form" onSubmit={handleSubmit} noValidate>
+              <div className="login-input-group">
+                <Icon name="search" size={16} className="login-input-icon" />
+                <input
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (errors.email) setErrors((p) => ({ ...p, email: '' }));
+                  }}
+                  className="login-input"
+                  autoComplete="email"
+                  disabled={loading}
+                />
+                {errors.email && <span className="login-input-error">{errors.email}</span>}
+              </div>
+
+              <div className="login-input-group">
+                <Icon name="eye" size={16} className="login-input-icon" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (errors.password) setErrors((p) => ({ ...p, password: '' }));
+                  }}
+                  className="login-input"
+                  autoComplete="current-password"
+                  disabled={loading}
+                />
+                <button
+                  type="button"
+                  className="login-password-toggle"
+                  aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
+                  onClick={() => setShowPassword((v) => !v)}
+                  disabled={loading}
+                >
+                  <Icon name={showPassword ? 'eye-off' : 'eye'} size={16} />
+                </button>
+                {errors.password && <span className="login-input-error">{errors.password}</span>}
+              </div>
+
+              <div className="login-options">
+                <label className="login-remember">
+                  <input
+                    type="checkbox"
+                    checked={remember}
+                    onChange={(e) => setRemember(e.target.checked)}
+                    disabled={loading}
+                  />
+                  <span>{t('auth.rememberMe')}</span>
+                </label>
+                <Link to="/forgot-password" className="login-link" tabIndex={loading ? -1 : 0}>
+                  {t('auth.forgotPassword')}
+                </Link>
+              </div>
+
+              <Button
+                type="submit"
+                variant="primary"
+                loading={loading}
+                className="login-submit"
                 disabled={loading}
-              />
-              <span>{t('auth.rememberMe')}</span>
-            </label>
-            <Link to="/forgot-password" className="login-link" tabIndex={loading ? -1 : 0}>
-              {t('auth.forgotPassword')}
-            </Link>
-          </div>
+              >
+                {t('common.signIn')}
+              </Button>
+            </form>
 
-          <Button
-            type="submit"
-            variant="primary"
-            loading={loading}
-            className="login-submit"
-            disabled={loading}
-          >
-            {t('common.signIn')}
-          </Button>
-        </form>
+            <div className="login-footer">
+              <p className="login-access-text">
+                Need access? <Link to="/contact" className="login-link">Contact your administrator</Link>
+              </p>
+            </div>
+
+            <div className="login-security">
+              <span className="login-security-item">
+                <Icon name="eye" size={14} /> SSL Secured
+              </span>
+              <span className="login-security-item">
+                <Icon name="check" size={14} /> Enterprise Security
+              </span>
+              <span className="login-security-item">
+                <Icon name="globe" size={14} /> Cloud Powered
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

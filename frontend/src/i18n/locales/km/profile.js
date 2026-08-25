@@ -1,3 +1,19 @@
-﻿// km/profile translations
-export default {};
-
+﻿export default {
+  title: 'ប្រវត្តិរូបរបស់ខ្ញុំ',
+  user: 'អ្នកប្រើប្រាស់',
+  member: 'សមាជិក',
+  email: 'អ៊ីមែល',
+  role: 'តួនាទី',
+  branch: 'សាខា',
+  signOut: 'ចាកចេញ',
+  permissions: 'សិទ្ធិ',
+  permissionsDesc: 'អ្វីដែលគណនីនេះអាចធ្វើបានក្នុងប្រព័ន្ធ។',
+  noPermissions: 'គ្មានសិទ្ធីជាក់លាក់ត្រូវបានផ្តល់ឱ្យទេ។',
+  editProfile: 'កែសម្រួលប្រវត្តិរូប',
+  changePassword: 'ផ្លាស់ប្តូរពាក្យសម្ងាត់',
+  currentPassword: 'ពាក្យសម្ងាត់បច្ចុប្បន្ន',
+  newPassword: 'ពាក្យសម្ងាត់ថ្មី',
+  confirmPassword: 'បញ្ជាក់ពាក្យសម្ងាត់',
+  saveChanges: 'រក្សាទុកបម្លាស់ប្តូរ',
+  profileUpdated: 'ធ្វើបច្ចុប្បន្នភាពប្រវត្តិរូបបានជោគជ័យ',
+};

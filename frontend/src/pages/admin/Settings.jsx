@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import Button from '../../components/common/Button.jsx';
@@ -11,6 +12,7 @@ import { useAsync } from '../../hooks/useAsync.js';
 import { getSettings, updateSetting, SETTING_TYPES } from '../../services/settingApi.js';
 
 export default function Settings() {
+  const { t } = useTranslation();
   const { data: settings = [], loading, error: loadError, refetch } = useAsync(() => getSettings(), []);
   const [drafts, setDrafts] = useState({});
   const [savingKey, setSavingKey] = useState(null);
@@ -33,7 +35,7 @@ export default function Settings() {
       setSavedKey(setting.key);
       refetch();
     } catch (err) {
-      setError(err.message || 'Could not save setting.');
+      setError(err.message || t('settings.saveError'));
     } finally {
       setSavingKey(null);
     }
@@ -42,9 +44,9 @@ export default function Settings() {
   return (
     <div>
       <PageHeader
-        title="Settings"
+        title={t('settings.title')}
         
-        actions={<Button variant="outline" onClick={refetch}>Refresh</Button>}
+        actions={<Button variant="outline" onClick={refetch}>{t('settings.refresh')}</Button>}
       />
 
       {error && (
@@ -53,14 +55,14 @@ export default function Settings() {
         </Alert>
       )}
 
-      <Card title="General Settings" description="These values apply across the whole system.">
+      <Card title={t('settings.generalSettings')} description={t('settings.generalDesc')}>
         {loading ? (
-          <Loading text="Loading settings…" />
+          <Loading text={t('settings.loading')} />
         ) : settings.length === 0 ? (
           <EmptyState
             icon={<Icon name="settings" size={36} />}
-            title="No settings found"
-            description="Settings are not available right now."
+            title={t('settings.noSettings')}
+            description={t('settings.noSettingsDesc')}
           />
         ) : (
           <div className="settings-list">
@@ -85,12 +87,12 @@ export default function Settings() {
                       onClick={() => handleSave(s)}
                       leftIcon={<Icon name="check" size={16} />}
                     >
-                      Save
+                      {t('settings.save')}
                     </Button>
                   </div>
                   {savedKey === s.key && (
                     <span className="setting-saved">
-                      <Icon name="check" size={14} /> Saved
+                      <Icon name="check" size={14} /> {t('settings.saved')}
                     </span>
                   )}
                 </div>

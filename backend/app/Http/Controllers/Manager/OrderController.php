@@ -166,7 +166,7 @@ class OrderController extends Controller
             return response()->json(['success' => false, 'message' => 'Resource not found'], 404);
         }
 
-        return new OrderResource($order->load(['customer', 'user', 'items.product']));
+        return new OrderResource($order);
     }
 
     public function update(Request $request, $id)

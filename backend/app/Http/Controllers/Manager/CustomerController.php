@@ -10,11 +10,11 @@ use Illuminate\Http\Request;
 
 class CustomerController extends Controller
 {
-    protected array $relations = ['orders', 'sales'];
-
     public function index(Request $request)
     {
-        $query = Customer::with($this->relations);
+        $query = Customer::withCount('orders')
+            ->withSum('sales', 'total')
+            ->withMax('sales', 'created_at');
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -63,14 +63,16 @@ class CustomerController extends Controller
 
         $customer = Customer::create($data);
 
-        return (new CustomerResource($customer->load($this->relations)))
-            ->response()
-            ->setStatusCode(201);
+        return (new CustomerResource(
+            $customer->loadCount('orders')->loadSum('sales', 'total')->loadMax('sales', 'created_at')
+        ))->response()->setStatusCode(201);
     }
 
     public function show(Customer $customer)
     {
-        return new CustomerResource($customer->load($this->relations));
+        return new CustomerResource(
+            $customer->loadCount('orders')->loadSum('sales', 'total')->loadMax('sales', 'created_at')
+        );
     }
 
     public function update(Request $request, Customer $customer)
@@ -91,7 +93,9 @@ class CustomerController extends Controller
 
         $customer->update($data);
 
-        return new CustomerResource($customer->load($this->relations));
+        return new CustomerResource(
+            $customer->loadCount('orders')->loadSum('sales', 'total')->loadMax('sales', 'created_at')
+        );
     }
 
     public function destroy(Customer $customer)

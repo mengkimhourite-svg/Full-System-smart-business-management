@@ -74,7 +74,7 @@
 }
 
 /* -----------------------------------------------------------------------------
-   PAGE SECTION — consistent vertical rhythm between major blocks
+   PAGE SECTION — Professional
    -------------------------------------------------------------------------- */
 .page-section {
   display: flex;
@@ -95,7 +95,7 @@
 }
 
 /* -----------------------------------------------------------------------------
-   FORM SECTION — grouped form blocks with consistent spacing
+   FORM SECTION — Professional
    -------------------------------------------------------------------------- */
 .form-section {
   display: flex;
@@ -104,7 +104,8 @@
   padding: var(--space-6);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .form-section-head {
@@ -138,7 +139,7 @@
 .grid-3,
 .grid-4,
 .ai-surface-grid {
-  gap: var(--layout-gap);
+  gap: 12px;
 }
 
 .dashboard-columns,
@@ -146,27 +147,30 @@
   gap: var(--layout-gap);
 }
 
-/* KPI / stat grids: explicit fixed counts that collapse predictably so every
-   dashboard's KPI row uses the same rhythm. */
+/* KPI / stat grids: responsive breakpoints */
 .stat-grid--4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .stat-grid--6 {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
-@media (max-width: 1024px) {
-  .stat-grid--4,
+@media (max-width: 1200px) {
   .stat-grid--6 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (max-width: 640px) {
+@media (max-width: 1024px) {
+  .stat-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 768px) {
   .stat-grid--4,
   .stat-grid--6 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .stat-grid--4,
   .stat-grid--6 {
     grid-template-columns: 1fr;
@@ -198,5 +202,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-6);
+  padding: var(--space-2);
+  background: var(--color-surface-secondary);
+  border-radius: 12px;
+  width: fit-content;
 }

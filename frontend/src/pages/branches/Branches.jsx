@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Table from '../../components/common/Table.jsx';
 import Input from '../../components/common/Input.jsx';
@@ -18,6 +19,7 @@ import { getBranches, deleteBranch, BRANCH_STATUSES } from '../../services/branc
 const PAGE_SIZE = 8;
 
 export default function Branches() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
@@ -54,7 +56,7 @@ export default function Branches() {
   const columns = [
     {
       key: 'name',
-      header: 'Branch',
+      header: t('branches.columns.branch'),
       render: (v, row) => (
         <div>
           <div style={{ fontWeight: 'var(--font-weight-medium)' }}>{v}</div>
@@ -66,7 +68,7 @@ export default function Branches() {
     },
     {
       key: 'contact',
-      header: 'Contact',
+      header: t('branches.columns.contact'),
       render: (_, row) => (
         <div>
           <div>{row.contact_name || '—'}</div>
@@ -78,7 +80,7 @@ export default function Branches() {
     },
     {
       key: 'business',
-      header: 'Business',
+      header: t('branches.columns.business'),
       render: (_, row) =>
         row.business?.name ? (
           <Badge variant="secondary">{row.business.name}</Badge>
@@ -88,12 +90,12 @@ export default function Branches() {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('branches.columns.status'),
       render: (v) => <Badge variant={v === 'active' ? 'success' : 'neutral'}>{v}</Badge>,
     },
     {
       key: 'action',
-      header: 'Actions',
+      header: t('branches.columns.actions'),
       headerClassName: 'actions-col',
       className: 'actions-col',
       render: (_, row) => (
@@ -113,18 +115,18 @@ export default function Branches() {
       setDeleteTarget(null);
       refetch();
     } catch (err) {
-      setDeleteError(err.message || 'Delete failed.');
+      setDeleteError(err.message || t('branches.deleteFailed'));
     }
   };
 
   return (
     <div>
       <PageHeader
-        title="Branches"
+        title={t('branches.title')}
         
         actions={
           <Button leftIcon={<Icon name="products" size={18} />} onClick={() => navigate('/branches/create')}>
-            Add Branch
+            {t('branches.addBranch')}
           </Button>
         }
       />
@@ -138,7 +140,7 @@ export default function Branches() {
       <div className="page-toolbar">
         <div className="toolbar-field">
           <Input
-            placeholder="Search name, location, contact…"
+            placeholder={t('branches.search')}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -148,7 +150,7 @@ export default function Branches() {
         </div>
         <div className="toolbar-field--sm">
           <Select
-            placeholder="Status"
+            placeholder={t('branches.status')}
             options={BRANCH_STATUSES}
             value={status}
             onChange={(e) => {
@@ -158,12 +160,12 @@ export default function Branches() {
           />
         </div>
         <Button variant="ghost" onClick={resetFilters}>
-          Reset
+          {t('branches.reset')}
         </Button>
       </div>
 
       {error ? (
-        <Alert variant="danger">{error.message || 'Failed to load branches.'}</Alert>
+        <Alert variant="danger">{error.message || t('branches.loadError')}</Alert>
       ) : (
         <>
           <Table
@@ -173,8 +175,8 @@ export default function Branches() {
             emptyState={
               <EmptyState
                 icon={<Icon name="products" size={36} />}
-                title="No branches found"
-                description="Adjust your search or filters, or add a new branch."
+                title={t('branches.noBranches')}
+                description={t('branches.noBranchesDesc')}
               />
             }
           />
@@ -185,13 +187,13 @@ export default function Branches() {
 
       <ConfirmModal
         open={!!deleteTarget}
-        title="Delete Branch"
+        title={t('branches.deleteBranch')}
         message={
           deleteTarget
-            ? `Are you sure you want to delete "${deleteTarget.name}"? This action cannot be undone.`
+            ? t('branches.deleteConfirm', { name: deleteTarget.name })
             : ''
         }
-        confirmLabel="Delete"
+        confirmLabel={t('branches.delete')}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
       />

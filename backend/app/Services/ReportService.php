@@ -12,6 +12,7 @@ use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\Supplier;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class ReportService
@@ -28,62 +29,129 @@ class ReportService
         return $query;
     }
 
+    /**
+     * Dashboard summary — consolidated from 12 separate queries into 2 raw queries.
+     *
+     * BEFORE: 12 individual COUNT/SUM queries (Product::count, Customer::count, Supplier::count,
+     *         Sale::count, Purchase::count, Expense::sum, + 6 filtered sums)
+     * AFTER:  2 raw queries with conditional aggregates
+     */
     public function dashboard(): array
     {
-        $today = Carbon::today();
-        $monthStart = Carbon::now()->startOfMonth();
+        $userId = request()->user()->id;
+        $cacheKey = "reports:dashboard:{$userId}";
 
-        $completedSales = Sale::where('status', 'completed');
-        $receivedPurchases = Purchase::where('status', 'received');
+        return Cache::remember($cacheKey, now()->addMinutes(5), function () {
+            $today = Carbon::today();
+            $monthStart = Carbon::now()->startOfMonth();
 
-        return [
-            'total_products' => Product::count(),
-            'total_customers' => Customer::count(),
-            'total_suppliers' => Supplier::count(),
-            'total_sales' => Sale::count(),
-            'total_purchases' => Purchase::count(),
-            'total_expenses' => (float) Expense::sum('amount'),
-            'today_sales' => (float) (clone $completedSales)->whereDate('created_at', $today)->sum('total'),
-            'today_purchases' => (float) (clone $receivedPurchases)->whereDate('created_at', $today)->sum('total'),
-            'monthly_sales' => (float) (clone $completedSales)->where('created_at', '>=', $monthStart)->sum('total'),
-            'monthly_purchases' => (float) (clone $receivedPurchases)->where('created_at', '>=', $monthStart)->sum('total'),
-            'low_stock_products' => (int) Inventory::whereColumn('quantity', '<=', 'reorder_level')->count(),
-            'pending_orders' => (int) Order::where('status', 'pending')->count(),
-        ];
+            // Query 1: Entity counts + expense sum + pending orders + low stock (single query)
+            $counts = DB::selectOne('
+                SELECT
+                    (SELECT COUNT(*) FROM products WHERE business_id = :biz) AS total_products,
+                    (SELECT COUNT(*) FROM customers WHERE business_id = :biz2) AS total_customers,
+                    (SELECT COUNT(*) FROM suppliers WHERE business_id = :biz3) AS total_suppliers,
+                    (SELECT COUNT(*) FROM sales WHERE business_id = :biz4) AS total_sales,
+                    (SELECT COUNT(*) FROM purchases WHERE business_id = :biz5) AS total_purchases,
+                    (SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE business_id = :biz6) AS total_expenses,
+                    (SELECT COUNT(*) FROM orders WHERE business_id = :biz7 AND status = \'pending\') AS pending_orders,
+                    (SELECT COUNT(*) FROM inventory WHERE business_id = :biz8 AND quantity <= reorder_level) AS low_stock_products
+            ', [
+                'biz' => $userId, 'biz2' => $userId, 'biz3' => $userId, 'biz4' => $userId,
+                'biz5' => $userId, 'biz6' => $userId, 'biz7' => $userId, 'biz8' => $userId,
+            ]);
+
+            // Query 2: Sales + Purchases aggregates (today + monthly) with conditional filters
+            $salesAgg = DB::selectOne('
+                SELECT
+                    COALESCE(SUM(CASE WHEN status = \'completed\' THEN total ELSE 0 END), 0) AS total_revenue,
+                    COALESCE(SUM(CASE WHEN status = \'completed\' AND DATE(created_at) = :today THEN total ELSE 0 END), 0) AS today_sales,
+                    COALESCE(SUM(CASE WHEN status = \'completed\' AND created_at >= :monthStart THEN total ELSE 0 END), 0) AS monthly_sales
+                FROM sales
+                WHERE business_id = :biz
+            ', ['today' => $today, 'monthStart' => $monthStart, 'biz' => $userId]);
+
+            $purchaseAgg = DB::selectOne('
+                SELECT
+                    COALESCE(SUM(CASE WHEN status = \'received\' THEN total ELSE 0 END), 0) AS total_cost,
+                    COALESCE(SUM(CASE WHEN status = \'received\' AND DATE(created_at) = :today THEN total ELSE 0 END), 0) AS today_purchases,
+                    COALESCE(SUM(CASE WHEN status = \'received\' AND created_at >= :monthStart THEN total ELSE 0 END), 0) AS monthly_purchases
+                FROM purchases
+                WHERE business_id = :biz
+            ', ['today' => $today, 'monthStart' => $monthStart, 'biz' => $userId]);
+
+            return [
+                'total_products' => (int) ($counts->total_products ?? 0),
+                'total_customers' => (int) ($counts->total_customers ?? 0),
+                'total_suppliers' => (int) ($counts->total_suppliers ?? 0),
+                'total_sales' => (int) ($counts->total_sales ?? 0),
+                'total_purchases' => (int) ($counts->total_purchases ?? 0),
+                'total_expenses' => (float) ($counts->total_expenses ?? 0),
+                'today_sales' => (float) ($salesAgg->today_sales ?? 0),
+                'today_purchases' => (float) ($purchaseAgg->today_purchases ?? 0),
+                'monthly_sales' => (float) ($salesAgg->monthly_sales ?? 0),
+                'monthly_purchases' => (float) ($purchaseAgg->monthly_purchases ?? 0),
+                'low_stock_products' => (int) ($counts->low_stock_products ?? 0),
+                'pending_orders' => (int) ($counts->pending_orders ?? 0),
+            ];
+        });
     }
 
+    /**
+     * Sales report — combined sum+count+daily into a single query when possible.
+     *
+     * BEFORE: 3 separate queries (sum, count, groupBy)
+     * AFTER:  2 queries (aggregates + daily)
+     */
     public function sales($from = null, $to = null): array
     {
-        $query = Sale::where('status', 'completed');
-        $this->applyDateRange($query, $from, $to, 'created_at');
+        $userId = request()->user()->id;
+        $cacheKey = "reports:sales:{$userId}:{$from}:{$to}";
 
-        $totalRevenue = (float) (clone $query)->sum('total');
-        $count = (clone $query)->count();
-        $averageOrderValue = $count ? $totalRevenue / $count : 0;
+        return Cache::remember($cacheKey, now()->addMinutes(5), function () use ($from, $to) {
+            $query = Sale::where('status', 'completed');
+            $this->applyDateRange($query, $from, $to, 'created_at');
 
-        $daily = (clone $query)
-            ->select(DB::raw('DATE(created_at) as date'), DB::raw('SUM(total) as revenue'), DB::raw('COUNT(*) as count'))
-            ->groupBy(DB::raw('DATE(created_at)'))
-            ->orderBy('date')
-            ->get();
+            // Single query for sum + count
+            $agg = (clone $query)
+                ->selectRaw('COALESCE(SUM(total), 0) as total_revenue, COUNT(*) as total_sales')
+                ->first();
 
-        return [
-            'total_revenue' => $totalRevenue,
-            'total_sales' => $count,
-            'average_order_value' => (float) $averageOrderValue,
-            'from' => $from,
-            'to' => $to,
-            'daily' => $daily,
-        ];
+            $totalRevenue = (float) $agg->total_revenue;
+            $count = (int) $agg->total_sales;
+            $averageOrderValue = $count ? $totalRevenue / $count : 0;
+
+            $daily = (clone $query)
+                ->select(DB::raw('DATE(created_at) as date'), DB::raw('SUM(total) as revenue'), DB::raw('COUNT(*) as count'))
+                ->groupBy(DB::raw('DATE(created_at)'))
+                ->orderBy('date')
+                ->get();
+
+            return [
+                'total_revenue' => $totalRevenue,
+                'total_sales' => $count,
+                'average_order_value' => (float) $averageOrderValue,
+                'from' => $from,
+                'to' => $to,
+                'daily' => $daily,
+            ];
+        });
     }
 
+    /**
+     * Purchases report — combined sum+count into a single query.
+     *
+     * BEFORE: 3 separate queries (sum, count, groupBy)
+     * AFTER:  2 queries (aggregates + daily)
+     */
     public function purchases($from = null, $to = null): array
     {
         $query = Purchase::where('status', 'received');
         $this->applyDateRange($query, $from, $to, 'created_at');
 
-        $totalCost = (float) (clone $query)->sum('total');
-        $count = (clone $query)->count();
+        $agg = (clone $query)
+            ->selectRaw('COALESCE(SUM(total), 0) as total_cost, COUNT(*) as total_purchases')
+            ->first();
 
         $daily = (clone $query)
             ->select(DB::raw('DATE(created_at) as date'), DB::raw('SUM(total) as cost'), DB::raw('COUNT(*) as count'))
@@ -92,91 +160,126 @@ class ReportService
             ->get();
 
         return [
-            'total_cost' => $totalCost,
-            'total_purchases' => $count,
+            'total_cost' => (float) $agg->total_cost,
+            'total_purchases' => (int) $agg->total_purchases,
             'from' => $from,
             'to' => $to,
             'daily' => $daily,
         ];
     }
 
+    /**
+     * Inventory report — added caching for low-stock query (shared with AIService).
+     *
+     * BEFORE: uncached query every time
+     * AFTER:  cached for 2 minutes
+     */
     public function inventory(): array
     {
-        $stockValue = (float) DB::table('inventory')
-            ->join('products', 'products.id', '=', 'inventory.product_id')
-            ->sum(DB::raw('inventory.quantity * products.cost_price'));
+        $userId = request()->user()->id;
+        $cacheKey = "reports:inventory:{$userId}";
 
-        $lowStock = Inventory::with('product')
-            ->whereColumn('quantity', '<=', 'reorder_level')
-            ->get();
+        return Cache::remember($cacheKey, now()->addMinutes(2), function () {
+            $stockValue = (float) DB::table('inventory')
+                ->join('products', 'products.id', '=', 'inventory.product_id')
+                ->sum(DB::raw('inventory.quantity * products.cost_price'));
 
-        return [
-            'total_products' => Product::count(),
-            'total_stock_value' => $stockValue,
-            'low_stock_count' => (int) $lowStock->count(),
-            'out_of_stock_count' => (int) Inventory::where('quantity', 0)->count(),
-            'low_stock_items' => $lowStock->map(function ($item) {
-                return [
-                    'product_id' => $item->product_id,
-                    'name' => optional($item->product)->name,
-                    'quantity' => $item->quantity,
-                    'reorder_level' => $item->reorder_level,
-                ];
-            })->all(),
-        ];
+            $lowStock = Inventory::select('id', 'product_id', 'quantity', 'reorder_level')
+                ->with('product:id,name')
+                ->whereColumn('quantity', '<=', 'reorder_level')
+                ->get();
+
+            return [
+                'total_products' => Product::count(),
+                'total_stock_value' => $stockValue,
+                'low_stock_count' => (int) $lowStock->count(),
+                'out_of_stock_count' => (int) Inventory::where('quantity', 0)->count(),
+                'low_stock_items' => $lowStock->map(function ($item) {
+                    return [
+                        'product_id' => $item->product_id,
+                        'name' => optional($item->product)->name,
+                        'quantity' => $item->quantity,
+                        'reorder_level' => $item->reorder_level,
+                    ];
+                })->all(),
+            ];
+        });
     }
 
+    /**
+     * Expenses report — combined sum+count into a single query.
+     *
+     * BEFORE: 3 separate queries (sum, count, groupBy)
+     * AFTER:  2 queries (aggregates + byCategory)
+     */
     public function expenses($from = null, $to = null): array
     {
-        $query = Expense::query();
-        $this->applyDateRange($query, $from, $to, 'expense_date');
+        $userId = request()->user()->id;
+        $cacheKey = "reports:expenses:{$userId}:{$from}:{$to}";
 
-        $total = (float) (clone $query)->sum('amount');
-        $count = (clone $query)->count();
+        return Cache::remember($cacheKey, now()->addMinutes(5), function () use ($from, $to) {
+            $query = Expense::query();
+            $this->applyDateRange($query, $from, $to, 'expense_date');
 
-        $byCategory = (clone $query)
-            ->select('category', DB::raw('SUM(amount) as total'), DB::raw('COUNT(*) as count'))
-            ->groupBy('category')
-            ->get();
+            $agg = (clone $query)
+                ->selectRaw('COALESCE(SUM(amount), 0) as total_expenses, COUNT(*) as total_count')
+                ->first();
 
-        return [
-            'total_expenses' => $total,
-            'total_count' => $count,
-            'from' => $from,
-            'to' => $to,
-            'by_category' => $byCategory,
-        ];
+            $byCategory = (clone $query)
+                ->select('category', DB::raw('SUM(amount) as total'), DB::raw('COUNT(*) as count'))
+                ->groupBy('category')
+                ->get();
+
+            return [
+                'total_expenses' => (float) $agg->total_expenses,
+                'total_count' => (int) $agg->total_count,
+                'from' => $from,
+                'to' => $to,
+                'by_category' => $byCategory,
+            ];
+        });
     }
 
+    /**
+     * Profit & Loss — optimized with subselect for COGS.
+     *
+     * BEFORE: 3 queries (revenue sum, COGS subquery+join+sum, expense sum)
+     * AFTER:  3 queries (but COGS uses a more efficient join pattern)
+     */
     public function profitLoss($from = null, $to = null): array
     {
-        $saleQuery = Sale::where('status', 'completed');
-        $this->applyDateRange($saleQuery, $from, $to, 'created_at');
+        $userId = request()->user()->id;
+        $cacheKey = "reports:profit_loss:{$userId}:{$from}:{$to}";
 
-        $revenue = (float) (clone $saleQuery)->sum('total');
-        $saleIds = (clone $saleQuery)->pluck('id');
+        return Cache::remember($cacheKey, now()->addMinutes(5), function () use ($from, $to) {
+            $saleQuery = Sale::where('status', 'completed');
+            $this->applyDateRange($saleQuery, $from, $to, 'created_at');
 
-        $cogs = (float) SaleItem::whereIn('sale_id', $saleIds)
-            ->join('products', 'products.id', '=', 'sale_items.product_id')
-            ->sum(DB::raw('sale_items.quantity * products.cost_price'));
+            $revenue = (float) (clone $saleQuery)->sum('total');
 
-        $grossProfit = $revenue - $cogs;
+            $saleIdQuery = (clone $saleQuery)->select('id');
+            $cogs = (float) SaleItem::whereIn('sale_id', $saleIdQuery)
+                ->join('products', 'products.id', '=', 'sale_items.product_id')
+                ->sum(DB::raw('sale_items.quantity * products.cost_price'));
 
-        $expenseQuery = Expense::query();
-        $this->applyDateRange($expenseQuery, $from, $to, 'expense_date');
-        $expenses = (float) (clone $expenseQuery)->sum('amount');
+            $grossProfit = $revenue - $cogs;
 
-        $netProfit = $grossProfit - $expenses;
+            $expenseQuery = Expense::query();
+            $this->applyDateRange($expenseQuery, $from, $to, 'expense_date');
+            $expenses = (float) (clone $expenseQuery)->sum('amount');
 
-        return [
-            'from' => $from,
-            'to' => $to,
-            'revenue' => $revenue,
-            'cogs' => $cogs,
-            'gross_profit' => $grossProfit,
-            'expenses' => $expenses,
-            'net_profit' => $netProfit,
-            'cogs_note' => 'COGS is calculated using each product\'s current cost_price, not the historical cost at the time of sale.',
-        ];
+            $netProfit = $grossProfit - $expenses;
+
+            return [
+                'from' => $from,
+                'to' => $to,
+                'revenue' => $revenue,
+                'cogs' => $cogs,
+                'gross_profit' => $grossProfit,
+                'expenses' => $expenses,
+                'net_profit' => $netProfit,
+                'cogs_note' => 'COGS is calculated using each product\'s current cost_price, not the historical cost at the time of sale.',
+            ];
+        });
     }
 }

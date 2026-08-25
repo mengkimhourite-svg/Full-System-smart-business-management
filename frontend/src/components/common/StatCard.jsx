@@ -57,7 +57,7 @@ export default function StatCard({
         </div>
         {icon && (
           <span className="stat-card-icon">
-            <Icon name={icon} size={22} />
+            <Icon name={icon} size={18} />
           </span>
         )}
       </div>

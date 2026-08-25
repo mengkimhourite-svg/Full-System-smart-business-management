@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import StatCard from '../../components/common/StatCard.jsx';
@@ -23,6 +24,7 @@ import { ORDER_STATUSES } from '../../services/reference.js';
 const PAGE_SIZE = 5;
 
 export default function Orders() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
@@ -69,30 +71,30 @@ export default function Orders() {
   const pageRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const columns = [
-    { key: 'id', header: 'Order ID' },
-    { key: 'customer', header: 'Customer' },
-    { key: 'date', header: 'Date' },
-    { key: 'items', header: 'Items' },
-    { key: 'total', header: 'Total', render: (v) => formatCurrency(v) },
+    { key: 'id', header: t('columns.orderId') },
+    { key: 'customer', header: t('columns.customer') },
+    { key: 'date', header: t('columns.date') },
+    { key: 'items', header: t('columns.items') },
+    { key: 'total', header: t('columns.total'), render: (v) => formatCurrency(v) },
     {
       key: 'payment',
-      header: 'Payment',
+      header: t('columns.payment'),
       render: (v) => <Badge variant={statusVariant(v)}>{v}</Badge>,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('columns.status'),
       render: (v) => <Badge variant={statusVariant(v)}>{v}</Badge>,
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('columns.action'),
       headerClassName: 'actions-col',
       className: 'actions-col',
       render: (_, row) => (
         <RowActions
           onView={() => navigate(`/orders/${row.id}`)}
-          moreItems={[{ label: 'Cancel order', icon: 'close', onClick: () => setCancelTarget(row) }]}
+          moreItems={[{ label: t('cancelOrder'), icon: 'close', onClick: () => setCancelTarget(row) }]}
         />
       ),
     },
@@ -145,7 +147,7 @@ export default function Orders() {
   return (
     <div>
       <PageHeader
-        title="Orders"
+        title={t('title')}
         actions={
           <>
             <div className="segmented" role="group" aria-label="View mode">
@@ -155,7 +157,7 @@ export default function Orders() {
                 onClick={() => setView('table')}
                 aria-pressed={view === 'table'}
               >
-                <Icon name="reports" size={16} /> Table
+                <Icon name="reports" size={16} /> {t('table')}
               </button>
               <button
                 type="button"
@@ -163,11 +165,11 @@ export default function Orders() {
                 onClick={() => setView('board')}
                 aria-pressed={view === 'board'}
               >
-                <Icon name="drag" size={16} /> Board
+                <Icon name="drag" size={16} /> {t('board')}
               </button>
             </div>
             <Button leftIcon={<Icon name="sales" size={18} />} onClick={() => navigate('/orders/create')}>
-              Create Order
+              {t('createOrder')}
             </Button>
           </>
         }
@@ -180,31 +182,31 @@ export default function Orders() {
       )}
 
       <div className="stat-grid">
-        <StatCard label="Total Orders" value={total} icon="sales" />
-        <StatCard label="Pending" value={pending} icon="bell" trend="To process" trendVariant="warning" />
-        <StatCard label="Completed" value={completed} icon="sales" trend="Fulfilled" trendVariant="success" />
-        <StatCard label="Revenue" value={formatCurrency(revenue)} icon="reports" trend="+6.2%" trendVariant="success" />
+        <StatCard label={t('totalOrders')} value={total} icon="sales" />
+        <StatCard label={t('pending')} value={pending} icon="bell" trend={t('toProcess')} trendVariant="warning" />
+        <StatCard label={t('completed')} value={completed} icon="sales" trend={t('fulfilled')} trendVariant="success" />
+        <StatCard label={t('revenue')} value={formatCurrency(revenue)} icon="reports" trend="+6.2%" trendVariant="success" />
       </div>
 
       {view === 'table' ? (
         <>
           <div className="page-toolbar">
             <div className="toolbar-field">
-              <Input placeholder="Search order ID or customer…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+              <Input placeholder={t('search')} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
             </div>
             <div className="toolbar-field--sm">
-              <Select placeholder="Status" options={ORDER_STATUSES} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} />
+              <Select placeholder={t('status')} options={ORDER_STATUSES} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} />
             </div>
             <div className="toolbar-field--sm">
               <Select
-                placeholder="Date"
-                options={['Today', 'This Week', 'This Month']}
+                placeholder={t('date')}
+                options={[t('today'), t('thisWeek'), t('thisMonth')]}
                 value={dateRange}
                 onChange={(e) => setDateRange(e.target.value)}
               />
             </div>
             <Button variant="ghost" onClick={resetFilters}>
-              Reset
+              {t('reset')}
             </Button>
           </div>
 
@@ -212,7 +214,7 @@ export default function Orders() {
             columns={columns}
             data={pageRows}
             loading={loading}
-            emptyState={<EmptyState icon={<Icon name="sales" size={36} />} title="No orders found" description="Adjust your search or filters to see more orders." />}
+            emptyState={<EmptyState icon={<Icon name="sales" size={36} />} title={t('noOrders')} description={t('noOrdersDesc')} />}
           />
 
           <Pagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
@@ -222,7 +224,7 @@ export default function Orders() {
           columns={boardColumns}
           items={boardItems}
           onMove={handleBoardMove}
-          emptyLabel="No orders"
+          emptyLabel={t('noOrdersBoard')}
           renderCard={(item) => (
             <div>
               <div className="kanban-card-title">{item.id}</div>
@@ -241,9 +243,9 @@ export default function Orders() {
 
       <ConfirmModal
         open={!!cancelTarget}
-        title="Cancel Order"
-        message={cancelTarget ? `Are you sure you want to cancel order "${cancelTarget.id}"? This action cannot be undone.` : ''}
-        confirmLabel="Cancel Order"
+        title={t('cancelTitle')}
+        message={cancelTarget ? t('cancelConfirm', { name: cancelTarget.id }) : ''}
+        confirmLabel={t('cancelLabel')}
         onCancel={() => setCancelTarget(null)}
         onConfirm={handleCancel}
       />

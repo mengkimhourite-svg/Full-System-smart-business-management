@@ -12,8 +12,7 @@ import IconButton from '../../components/common/actions/IconButton.jsx';
 import StatusBadge from '../../components/business/StatusBadge.jsx';
 import { formatCurrency, formatDate } from '../../utils/format.js';
 import { useAsync } from '../../hooks/useAsync.js';
-import { getSupplier, getSupplierProducts } from '../../services/supplierApi.js';
-import { getPurchases } from '../../services/purchaseApi.js';
+import { getSupplier, getSupplierProducts, getSupplierPurchases } from '../../services/supplierApi.js';
 
 export default function SupplierDetail() {
   const { id } = useParams();
@@ -23,10 +22,9 @@ export default function SupplierDetail() {
     const [supplier, products, purchases] = await Promise.all([
       getSupplier(id),
       getSupplierProducts(id),
-      getPurchases(),
+      getSupplierPurchases(id),
     ]);
-    const related = (purchases || []).filter((p) => p.supplier?.id === Number(id));
-    return { supplier, products, related };
+    return { supplier, products, related: purchases || [] };
   }, [id]);
 
   if (loading) return <Loading variant="page" />;
@@ -45,6 +43,9 @@ export default function SupplierDetail() {
   const { supplier, products = [], related = [] } = data;
 
   const productColumns = [
+    { key: 'id', header: 'ID', render: (v) => (
+      <span style={{ fontWeight: 'var(--font-weight-medium)', color: 'var(--color-text-muted)' }}>{v}</span>
+    ) },
     { key: 'name', header: 'Product', render: (v, row) => (
       <div>
         <div style={{ fontWeight: 'var(--font-weight-medium)' }}>{v}</div>

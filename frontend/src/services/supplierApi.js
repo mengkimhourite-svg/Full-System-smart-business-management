@@ -138,3 +138,8 @@ export const getSupplierProducts = (id) =>
   config.useMock
     ? mockGetSupplierProducts(id)
     : apiRequest(`/v1/suppliers/${id}/products`);
+
+export const getSupplierPurchases = (id) =>
+  config.useMock
+    ? delay(seedPurchases.filter((p) => p.supplier?.id === Number(id)))
+    : apiRequest(`/v1/suppliers/${id}/purchases`);

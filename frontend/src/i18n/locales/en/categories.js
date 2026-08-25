@@ -1,0 +1,20 @@
+export default {
+  title: 'Categories',
+  addCategory: 'Add Category',
+  search: 'Search categories\u2026',
+  reset: 'Reset',
+  noCategories: 'No categories found',
+  noCategoriesDesc: 'Adjust your search or add a new category.',
+  deleteCategory: 'Delete Category',
+  deleteConfirm: 'Are you sure you want to delete "{{name}}"? This action cannot be undone.',
+  delete: 'Delete',
+  deleteFailed: 'Delete failed.',
+  subcategory: 'Subcategory',
+  columns: {
+    name: 'Name',
+    slug: 'Slug',
+    description: 'Description',
+    products: 'Products',
+    actions: 'Actions',
+  },
+};

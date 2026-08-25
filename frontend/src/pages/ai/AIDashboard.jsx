@@ -67,7 +67,7 @@ export default function AIDashboard() {
         ))}
       </ContentGrid>
 
-      <Card title="Quick Recommendations" description="A preview of your top suggestions">
+      <Card title="Quick Recommendations" description="A preview of your top suggestions" className="mt-section">
         {loading ? (
           <Loading variant="block" />
         ) : Array.isArray(recommendations) && recommendations.length ? (

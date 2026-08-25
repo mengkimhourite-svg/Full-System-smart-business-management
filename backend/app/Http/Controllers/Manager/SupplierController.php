@@ -134,4 +134,24 @@ class SupplierController extends Controller
             'data' => $supplier->products()->orderBy('name')->paginate($perPage),
         ]);
     }
+
+    /**
+     * List purchases made from a given supplier.
+     */
+    public function purchases($id)
+    {
+        $supplier = Supplier::find($id);
+
+        if (! $supplier) {
+            return response()->json(['success' => false, 'message' => 'Resource not found'], 404);
+        }
+
+        $perPage = request()->integer('per_page', 15);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Supplier purchases retrieved',
+            'data' => $supplier->purchases()->with('user')->orderByDesc('created_at')->paginate($perPage),
+        ]);
+    }
 }

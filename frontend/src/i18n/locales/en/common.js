@@ -180,6 +180,7 @@ export default {
     cost: 'Cost',
     name: 'Name',
     email: 'Email',
+    password: 'Password',
     phone: 'Phone',
     address: 'Address',
     notes: 'Notes',

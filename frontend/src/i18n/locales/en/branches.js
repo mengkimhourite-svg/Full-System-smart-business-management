@@ -1,0 +1,21 @@
+export default {
+  title: 'Branches',
+  addBranch: 'Add Branch',
+  search: 'Search name, location, contact\u2026',
+  status: 'Status',
+  reset: 'Reset',
+  loadError: 'Failed to load branches.',
+  noBranches: 'No branches found',
+  noBranchesDesc: 'Adjust your search or filters, or add a new branch.',
+  deleteBranch: 'Delete Branch',
+  deleteConfirm: 'Are you sure you want to delete "{{name}}"? This action cannot be undone.',
+  delete: 'Delete',
+  deleteFailed: 'Delete failed.',
+  columns: {
+    branch: 'Branch',
+    contact: 'Contact',
+    business: 'Business',
+    status: 'Status',
+    actions: 'Actions',
+  },
+};

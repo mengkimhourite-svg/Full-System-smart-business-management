@@ -16,10 +16,12 @@ import { statusVariant, formatCurrency } from '../../utils/format.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { getProducts, deleteProduct } from '../../services/productApi.js';
 import { CATEGORIES, PRODUCT_STATUSES } from '../../services/reference.js';
+import { useTranslation } from 'react-i18next';
 
 const PAGE_SIZE = 5;
 
 export default function Products() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
@@ -55,8 +57,17 @@ export default function Products() {
 
   const columns = [
     {
+      key: 'id',
+      header: t('products.columns.id'),
+      render: (v) => (
+        <span style={{ fontWeight: 'var(--font-weight-medium)', color: 'var(--color-text-muted)' }}>
+          {v}
+        </span>
+      ),
+    },
+    {
       key: 'name',
-      header: 'Product',
+      header: t('products.columns.name'),
       render: (v, row) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
           <span className="product-thumb">
@@ -69,17 +80,17 @@ export default function Products() {
         </div>
       ),
     },
-    { key: 'category', header: 'Category' },
-    { key: 'price', header: 'Price', render: (v) => formatCurrency(v) },
-    { key: 'stock', header: 'Stock' },
+    { key: 'category', header: t('products.columns.category') },
+    { key: 'price', header: t('products.columns.price'), render: (v) => formatCurrency(v) },
+    { key: 'stock', header: t('products.columns.stock') },
     {
       key: 'status',
-      header: 'Status',
+      header: t('products.columns.status'),
       render: (v) => <Badge variant={statusVariant(v)}>{v}</Badge>,
     },
     {
       key: 'action',
-      header: 'Actions',
+      header: t('products.columns.actions'),
       headerClassName: 'actions-col',
       className: 'actions-col',
       render: (_, row) => (
@@ -106,11 +117,11 @@ export default function Products() {
   return (
     <div>
       <PageHeader
-        title="Products"
+        title={t('products.title')}
         
         actions={
           <Button leftIcon={<Icon name="plus" size={18} />} onClick={() => navigate('/products/create')}>
-            Add Product
+            {t('products.addProduct')}
           </Button>
         }
       />
@@ -123,16 +134,16 @@ export default function Products() {
 
       <div className="page-toolbar">
         <div className="toolbar-field">
-          <Input placeholder="Search products or SKU…" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+          <Input placeholder={t('products.search')} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
         </div>
         <div className="toolbar-field--sm">
-          <Select placeholder="Category" options={CATEGORIES} value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} />
+          <Select placeholder={t('products.category')} options={CATEGORIES} value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} />
         </div>
         <div className="toolbar-field--sm">
-          <Select placeholder="Status" options={PRODUCT_STATUSES} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} />
+          <Select placeholder={t('products.status')} options={PRODUCT_STATUSES} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} />
         </div>
         <Button variant="ghost" onClick={resetFilters}>
-          Reset
+          {t('common.reset')}
         </Button>
       </div>
 
@@ -140,16 +151,16 @@ export default function Products() {
         columns={columns}
         data={pageRows}
         loading={loading}
-        emptyState={<EmptyState icon={<Icon name="products" size={36} />} title="No products found" description="Adjust your search or filters, or add a new product." />}
+        emptyState={<EmptyState icon={<Icon name="products" size={36} />} title={t('products.noProducts')} description={t('products.noProductsDesc')} />}
       />
 
       <Pagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
 
       <ConfirmModal
         open={!!deleteTarget}
-        title="Delete Product"
-        message={deleteTarget ? `Are you sure you want to delete "${deleteTarget.name}"? This action cannot be undone.` : ''}
-        confirmLabel="Delete"
+        title={t('products.deleteProduct')}
+        message={deleteTarget ? t('products.deleteConfirm', { name: deleteTarget.name }) : ''}
+        confirmLabel={t('common.delete')}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
       />

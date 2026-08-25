@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Table from '../../components/common/Table.jsx';
@@ -20,6 +21,7 @@ import { statusVariant } from '../../utils/format.js';
 const PAGE_SIZE = 8;
 
 export default function Users() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
@@ -62,7 +64,7 @@ export default function Users() {
   const columns = [
     {
       key: 'name',
-      header: 'User',
+      header: t('users.columns.user'),
       render: (v, row) => (
         <div>
           <div style={{ fontWeight: 'var(--font-weight-medium)' }}>{v}</div>
@@ -72,22 +74,22 @@ export default function Users() {
     },
     {
       key: 'role',
-      header: 'Role',
+      header: t('users.columns.role'),
       render: (_, row) => <Badge variant="secondary">{row.role?.name || '—'}</Badge>,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('users.columns.status'),
       render: (v) => <Badge variant={statusVariant(v)}>{v}</Badge>,
     },
     {
       key: 'created_at',
-      header: 'Created',
+      header: t('users.columns.created'),
       render: (v) => <span style={{ color: 'var(--color-text-muted)' }}>{new Date(v).toLocaleDateString()}</span>,
     },
     {
       key: 'action',
-      header: 'Actions',
+      header: t('users.columns.actions'),
       headerClassName: 'actions-col',
       className: 'actions-col',
       render: (_, row) => (
@@ -107,18 +109,18 @@ export default function Users() {
       setDeleteTarget(null);
       refetch();
     } catch (err) {
-      setDeleteError(err.message || 'Delete failed.');
+      setDeleteError(err.message || t('users.deleteFailed'));
     }
   };
 
   return (
     <div>
       <PageHeader
-        title="Users"
+        title={t('users.title')}
         
         actions={
           <Button leftIcon={<Icon name="customers" size={18} />} onClick={() => navigate('/admin/users/create')}>
-            Add User
+            {t('users.addUser')}
           </Button>
         }
       />
@@ -132,7 +134,7 @@ export default function Users() {
       <div className="page-toolbar">
         <div className="toolbar-field">
           <Input
-            placeholder="Search name or email…"
+            placeholder={t('users.search')}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -142,7 +144,7 @@ export default function Users() {
         </div>
         <div className="toolbar-field--sm">
           <Select
-            placeholder="Role"
+            placeholder={t('users.role')}
             options={roleOptions}
             value={role}
             onChange={(e) => {
@@ -153,7 +155,7 @@ export default function Users() {
         </div>
         <div className="toolbar-field--sm">
           <Select
-            placeholder="Status"
+            placeholder={t('users.status')}
             options={USER_STATUSES}
             value={status}
             onChange={(e) => {
@@ -163,7 +165,7 @@ export default function Users() {
           />
         </div>
         <Button variant="ghost" onClick={resetFilters}>
-          Reset
+          {t('users.reset')}
         </Button>
       </div>
 
@@ -174,8 +176,8 @@ export default function Users() {
         emptyState={
           <EmptyState
             icon={<Icon name="customers" size={36} />}
-            title="No users found"
-            description="Adjust your search or filters, or add a new user."
+            title={t('users.noUsers')}
+            description={t('users.noUsersDesc')}
           />
         }
       />
@@ -184,13 +186,13 @@ export default function Users() {
 
       <ConfirmModal
         open={!!deleteTarget}
-        title="Delete User"
+        title={t('users.deleteUser')}
         message={
           deleteTarget
-            ? `Are you sure you want to delete "${deleteTarget.name}"? This action cannot be undone.`
+            ? t('users.deleteConfirm', { name: deleteTarget.name })
             : ''
         }
-        confirmLabel="Delete"
+        confirmLabel={t('users.delete')}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
       />

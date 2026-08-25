@@ -1,3 +1,29 @@
-﻿// en/products translations
-export default {};
-
+﻿export default {
+  title: 'Products',
+  subtitle: 'Manage your product catalog',
+  addProduct: 'Add Product',
+  newProduct: 'New Product',
+  editProduct: 'Edit Product',
+  deleteProduct: 'Delete Product',
+  deleteConfirm: 'Are you sure you want to delete "{{name}}"?',
+  noProducts: 'No products found',
+  noProductsDesc: 'Adjust your search or filters, or add a new product.',
+  search: 'Search products or SKU…',
+  category: 'Category',
+  status: 'Status',
+  inStock: 'In Stock',
+  outOfStock: 'Out of Stock',
+  lowStock: 'Low Stock',
+  all: 'All',
+  active: 'Active',
+  inactive: 'Inactive',
+  columns: {
+    id: 'ID',
+    name: 'Product',
+    category: 'Category',
+    price: 'Price',
+    stock: 'Stock',
+    status: 'Status',
+    actions: 'Actions',
+  },
+};

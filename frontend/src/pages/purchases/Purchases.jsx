@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import StatCard from '../../components/common/StatCard.jsx';
@@ -26,7 +27,15 @@ const STATUS_OPTIONS = [
 ];
 
 export default function Purchases() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
+
+  const statusOptions = useMemo(() => [
+    { value: 'pending', label: t('pending') },
+    { value: 'received', label: t('received') },
+    { value: 'cancelled', label: t('cancelled') },
+  ], [t]);
+
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
@@ -67,18 +76,18 @@ export default function Purchases() {
     .reduce((sum, p) => sum + (Number(p.total) || 0), 0);
 
   const columns = [
-    { key: 'reference', header: 'Reference' },
-    { key: 'supplier', header: 'Supplier', render: (_, row) => row.supplier?.name || '—' },
-    { key: 'date', header: 'Date', render: (v) => formatDate(v) },
-    { key: 'total', header: 'Total', render: (v) => formatCurrency(v) },
+    { key: 'reference', header: t('columns.reference') },
+    { key: 'supplier', header: t('columns.supplier'), render: (_, row) => row.supplier?.name || '—' },
+    { key: 'date', header: t('columns.date'), render: (v) => formatDate(v) },
+    { key: 'total', header: t('columns.total'), render: (v) => formatCurrency(v) },
     {
       key: 'status',
-      header: 'Status',
+      header: t('columns.status'),
       render: (v) => <StatusBadge status={v} />,
     },
     {
       key: 'action',
-      header: 'Actions',
+      header: t('columns.actions'),
       headerClassName: 'actions-col',
       className: 'actions-col',
       render: (_, row) => (
@@ -87,8 +96,8 @@ export default function Purchases() {
           moreItems={[
             ...(row.status === 'pending'
               ? [
-                  { label: 'Receive', icon: 'download', onClick: () => { setActionTarget(row); setActionType('receive'); } },
-                  { label: 'Cancel', icon: 'close', onClick: () => { setActionTarget(row); setActionType('cancel'); } },
+                  { label: t('receive'), icon: 'download', onClick: () => { setActionTarget(row); setActionType('receive'); } },
+                  { label: t('cancelLabel'), icon: 'close', onClick: () => { setActionTarget(row); setActionType('cancel'); } },
                 ]
               : []),
           ]}
@@ -112,14 +121,14 @@ export default function Purchases() {
 
   const actionConfig = {
     receive: {
-      title: 'Receive Purchase',
-      message: (t) => `Mark purchase "${t.reference}" as received? Stock will be updated.`,
-      label: 'Receive',
+      title: t('receivePurchase'),
+      message: (target) => t('receiveConfirm', { name: target.reference }),
+      label: t('receive'),
     },
     cancel: {
-      title: 'Cancel Purchase',
-      message: (t) => `Are you sure you want to cancel purchase "${t.reference}"? This action cannot be undone.`,
-      label: 'Cancel Purchase',
+      title: t('cancelPurchase'),
+      message: (target) => t('cancelConfirm', { name: target.reference }),
+      label: t('cancelLabel'),
     },
   };
 
@@ -128,11 +137,11 @@ export default function Purchases() {
   return (
     <div>
       <PageHeader
-        title="Purchases"
+        title={t('title')}
         
         actions={
           <Button leftIcon={<Icon name="sales" size={18} />} onClick={() => navigate('/purchases/create')}>
-            Create Purchase
+            {t('createPurchase')}
           </Button>
         }
       />
@@ -144,16 +153,16 @@ export default function Purchases() {
       )}
 
       <div className="stat-grid">
-        <StatCard label="Total Orders" value={purchases.length} icon="sales" />
-        <StatCard label="Pending" value={pending} icon="bell" trend="To receive" trendVariant="warning" />
-        <StatCard label="Received" value={received} icon="check" trend="Fulfilled" trendVariant="success" />
-        <StatCard label="Total Spend" value={formatCurrency(totalSpend)} icon="reports" trend="Received + pending" trendVariant="info" />
+        <StatCard label={t('totalOrders')} value={purchases.length} icon="sales" />
+        <StatCard label={t('pending')} value={pending} icon="bell" trend={t('toReceive')} trendVariant="warning" />
+        <StatCard label={t('received')} value={received} icon="check" trend={t('fulfilled')} trendVariant="success" />
+        <StatCard label={t('totalSpend')} value={formatCurrency(totalSpend)} icon="reports" trend={t('receivedPending')} trendVariant="info" />
       </div>
 
       <div className="page-toolbar">
         <div className="toolbar-field">
           <Input
-            placeholder="Search reference or supplier…"
+            placeholder={t('search')}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -163,8 +172,8 @@ export default function Purchases() {
         </div>
         <div className="toolbar-field--sm">
           <Select
-            placeholder="Status"
-            options={STATUS_OPTIONS}
+            placeholder={t('status')}
+            options={statusOptions}
             value={status}
             onChange={(e) => {
               setStatus(e.target.value);
@@ -173,7 +182,7 @@ export default function Purchases() {
           />
         </div>
         <Button variant="ghost" onClick={resetFilters}>
-          Reset
+          {t('reset')}
         </Button>
       </div>
 
@@ -184,8 +193,8 @@ export default function Purchases() {
         emptyState={
           <EmptyState
             icon={<Icon name="sales" size={36} />}
-            title="No purchases found"
-            description="Adjust your search or filters, or create a new purchase order."
+            title={t('noPurchases')}
+            description={t('noPurchasesDesc')}
           />
         }
       />
@@ -194,9 +203,9 @@ export default function Purchases() {
 
       <ConfirmModal
         open={!!actionTarget}
-        title={cfg?.title || 'Confirm'}
+        title={cfg?.title || t('confirm')}
         message={actionTarget && cfg ? cfg.message(actionTarget) : ''}
-        confirmLabel={cfg?.label || 'Confirm'}
+        confirmLabel={cfg?.label || t('confirm')}
         variant={actionType === 'cancel' ? 'danger' : 'primary'}
         onCancel={() => {
           setActionTarget(null);

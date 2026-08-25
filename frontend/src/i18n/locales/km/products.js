@@ -1,3 +1,29 @@
-﻿// km/products translations
-export default {};
-
+﻿export default {
+  title: 'ផលិតផល',
+  subtitle: 'គ្រប់គ្រងកាតាឡុកផលិតផលរបស់អ្នក',
+  addProduct: 'បន្ថែមផលិតផល',
+  newProduct: 'ផលិតផលថ្មី',
+  editProduct: 'កែសម្រួលផលិតផល',
+  deleteProduct: 'លុបផលិតផល',
+  deleteConfirm: 'តើអ្នកពិតជាចង់លុប "{{name}}" មែនទេ?',
+  noProducts: 'រកមិនឃើញផលិតផលទេ',
+  noProductsDesc: 'កែសម្រួលការស្វែងរកឬតម្រងរបស់អ្នក ឬបន្ថែមផលិតផលថ្មី។',
+  search: 'ស្វែងរកផលិតផលឬ SKU\u2026',
+  category: 'ប្រភេទ',
+  status: 'ស្ថានភាព',
+  inStock: 'មានស្តុក',
+  outOfStock: 'អស់ស្តុក',
+  lowStock: 'ស្តុកទាប',
+  all: 'ទាំងអស់',
+  active: 'សកម្ម',
+  inactive: 'អសកម្ម',
+  columns: {
+    id: 'អត្តលេខ',
+    name: 'ផលិតផល',
+    category: 'ប្រភេទ',
+    price: 'តម្លៃ',
+    stock: 'ស្តុក',
+    status: 'ស្ថានភាព',
+    actions: 'សកម្មភាព',
+  },
+};

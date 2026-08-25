@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext.jsx';
 import PageHeader from '../components/common/PageHeader.jsx';
 import Card from '../components/common/Card.jsx';
@@ -10,6 +11,7 @@ import Icon from '../components/common/Icon.jsx';
 export default function Profile() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const permissions = user?.role?.permissions || [];
   const permissionLabels = permissions.map((p) => (typeof p === 'string' ? p : p.slug));
@@ -25,7 +27,7 @@ export default function Profile() {
 
   return (
     <div>
-      <PageHeader title="My Profile"  />
+      <PageHeader title={t('title')}  />
 
       <div className="profile-page">
         <Card className="profile-card">
@@ -34,36 +36,36 @@ export default function Profile() {
               {(user?.name || 'U').charAt(0).toUpperCase()}
             </span>
             <div>
-              <div className="profile-card-name">{user?.name || 'User'}</div>
-              <div className="profile-card-role">{user?.role?.name || user?.role?.slug || 'Member'}</div>
+              <div className="profile-card-name">{user?.name || t('user')}</div>
+              <div className="profile-card-role">{user?.role?.name || user?.role?.slug || t('member')}</div>
             </div>
           </div>
           <dl className="profile-fields">
             <div>
-              <dt>Email</dt>
+              <dt>{t('email')}</dt>
               <dd>{user?.email || '—'}</dd>
             </div>
             <div>
-              <dt>Role</dt>
+              <dt>{t('role')}</dt>
               <dd>
                 <Badge variant="secondary">{user?.role?.name || '—'}</Badge>
               </dd>
             </div>
             {user?.branch && (
               <div>
-                <dt>Branch</dt>
+                <dt>{t('branch')}</dt>
                 <dd>{user.branch}</dd>
               </div>
             )}
           </dl>
           <Button variant="outline" leftIcon={<Icon name="logout" size={18} />} onClick={handleLogout}>
-            Sign out
+            {t('signOut')}
           </Button>
         </Card>
 
-        <Card title="Permissions" description="What this account can do in the system.">
+        <Card title={t('permissions')} description={t('permissionsDesc')}>
           {permissionLabels.length === 0 ? (
-            <p className="muted">No specific permissions assigned.</p>
+            <p className="muted">{t('noPermissions')}</p>
           ) : (
             <div className="permission-grid">
               {permissionLabels.map((p) => (

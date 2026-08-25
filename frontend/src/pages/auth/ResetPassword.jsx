@@ -5,11 +5,10 @@ import Input from '../../components/common/Input.jsx';
 import Button from '../../components/common/Button.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import Icon from '../../components/common/Icon.jsx';
+import AiParticles from '../../components/ai/AiParticles.jsx';
+import MouseGlow from '../../components/common/MouseGlow.jsx';
 import { useTranslation } from 'react-i18next';
 
-// Password reset confirmation screen. No backend reset endpoint exists yet, so we
-// present the standard "if this email matches an account, instructions were sent"
-// UX without faking a server call.
 export default function ResetPassword() {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -34,9 +33,19 @@ export default function ResetPassword() {
 
   return (
     <div className="login-page">
-      <div className="login-card">
-        <div className="login-brand">
-          <span className="login-logo">
+      <MouseGlow />
+      <AiParticles />
+      <div className="login-grid" />
+      <div className="login-streak login-streak--1" />
+      <div className="login-streak login-streak--2" />
+      <div className="login-streak login-streak--3" />
+      <div className="login-orb login-orb--blue" />
+      <div className="login-orb login-orb--cyan" />
+      <div className="login-orb login-orb--violet" />
+
+      <div className="login-card login-card--auth">
+        <div className="login-brand login-brand--glow">
+          <span className="login-logo login-logo--shimmer">
             <Icon name="ai" size={24} />
           </span>
           <Typography variant="h2">Smart Business</Typography>
@@ -50,7 +59,7 @@ export default function ResetPassword() {
             <Typography variant="body" color="muted" align="center">
               {t('auth.passwordUpdatedMessage')}
             </Typography>
-            <Button variant="primary" className="login-submit" onClick={() => navigate('/login', { replace: true })}>
+            <Button variant="primary" className="login-submit login-submit--glow" onClick={() => navigate('/login', { replace: true })}>
               {t('auth.backToSignIn')}
             </Button>
           </>
@@ -88,7 +97,7 @@ export default function ResetPassword() {
                 required
                 autoComplete="new-password"
               />
-              <Button type="submit" className="login-submit">
+              <Button type="submit" className="login-submit login-submit--glow">
                 {t('auth.resetPassword')}
               </Button>
             </form>

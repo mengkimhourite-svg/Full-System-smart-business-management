@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import Icon from './Icon.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { homePathFor } from '../../utils/rbac.js';
 
@@ -54,18 +53,18 @@ export default function Breadcrumbs() {
 
   return (
     <nav className="breadcrumbs" aria-label="Breadcrumb">
-      <Link to={home} className="breadcrumb-home" aria-label="Home">
-        <Icon name="dashboard" size={16} />
+      <Link to={home} className="breadcrumb-item breadcrumb-home">
+        Home
       </Link>
       {crumbs.map((c) => (
         <span key={c.to} className="breadcrumb-item">
-          <Icon name="arrow-right" size={12} className="breadcrumb-sep" aria-hidden="true" />
+          <span className="breadcrumb-sep" aria-hidden="true">→</span>
           {c.isLast ? (
             <span className="breadcrumb-current" aria-current="page">
               {c.label}
             </span>
           ) : (
-            <Link to={c.to}>{c.label}</Link>
+            <Link to={c.to} className="breadcrumb-link">{c.label}</Link>
           )}
         </span>
       ))}

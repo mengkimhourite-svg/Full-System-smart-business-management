@@ -5,6 +5,39 @@
 
 import { config } from '../config.js';
 
+// --- Request deduplication & short-term cache --------------------------------
+// Prevents multiple identical in-flight GET requests and caches responses
+// for a short period to avoid refetching on rapid remounts (e.g. navigation).
+const inflight = new Map();
+const cache = new Map();
+const CACHE_TTL = 30_000; // 30 seconds
+
+function cacheKey(method, url) {
+  return `${method}:${url}`;
+}
+
+function getCached(method, url) {
+  if (method !== 'GET') return undefined;
+  const key = cacheKey(method, url);
+  const entry = cache.get(key);
+  if (!entry) return undefined;
+  if (Date.now() > entry.expires) {
+    cache.delete(key);
+    return undefined;
+  }
+  return entry.value;
+}
+
+function setCache(method, url, value) {
+  if (method !== 'GET') return;
+  const key = cacheKey(method, url);
+  cache.set(key, { value, expires: Date.now() + CACHE_TTL });
+}
+
+export function clearApiCache() {
+  cache.clear();
+}
+
 export class ApiError extends Error {
   constructor(message, status, errors = null) {
     super(message || 'Request failed');
@@ -99,39 +132,53 @@ export async function apiRequest(path, options = {}) {
 
   const url = buildUrl(path, params);
 
-  let response;
-  try {
-    response = await fetch(url, {
-      method,
-      headers: requestHeaders,
-      body: body instanceof FormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
-    });
-  } catch (err) {
-    throw new ApiError('Network error — could not reach the server.', 0);
+  // Check cache first for GET requests
+  const cached = getCached(method, url);
+  if (cached !== undefined) return cached;
+
+  // Deduplicate in-flight GET requests
+  if (method === 'GET' && inflight.has(url)) {
+    return inflight.get(url);
   }
 
-  const data = await parseBody(response);
-
-  if (!response.ok) {
-    // 401: credentials/token are invalid or expired. Clear any persisted
-    // session and signal the app to redirect to /login. We do NOT auto-logout
-    // on 403 because that is an authorization (not authentication) failure.
-    // The logout call itself hits an auth endpoint: if it returns 401 (e.g.
-    // the token was already cleared), treat it as already logged out instead
-    // of re-signalling, which would otherwise cause an infinite redirect loop.
-    const isLogout = String(path || '').includes('auth/logout');
-    if (response.status === 401 && !isLogout) {
-      clearSession();
-      signalUnauthorized();
+  const requestPromise = (async () => {
+    let response;
+    try {
+      response = await fetch(url, {
+        method,
+        headers: requestHeaders,
+        body: body instanceof FormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
+      });
+    } catch (err) {
+      throw new ApiError('Network error — could not reach the server.', 0);
     }
 
-    const message =
-      (data && (data.message || (data.errors && Object.values(data.errors).join(' ')))) ||
-      `Request failed with status ${response.status}`;
-    const errors = data && data.errors ? data.errors : null;
-    throw new ApiError(message, response.status, errors);
+    const data = await parseBody(response);
+
+    if (!response.ok) {
+      const isLogout = String(path || '').includes('auth/logout');
+      if (response.status === 401 && !isLogout) {
+        clearSession();
+        signalUnauthorized();
+      }
+
+      const message =
+        (data && (data.message || (data.errors && Object.values(data.errors).join(' ')))) ||
+        `Request failed with status ${response.status}`;
+      const errors = data && data.errors ? data.errors : null;
+      throw new ApiError(message, response.status, errors);
+    }
+
+    if (response.status === 204) return null;
+    const result = unwrap(data);
+    setCache(method, url, result);
+    return result;
+  })();
+
+  if (method === 'GET') {
+    inflight.set(url, requestPromise);
+    requestPromise.finally(() => inflight.delete(url));
   }
 
-  if (response.status === 204) return null;
-  return unwrap(data);
+  return requestPromise;
 }
