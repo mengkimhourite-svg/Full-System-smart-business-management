@@ -39,6 +39,7 @@ export default function ProductEdit() {
     stock: product.stock,
     min: product.min ?? 40,
     status: product.status,
+    image_url: product.image_url || product.image,
   };
 
   const handleSubmit = async (values) => {

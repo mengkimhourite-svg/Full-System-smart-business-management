@@ -29,3 +29,11 @@ export function validatePhone(value) {
   const re = /^[+]?[\d\s().-]{6,}$/;
   return re.test(value) ? '' : 'Enter a valid phone number.';
 }
+
+export function validateMinLength(value, min, label = 'This field') {
+  if (!value) return '';
+  if (value.length < min) {
+    return `${label} must be at least ${min} characters.`;
+  }
+  return '';
+}

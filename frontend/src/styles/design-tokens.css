@@ -103,13 +103,37 @@
 }
 
 /* -----------------------------------------------------------------------------
-   4. SHADOW TOKENS — Subtle, clean, lightweight
+   4. SHADOW TOKENS — Premium enterprise shadow system
+   Multi-layered shadows for depth hierarchy and glassmorphism effects
    -------------------------------------------------------------------------- */
 :root {
   --shadow-none: none;
   --shadow-sm: 0 1px 2px rgba(15, 27, 45, 0.06);
   --shadow-md: 0 4px 12px rgba(15, 27, 45, 0.08);
   --shadow-lg: 0 8px 24px rgba(15, 27, 45, 0.10);
+  --shadow-xl: 0 20px 50px rgba(15, 27, 45, 0.12);
+  --shadow-2xl: 0 25px 60px rgba(15, 27, 45, 0.15), 0 0 0 1px rgba(15, 27, 45, 0.05);
+
+  /* Premium glow shadows for interactive elements */
+  --shadow-glow-primary: 0 0 20px rgba(45, 74, 158, 0.25), 0 0 40px rgba(45, 74, 158, 0.1);
+  --shadow-glow-success: 0 0 20px rgba(22, 163, 74, 0.25), 0 0 40px rgba(22, 163, 74, 0.1);
+  --shadow-glow-warning: 0 0 20px rgba(217, 119, 6, 0.25), 0 0 40px rgba(217, 119, 6, 0.1);
+  --shadow-glow-danger: 0 0 20px rgba(220, 38, 38, 0.25), 0 0 40px rgba(220, 38, 38, 0.1);
+  --shadow-glow-info: 0 0 20px rgba(2, 132, 199, 0.25), 0 0 40px rgba(2, 132, 199, 0.1);
+
+  /* Card elevation shadows */
+  --shadow-card: 0 1px 3px rgba(15, 27, 45, 0.04), 0 4px 12px rgba(15, 27, 45, 0.06);
+  --shadow-card-hover: 0 4px 12px rgba(15, 27, 45, 0.08), 0 12px 32px rgba(15, 27, 45, 0.1);
+  --shadow-card-active: 0 2px 6px rgba(15, 27, 45, 0.06), 0 8px 20px rgba(15, 27, 45, 0.08);
+
+  /* Glassmorphism shadows */
+  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 16px rgba(0, 0, 0, 0.1);
+  --shadow-glass-lg: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 32px rgba(0, 0, 0, 0.15);
+  --shadow-glass-xl: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 48px rgba(0, 0, 0, 0.2);
+
+  /* Ambient glow for focus states */
+  --shadow-focus: 0 0 0 3px rgba(45, 74, 158, 0.3);
+  --shadow-focus-lg: 0 0 0 4px rgba(45, 74, 158, 0.4), 0 0 20px rgba(45, 74, 158, 0.2);
 }
 
 /* -----------------------------------------------------------------------------
@@ -198,12 +222,40 @@ body,
 }
 
 /* -----------------------------------------------------------------------------
-   7. TRANSITION TOKENS — Small motion foundation (no animations added yet)
+   7. TRANSITION TOKENS — Premium motion system for 60fps animations
    -------------------------------------------------------------------------- */
 :root {
-  --transition-fast: 120ms ease;
-  --transition-normal: 200ms ease;
-  --transition-slow: 320ms ease;
+  --transition-fast: 120ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-normal: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-slow: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-spring: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Micro-interaction timing */
+  --duration-instant: 80ms;
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --duration-slower: 400ms;
+
+  /* Easing curves */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Glassmorphism tokens */
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-bg-hover: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.06);
+  --glass-border-hover: rgba(255, 255, 255, 0.1);
+  --glass-blur: blur(20px);
+  --glass-blur-lg: blur(40px);
+
+  /* Ambient colors for effects */
+  --ambient-primary: rgba(45, 74, 158, 0.15);
+  --ambient-success: rgba(22, 163, 74, 0.15);
+  --ambient-warning: rgba(217, 119, 6, 0.15);
+  --ambient-danger: rgba(220, 38, 38, 0.15);
+  --ambient-info: rgba(2, 132, 199, 0.15);
 }
 
 /* -----------------------------------------------------------------------------
@@ -291,6 +343,38 @@ body,
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.40);
+  --shadow-xl: 0 20px 50px rgba(0, 0, 0, 0.50);
+  --shadow-2xl: 0 25px 60px rgba(0, 0, 0, 0.60), 0 0 0 1px rgba(255, 255, 255, 0.05);
+
+  /* Premium glow shadows for dark mode */
+  --shadow-glow-primary: 0 0 30px rgba(45, 74, 158, 0.4), 0 0 60px rgba(45, 74, 158, 0.2);
+  --shadow-glow-success: 0 0 30px rgba(22, 163, 74, 0.4), 0 0 60px rgba(22, 163, 74, 0.2);
+  --shadow-glow-warning: 0 0 30px rgba(217, 119, 6, 0.4), 0 0 60px rgba(217, 119, 6, 0.2);
+  --shadow-glow-danger: 0 0 30px rgba(220, 38, 38, 0.4), 0 0 60px rgba(220, 38, 38, 0.2);
+  --shadow-glow-info: 0 0 30px rgba(2, 132, 199, 0.4), 0 0 60px rgba(2, 132, 199, 0.2);
+
+  /* Card elevation shadows for dark surfaces */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.4);
+  --shadow-card-active: 0 2px 6px rgba(0, 0, 0, 0.2), 0 8px 20px rgba(0, 0, 0, 0.3);
+
+  /* Glassmorphism shadows for dark mode */
+  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 4px 16px rgba(0, 0, 0, 0.3);
+  --shadow-glass-lg: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 32px rgba(0, 0, 0, 0.4);
+  --shadow-glass-xl: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 48px rgba(0, 0, 0, 0.5);
+
+  /* Glassmorphism tokens for dark mode */
+  --glass-bg: rgba(255, 255, 255, 0.02);
+  --glass-bg-hover: rgba(255, 255, 255, 0.04);
+  --glass-border: rgba(255, 255, 255, 0.04);
+  --glass-border-hover: rgba(255, 255, 255, 0.08);
+
+  /* Ambient colors for dark mode effects */
+  --ambient-primary: rgba(45, 74, 158, 0.25);
+  --ambient-success: rgba(22, 163, 74, 0.25);
+  --ambient-warning: rgba(217, 119, 6, 0.25);
+  --ambient-danger: rgba(220, 38, 38, 0.25);
+  --ambient-info: rgba(2, 132, 199, 0.25);
 
   /* Primary interactions tuned brighter so they stay accessible on dark
      surfaces while preserving the navy brand identity. */

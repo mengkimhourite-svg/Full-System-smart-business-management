@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar.jsx';
 import Navbar from './Navbar.jsx';
+import CommandPalette from './CommandPalette.jsx';
 import Breadcrumbs from '../common/Breadcrumbs.jsx';
 import PageContainer from './PageContainer.jsx';
 
@@ -29,7 +30,6 @@ export default function DashboardLayout() {
     });
   };
 
-  // Close the mobile drawer when resizing up to desktop.
   useEffect(() => {
     const onResize = () => {
       if (window.innerWidth >= 1024) setSidebarOpen(false);
@@ -40,6 +40,13 @@ export default function DashboardLayout() {
 
   return (
     <div className={`app-shell${collapsed ? ' app-shell--collapsed' : ''}`}>
+      <div className="mesh-gradient-bg" aria-hidden="true">
+        <div className="mesh-orb mesh-orb-1" />
+        <div className="mesh-orb mesh-orb-2" />
+        <div className="mesh-orb mesh-orb-3" />
+        <div className="mesh-grid-overlay" />
+      </div>
+
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -63,6 +70,8 @@ export default function DashboardLayout() {
           </PageContainer>
         </main>
       </div>
+
+      <CommandPalette />
     </div>
   );
 }

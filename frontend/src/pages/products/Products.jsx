@@ -1,24 +1,37 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { motion, AnimatePresence } from 'framer-motion';
 import PageHeader from '../../components/common/PageHeader.jsx';
-import Table from '../../components/common/Table.jsx';
-import Badge from '../../components/common/Badge.jsx';
-import Input from '../../components/common/Input.jsx';
-import Select from '../../components/common/Select.jsx';
 import Button from '../../components/common/Button.jsx';
+import Badge from '../../components/common/Badge.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import Alert from '../../components/common/Alert.jsx';
-import RowActions from '../../components/common/actions/RowActions.jsx';
+import ActionButtons from '../../components/common/actions/ActionButtons.jsx';
+import { ProductImage } from '../../components/common/ImageUpload.jsx';
 import ConfirmModal from '../../components/business/ConfirmModal.jsx';
 import Pagination from '../../components/business/Pagination.jsx';
-import { statusVariant, formatCurrency } from '../../utils/format.js';
+import { formatCurrency } from '../../utils/format.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { getProducts, deleteProduct } from '../../services/productApi.js';
 import { CATEGORIES, PRODUCT_STATUSES } from '../../services/reference.js';
-import { useTranslation } from 'react-i18next';
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 10;
+
+const STATUS_CONFIG = {
+  active: { label: 'Active', variant: 'success', dot: 'bg-emerald-400', text: 'text-emerald-400' },
+  inactive: { label: 'Inactive', variant: 'neutral', dot: 'bg-slate-400', text: 'text-slate-400' },
+  low_stock: { label: 'Low Stock', variant: 'warning', dot: 'bg-amber-400', text: 'text-amber-400' },
+  out_of_stock: { label: 'Out of Stock', variant: 'danger', dot: 'bg-rose-400', text: 'text-rose-400' },
+};
+
+const SORT_OPTIONS = [
+  { key: 'id', label: 'ID' },
+  { key: 'name', label: 'Name' },
+  { key: 'price', label: 'Price' },
+  { key: 'stock', label: 'Stock' },
+];
 
 export default function Products() {
   const { t } = useTranslation();
@@ -29,79 +42,86 @@ export default function Products() {
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
+  const [sortKey, setSortKey] = useState('id');
+  const [sortDir, setSortDir] = useState('asc');
 
   const { data: products = [], loading, refetch } = useAsync(() => getProducts(), []);
 
-  const resetFilters = () => {
+  const resetFilters = useCallback(() => {
     setSearch('');
     setCategory('');
     setStatus('');
     setPage(1);
-  };
+    setSortKey('id');
+    setSortDir('asc');
+  }, []);
+
+  const handleSort = useCallback((key) => {
+    if (sortKey === key) {
+      setSortDir(prev => prev === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortKey(key);
+      setSortDir('asc');
+    }
+    setPage(1);
+  }, [sortKey]);
+
+  const getStatus = useCallback((product) => {
+    if (product.stock === 0) return 'out_of_stock';
+    if (product.stock <= 10) return 'low_stock';
+    return product.status || 'active';
+  }, []);
 
   const filtered = useMemo(() => {
-    return products.filter((p) => {
+    let result = products.filter((p) => {
       const matchesSearch =
         !search ||
-        p.name.toLowerCase().includes(search.toLowerCase()) ||
-        p.sku.toLowerCase().includes(search.toLowerCase());
+        p.name?.toLowerCase().includes(search.toLowerCase()) ||
+        p.sku?.toLowerCase().includes(search.toLowerCase());
       const matchesCategory = !category || p.category === category;
-      const matchesStatus = !status || p.status === status;
+      const matchesStatus = !status || getStatus(p) === status;
       return matchesSearch && matchesCategory && matchesStatus;
     });
-  }, [products, search, category, status]);
+
+    result.sort((a, b) => {
+      let aVal = a[sortKey];
+      let bVal = b[sortKey];
+      if (sortKey === 'status') {
+        aVal = getStatus(a);
+        bVal = getStatus(b);
+      }
+      if (typeof aVal === 'string') aVal = aVal.toLowerCase();
+      if (typeof bVal === 'string') bVal = bVal.toLowerCase();
+      if (aVal < bVal) return sortDir === 'asc' ? -1 : 1;
+      if (aVal > bVal) return sortDir === 'asc' ? 1 : -1;
+      return 0;
+    });
+
+    return result;
+  }, [products, search, category, status, sortKey, sortDir, getStatus]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const pageRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
-  const columns = [
-    {
-      key: 'id',
-      header: t('products.columns.id'),
-      render: (v) => (
-        <span style={{ fontWeight: 'var(--font-weight-medium)', color: 'var(--color-text-muted)' }}>
-          {v}
-        </span>
-      ),
-    },
-    {
-      key: 'name',
-      header: t('products.columns.name'),
-      render: (v, row) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-          <span className="product-thumb">
-            <Icon name="products" size={20} />
-          </span>
-          <div>
-            <div style={{ fontWeight: 'var(--font-weight-medium)' }}>{v}</div>
-            <div style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-muted)' }}>{row.sku}</div>
-          </div>
-        </div>
-      ),
-    },
-    { key: 'category', header: t('products.columns.category') },
-    { key: 'price', header: t('products.columns.price'), render: (v) => formatCurrency(v) },
-    { key: 'stock', header: t('products.columns.stock') },
-    {
-      key: 'status',
-      header: t('products.columns.status'),
-      render: (v) => <Badge variant={statusVariant(v)}>{v}</Badge>,
-    },
-    {
-      key: 'action',
-      header: t('products.columns.actions'),
-      headerClassName: 'actions-col',
-      className: 'actions-col',
-      render: (_, row) => (
-        <RowActions
-          onView={() => navigate(`/products/${row.sku}`)}
-          onEdit={() => navigate(`/products/${row.sku}/edit`)}
-          onDelete={() => setDeleteTarget(row)}
-        />
-      ),
-    },
-  ];
+  const stats = useMemo(() => ({
+    total: products.length,
+    active: products.filter(p => getStatus(p) === 'active').length,
+    lowStock: products.filter(p => getStatus(p) === 'low_stock').length,
+    outOfStock: products.filter(p => getStatus(p) === 'out_of_stock').length,
+  }), [products, getStatus]);
+
+  const getStockColor = (stock) => {
+    if (stock === 0) return 'text-rose-400';
+    if (stock <= 10) return 'text-amber-400';
+    if (stock <= 25) return 'text-blue-400';
+    return 'text-emerald-400';
+  };
+
+  const getStatusConfig = (product) => {
+    const statusKey = getStatus(product);
+    return STATUS_CONFIG[statusKey] || STATUS_CONFIG.active;
+  };
 
   const handleDelete = async () => {
     setDeleteError(null);
@@ -115,46 +135,258 @@ export default function Products() {
   };
 
   return (
-    <div>
+    <div className="products-page">
       <PageHeader
         title={t('products.title')}
-        
+        subtitle="Manage your product inventory"
         actions={
-          <Button leftIcon={<Icon name="plus" size={18} />} onClick={() => navigate('/products/create')}>
+          <Button leftIcon={<Icon name="plus" size={16} />} onClick={() => navigate('/products/create')}>
             {t('products.addProduct')}
           </Button>
         }
       />
 
-      {deleteError && (
-        <Alert variant="danger" className="login-alert">
-          {deleteError}
-        </Alert>
-      )}
-
-      <div className="page-toolbar">
-        <div className="toolbar-field">
-          <Input placeholder={t('products.search')} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+      {/* Stats */}
+      <div className="products-stats">
+        <div className="product-stat-card">
+          <div className="product-stat-icon product-stat-icon--total">
+            <Icon name="products" size={18} />
+          </div>
+          <div className="product-stat-content">
+            <span className="product-stat-value">{stats.total}</span>
+            <span className="product-stat-label">Total Products</span>
+          </div>
         </div>
-        <div className="toolbar-field--sm">
-          <Select placeholder={t('products.category')} options={CATEGORIES} value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} />
+        <div className="product-stat-card">
+          <div className="product-stat-icon product-stat-icon--active">
+            <Icon name="dashboard" size={18} />
+          </div>
+          <div className="product-stat-content">
+            <span className="product-stat-value">{stats.active}</span>
+            <span className="product-stat-label">Active</span>
+          </div>
         </div>
-        <div className="toolbar-field--sm">
-          <Select placeholder={t('products.status')} options={PRODUCT_STATUSES} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} />
+        <div className="product-stat-card">
+          <div className="product-stat-icon product-stat-icon--warning">
+            <Icon name="inventory" size={18} />
+          </div>
+          <div className="product-stat-content">
+            <span className="product-stat-value">{stats.lowStock}</span>
+            <span className="product-stat-label">Low Stock</span>
+          </div>
         </div>
-        <Button variant="ghost" onClick={resetFilters}>
-          {t('common.reset')}
-        </Button>
+        <div className="product-stat-card">
+          <div className="product-stat-icon product-stat-icon--danger">
+            <Icon name="close" size={18} />
+          </div>
+          <div className="product-stat-content">
+            <span className="product-stat-value">{stats.outOfStock}</span>
+            <span className="product-stat-label">Out of Stock</span>
+          </div>
+        </div>
       </div>
 
-      <Table
-        columns={columns}
-        data={pageRows}
-        loading={loading}
-        emptyState={<EmptyState icon={<Icon name="products" size={36} />} title={t('products.noProducts')} description={t('products.noProductsDesc')} />}
-      />
+      {deleteError && (
+        <Alert variant="danger">{deleteError}</Alert>
+      )}
 
-      <Pagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
+      {/* Filters */}
+      <div className="products-filters">
+        <div className="products-search">
+          <Icon name="search" size={16} className="products-search-icon" />
+          <input
+            type="text"
+            placeholder="Search products by name or SKU..."
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            className="products-search-input"
+          />
+          {search && (
+            <button className="products-search-clear" onClick={() => { setSearch(''); setPage(1); }}>
+              <Icon name="close" size={14} />
+            </button>
+          )}
+        </div>
+
+        <div className="products-filters-group">
+          <select
+            value={category}
+            onChange={(e) => { setCategory(e.target.value); setPage(1); }}
+            className="products-select"
+          >
+            <option value="">All Categories</option>
+            {CATEGORIES.map((cat) => (
+              <option key={cat.value} value={cat.value}>{cat.label}</option>
+            ))}
+          </select>
+
+          <select
+            value={status}
+            onChange={(e) => { setStatus(e.target.value); setPage(1); }}
+            className="products-select"
+          >
+            <option value="">All Status</option>
+            {PRODUCT_STATUSES.map((s) => (
+              <option key={s.value} value={s.value}>{s.label}</option>
+            ))}
+          </select>
+
+          <button className="products-reset-btn" onClick={resetFilters}>
+            <Icon name="refresh" size={14} />
+            Reset
+          </button>
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="products-table-wrapper">
+        <table className="products-table">
+          <thead>
+            <tr>
+              <th className="products-th-id">
+                <button className="products-sort-btn" onClick={() => handleSort('id')}>
+                  ID
+                  {sortKey === 'id' && (
+                    <Icon name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={12} />
+                  )}
+                </button>
+              </th>
+              <th className="products-th-name">
+                <button className="products-sort-btn" onClick={() => handleSort('name')}>
+                  Product Name
+                  {sortKey === 'name' && (
+                    <Icon name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={12} />
+                  )}
+                </button>
+              </th>
+              <th className="products-th-image">Image</th>
+              <th className="products-th-category">Category</th>
+              <th className="products-th-price">
+                <button className="products-sort-btn" onClick={() => handleSort('price')}>
+                  Price
+                  {sortKey === 'price' && (
+                    <Icon name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={12} />
+                  )}
+                </button>
+              </th>
+              <th className="products-th-stock">
+                <button className="products-sort-btn" onClick={() => handleSort('stock')}>
+                  Stock
+                  {sortKey === 'stock' && (
+                    <Icon name={sortDir === 'asc' ? 'arrow-up' : 'arrow-down'} size={12} />
+                  )}
+                </button>
+              </th>
+              <th className="products-th-status">Status</th>
+              <th className="products-th-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan={8}>
+                  <div className="products-loading">
+                    <div className="products-loading-spinner" />
+                    <span>Loading products...</span>
+                  </div>
+                </td>
+              </tr>
+            ) : pageRows.length === 0 ? (
+              <tr>
+                <td colSpan={8}>
+                  <EmptyState
+                    icon={<Icon name="products" size={32} />}
+                    title={t('products.noProducts')}
+                    description={t('products.noProductsDesc')}
+                    action={
+                      <Button onClick={() => navigate('/products/create')} leftIcon={<Icon name="plus" size={16} />}>
+                        {t('products.addProduct')}
+                      </Button>
+                    }
+                  />
+                </td>
+              </tr>
+            ) : (
+              pageRows.map((product, i) => {
+                const statusConfig = getStatusConfig(product);
+                return (
+                  <motion.tr
+                    key={product.id || product.sku}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.15, delay: i * 0.02 }}
+                    className="products-row"
+                  >
+                    <td>
+                      <span className="product-id">{product.id}</span>
+                    </td>
+                    <td>
+                      <div className="product-name-cell">
+                        <span className="product-name">{product.name}</span>
+                        <span className="product-sku">{product.sku}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <ProductImage
+                        src={product.image_url || product.image}
+                        alt={product.name}
+                        size={48}
+                      />
+                    </td>
+                    <td>
+                      <span className="product-category-badge">
+                        {product.category || '—'}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="product-price">{formatCurrency(product.price)}</span>
+                    </td>
+                    <td>
+                      <div className="product-stock">
+                        <span className={`product-stock-value ${getStockColor(product.stock)}`}>
+                          {product.stock}
+                        </span>
+                        <div className="product-stock-bar">
+                          <div
+                            className="product-stock-fill"
+                            style={{
+                              width: `${Math.min((product.stock / 100) * 100, 100)}%`,
+                              backgroundColor: product.stock === 0 ? '#f43f5e' :
+                                product.stock <= 10 ? '#f59e0b' :
+                                product.stock <= 25 ? '#3b82f6' : '#22c55e'
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div className={`product-status ${statusConfig.text}`}>
+                        <span className={`product-status-dot ${statusConfig.dot}`} />
+                        <span>{statusConfig.label}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <ActionButtons
+                        onView={() => navigate(`/products/${product.sku}`)}
+                        onEdit={() => navigate(`/products/${product.sku}/edit`)}
+                        onDelete={() => setDeleteTarget(product)}
+                      />
+                    </td>
+                  </motion.tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination */}
+      <div className="products-pagination">
+        <div className="products-pagination-info">
+          Showing {((safePage - 1) * PAGE_SIZE) + 1} to {Math.min(safePage * PAGE_SIZE, filtered.length)} of {filtered.length} products
+        </div>
+        <Pagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
+      </div>
 
       <ConfirmModal
         open={!!deleteTarget}

@@ -17,6 +17,7 @@ class Product extends Model
         'business_id',
         'branch_id',
         'name',
+        'image_url',
         'sku',
         'slug',
         'description',

@@ -6,6 +6,7 @@ import React, {
   useCallback,
 } from 'react';
 import { login as apiLogin, logout as apiLogout, me as apiMe } from '../services/authApi.js';
+import { updateProfile as apiUpdateProfile, changePassword as apiChangePassword, uploadAvatar as apiUploadAvatar, removeAvatar as apiRemoveAvatar } from '../services/userApi.js';
 import { config } from '../config.js';
 
 const AuthContext = createContext(null);
@@ -142,6 +143,49 @@ export function AuthProvider({ children }) {
     [user]
   );
 
+  const updateProfile = useCallback(
+    async (payload) => {
+      const updated = await apiUpdateProfile(payload);
+      persistUser(updated);
+      return updated;
+    },
+    [persistUser]
+  );
+
+  const changePassword = useCallback(
+    async (payload) => {
+      return await apiChangePassword(payload);
+    },
+    []
+  );
+
+  const uploadAvatar = useCallback(
+    async (file) => {
+      const result = await apiUploadAvatar(file);
+      // Backend returns { avatar, user } - use the updated user if available
+      if (result.user) {
+        persistUser(result.user);
+      } else if (result.avatar) {
+        persistUser({ ...user, avatar: result.avatar });
+      }
+      return result;
+    },
+    [user, persistUser]
+  );
+
+  const removeAvatar = useCallback(
+    async () => {
+      const result = await apiRemoveAvatar();
+      // Backend returns { user } - use the updated user if available
+      if (result.user) {
+        persistUser(result.user);
+      } else {
+        persistUser({ ...user, avatar: null });
+      }
+    },
+    [user, persistUser]
+  );
+
   const value = {
     user,
     loading,
@@ -149,6 +193,10 @@ export function AuthProvider({ children }) {
     login,
     logout,
     refreshUser,
+    updateProfile,
+    changePassword,
+    uploadAvatar,
+    removeAvatar,
     hasRole,
     hasPermission,
   };

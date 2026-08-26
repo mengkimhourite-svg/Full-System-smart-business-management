@@ -27,6 +27,9 @@ export const getCustomerAnalysis = (params) =>
 export const getRecommendations = () =>
   config.useMock ? mock.getRecommendations() : apiRequest('/v1/ai/recommendations');
 
+export const getAIInsights = (params) =>
+  config.useMock ? mock.getAIInsights(params) : apiRequest('/v1/ai/insights', { params });
+
 export const chat = (message, history = []) =>
   config.useMock
     ? mock.chat(message, history)

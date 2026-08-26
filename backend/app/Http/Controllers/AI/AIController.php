@@ -112,7 +112,7 @@ class AIController extends Controller
     {
         $analysis = $this->service->customerAnalysis();
 
-        $customers = collect($analysis['top_customers'])->map(function ($c) {
+        $customers = collect($analysis['top_customers'] ?? [])->map(function ($c) {
             $spent = (float) ($c['total_spent'] ?? 0);
             $segment = $spent > 1500 ? 'VIP' : ($spent > 500 ? 'Loyal' : 'Standard');
 

@@ -164,7 +164,7 @@ export default function Login() {
         {/* Right panel — Sign in form */}
         <div className="login-right">
           <div className="login-card">
-            <div className="login-head">
+            <div className="login-head login-anim" style={{ animationDelay: '0.1s' }}>
               <span className="login-card-logo">
                 <Icon name="ai" size={22} />
               </span>
@@ -183,7 +183,7 @@ export default function Login() {
             )}
 
             <form className="login-form" onSubmit={handleSubmit} noValidate>
-              <div className="login-input-group">
+              <div className="login-input-group login-anim" style={{ animationDelay: '0.2s' }}>
                 <Icon name="search" size={16} className="login-input-icon" />
                 <input
                   type="email"
@@ -200,7 +200,7 @@ export default function Login() {
                 {errors.email && <span className="login-input-error">{errors.email}</span>}
               </div>
 
-              <div className="login-input-group">
+              <div className="login-input-group login-anim" style={{ animationDelay: '0.3s' }}>
                 <Icon name="eye" size={16} className="login-input-icon" />
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -226,7 +226,7 @@ export default function Login() {
                 {errors.password && <span className="login-input-error">{errors.password}</span>}
               </div>
 
-              <div className="login-options">
+              <div className="login-options login-anim" style={{ animationDelay: '0.4s' }}>
                 <label className="login-remember">
                   <input
                     type="checkbox"
@@ -245,20 +245,21 @@ export default function Login() {
                 type="submit"
                 variant="primary"
                 loading={loading}
-                className="login-submit"
+                className="login-submit login-anim"
                 disabled={loading}
+                style={{ animationDelay: '0.5s' }}
               >
                 {t('common.signIn')}
               </Button>
             </form>
 
-            <div className="login-footer">
+            <div className="login-footer login-anim" style={{ animationDelay: '0.6s' }}>
               <p className="login-access-text">
                 Need access? <Link to="/contact" className="login-link">Contact your administrator</Link>
               </p>
             </div>
 
-            <div className="login-security">
+            <div className="login-security login-anim" style={{ animationDelay: '0.7s' }}>
               <span className="login-security-item">
                 <Icon name="eye" size={14} /> SSL Secured
               </span>

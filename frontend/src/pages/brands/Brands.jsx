@@ -1,57 +1,182 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
 import PageHeader from '../../components/common/PageHeader.jsx';
-import Table from '../../components/common/Table.jsx';
-import Input from '../../components/common/Input.jsx';
+import Badge from '../../components/common/Badge.jsx';
 import Button from '../../components/common/Button.jsx';
-import EmptyState from '../../components/common/EmptyState.jsx';
 import Icon from '../../components/common/Icon.jsx';
-import Alert from '../../components/common/Alert.jsx';
 import ConfirmModal from '../../components/business/ConfirmModal.jsx';
 import Pagination from '../../components/business/Pagination.jsx';
 import RowActions from '../../components/common/actions/RowActions.jsx';
+import { useTranslation } from 'react-i18next';
 import { useAsync } from '../../hooks/useAsync.js';
-import { useDebounce } from '../../hooks/useDebounce.js';
 import { getBrands, deleteBrand } from '../../services/brandApi.js';
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 10;
+
+const statusConfig = {
+  active: { variant: 'success', className: 'status-badge--active' },
+  inactive: { variant: 'default', className: 'status-badge--inactive' },
+};
+
+function getStatusConfig(status) {
+  const key = String(status).toLowerCase();
+  return statusConfig[key] || statusConfig.active;
+}
+
+function formatBrandId(id) {
+  return `BRD${String(id).padStart(3, '0')}`;
+}
 
 export default function Brands() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('');
+  const [sortKey, setSortKey] = useState('id');
+  const [sortDir, setSortDir] = useState('asc');
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
 
-  const debouncedSearch = useDebounce(search, 300);
-  const { data: brands = [], loading, refetch } = useAsync(() => getBrands({ search: debouncedSearch }), [debouncedSearch]);
+  const { data: brands = [], loading, refetch } = useAsync(() => getBrands(), []);
 
-  const totalPages = Math.max(1, Math.ceil(brands.length / PAGE_SIZE));
+  const resetFilters = () => {
+    setSearch('');
+    setStatus('');
+    setPage(1);
+  };
+
+  const filtered = useMemo(() => {
+    let result = brands.filter((b) => {
+      const matchesSearch =
+        !search ||
+        b.name.toLowerCase().includes(search.toLowerCase()) ||
+        b.description?.toLowerCase().includes(search.toLowerCase()) ||
+        formatBrandId(b.id).toLowerCase().includes(search.toLowerCase());
+      const matchesStatus = !status || String(b.status || 'active').toLowerCase() === status;
+      return matchesSearch && matchesStatus;
+    });
+
+    // Sort
+    result.sort((a, b) => {
+      let aVal = a[sortKey];
+      let bVal = b[sortKey];
+      if (sortKey === 'id' || sortKey === 'products_count') {
+        aVal = Number(aVal);
+        bVal = Number(bVal);
+      } else {
+        aVal = String(aVal || '').toLowerCase();
+        bVal = String(bVal || '').toLowerCase();
+      }
+      if (aVal < bVal) return sortDir === 'asc' ? -1 : 1;
+      if (aVal > bVal) return sortDir === 'asc' ? 1 : -1;
+      return 0;
+    });
+
+    return result;
+  }, [brands, search, status, sortKey, sortDir]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
-  const pageRows = brands.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const pageRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  const handleSort = (key) => {
+    if (sortKey === key) {
+      setSortDir(sortDir === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortKey(key);
+      setSortDir('asc');
+    }
+  };
+
+  const getSortIndicator = (key) => {
+    if (sortKey !== key) return null;
+    return sortDir === 'asc' ? ' ↑' : ' ↓';
+  };
 
   const columns = [
     {
-      key: 'name',
-      header: t('brands.columns.name'),
-      render: (v) => <div style={{ fontWeight: 'var(--font-weight-medium)' }}>{v}</div>,
+      key: 'id',
+      header: 'ID',
+      sortable: true,
+      render: (v) => (
+        <span className="brand-id-badge">{formatBrandId(v)}</span>
+      ),
     },
-    { key: 'slug', header: t('brands.columns.slug'), render: (v) => <span style={{ fontFamily: 'var(--font-mono, monospace)' }}>{v}</span> },
-    { key: 'description', header: t('brands.columns.description'), render: (v) => v || <span style={{ color: 'var(--color-text-muted)' }}>—</span> },
+    {
+      key: 'name',
+      header: 'Name',
+      sortable: true,
+      render: (v) => (
+        <span className="brand-name">{v}</span>
+      ),
+    },
+    {
+      key: 'logo',
+      header: 'Logo',
+      className: 'text-center',
+      render: (v, row) => (
+        <div className="brand-logo-cell">
+          {v ? (
+            <img
+              src={v}
+              alt={`${row.name} logo`}
+              className="brand-logo-img"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <div className="brand-logo-placeholder">
+              {row.name?.charAt(0)?.toUpperCase() || 'B'}
+            </div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'description',
+      header: 'Description',
+      sortable: true,
+      render: (v) => (
+        <span className="brand-description">
+          {v || <span className="text-muted">—</span>}
+        </span>
+      ),
+    },
     {
       key: 'products_count',
-      header: t('brands.columns.products'),
-      render: (v) => <span className="badge badge-neutral">{v}</span>,
+      header: 'Products Count',
+      sortable: true,
+      className: 'text-center',
+      render: (v) => (
+        <span className="brand-products-count">{v || 0}</span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      sortable: true,
+      className: 'text-center',
+      render: (_, row) => {
+        const status = row.status || 'active';
+        const config = getStatusConfig(status);
+        return (
+          <Badge variant={config.variant} className={`status-badge ${config.className}`}>
+            <span className="status-dot" />
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </Badge>
+        );
+      },
     },
     {
       key: 'action',
-      header: t('brands.columns.actions'),
+      header: 'Actions',
       headerClassName: 'actions-col',
       className: 'actions-col',
       render: (_, row) => (
         <RowActions
+          onView={() => navigate(`/brands/${row.id}`)}
           onEdit={() => navigate(`/brands/${row.id}/edit`)}
           onDelete={() => setDeleteTarget(row)}
         />
@@ -66,70 +191,195 @@ export default function Brands() {
       setDeleteTarget(null);
       refetch();
     } catch (err) {
-      setDeleteError(err.message || t('brands.deleteFailed'));
+      setDeleteError(err.message || 'Delete failed.');
     }
   };
 
+  // Stats
+  const stats = useMemo(() => {
+    const total = brands.length;
+    const totalProducts = brands.reduce((sum, b) => sum + (b.products_count || 0), 0);
+    const active = brands.filter((b) => (b.status || 'active') === 'active').length;
+    return { total, totalProducts, active };
+  }, [brands]);
+
   return (
-    <div>
+    <div className="brands-page">
       <PageHeader
-        title={t('brands.title')}
-        
+        title="Brands"
+        subtitle="Manage your product brands and manufacturers"
         actions={
           <Button leftIcon={<Icon name="products" size={18} />} onClick={() => navigate('/brands/create')}>
-            {t('brands.addBrand')}
+            Add Brand
           </Button>
         }
       />
+
+      {/* Stats Cards */}
+      <motion.div
+        className="brands-stats"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.1 }}
+      >
+        <div className="brand-stat-card">
+          <div className="brand-stat-icon brand-stat-icon--total">
+            <Icon name="products" size={20} />
+          </div>
+          <div className="brand-stat-content">
+            <span className="brand-stat-value">{stats.total}</span>
+            <span className="brand-stat-label">Total Brands</span>
+          </div>
+        </div>
+        <div className="brand-stat-card">
+          <div className="brand-stat-icon brand-stat-icon--active">
+            <Icon name="check" size={20} />
+          </div>
+          <div className="brand-stat-content">
+            <span className="brand-stat-value">{stats.active}</span>
+            <span className="brand-stat-label">Active Brands</span>
+          </div>
+        </div>
+        <div className="brand-stat-card">
+          <div className="brand-stat-icon brand-stat-icon--products">
+            <Icon name="reports" size={20} />
+          </div>
+          <div className="brand-stat-content">
+            <span className="brand-stat-value">{stats.totalProducts}</span>
+            <span className="brand-stat-label">Total Products</span>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Filters */}
+      <motion.div
+        className="brands-filters"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.2 }}
+      >
+        <div className="brands-search">
+          <Icon name="search" size={16} className="brands-search-icon" />
+          <input
+            type="text"
+            placeholder="Search by name, description, or ID..."
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            className="brands-search-input"
+          />
+          {search && (
+            <button
+              className="brands-search-clear"
+              onClick={() => setSearch('')}
+            >
+              <Icon name="close" size={14} />
+            </button>
+          )}
+        </div>
+        <div className="brands-filters-right">
+          <select
+            value={status}
+            onChange={(e) => { setStatus(e.target.value); setPage(1); }}
+            className="brands-status-select"
+          >
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+          <Button variant="ghost" onClick={resetFilters} className="brands-reset-btn">
+            <Icon name="refresh" size={14} />
+            Reset
+          </Button>
+        </div>
+      </motion.div>
 
       {deleteError && (
-        <Alert variant="danger" className="login-alert">
-          {deleteError}
-        </Alert>
+        <div className="brands-error">
+          <Icon name="alert" size={16} />
+          <span>{deleteError}</span>
+        </div>
       )}
 
-      <div className="page-toolbar">
-        <div className="toolbar-field">
-          <Input
-            placeholder={t('brands.search')}
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-          />
+      {/* Table */}
+      <motion.div
+        className="brands-table-wrapper"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.3 }}
+      >
+        <div className="brands-table">
+          <div className="brands-table-header">
+            <div className="brands-table-row">
+              {columns.map((col) => (
+                <div
+                  key={col.key}
+                  className={`brands-table-header-cell ${col.className || ''} ${col.headerClassName || ''} ${col.sortable ? 'sortable' : ''}`}
+                  onClick={() => col.sortable && handleSort(col.key)}
+                >
+                  {col.header}
+                  {col.sortable && (
+                    <span className="sort-indicator">
+                      {getSortIndicator(col.key) || ' ↕'}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="brands-table-body">
+            {loading ? (
+              <div className="brands-table-loading">
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="brands-table-row skeleton-row">
+                    {columns.map((col) => (
+                      <div key={col.key} className={`brands-table-cell ${col.className || ''}`}>
+                        <div className="skeleton-block" />
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            ) : pageRows.length === 0 ? (
+              <div className="brands-empty">
+                <Icon name="products" size={48} className="brands-empty-icon" />
+                <h3>No brands found</h3>
+                <p>Try adjusting your search criteria or create a new brand</p>
+              </div>
+            ) : (
+              pageRows.map((row, idx) => (
+                <motion.div
+                  key={row.id || idx}
+                  className="brands-table-row"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, delay: idx * 0.03 }}
+                >
+                  {columns.map((col) => (
+                    <div key={col.key} className={`brands-table-cell ${col.className || ''}`}>
+                      {col.render ? col.render(row[col.key], row) : row[col.key]}
+                    </div>
+                  ))}
+                </motion.div>
+              ))
+            )}
+          </div>
         </div>
-        {search && (
-          <Button variant="ghost" onClick={() => { setSearch(''); setPage(1); }}>
-            {t('brands.reset')}
-          </Button>
-        )}
+      </motion.div>
+
+      {/* Pagination */}
+      <div className="brands-pagination">
+        <div className="brands-pagination-info">
+          Showing {filtered.length > 0 ? (safePage - 1) * PAGE_SIZE + 1 : 0} to{' '}
+          {Math.min(safePage * PAGE_SIZE, filtered.length)} of {filtered.length} brands
+        </div>
+        <Pagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
       </div>
-
-      <Table
-        columns={columns}
-        data={pageRows}
-        loading={loading}
-        emptyState={
-          <EmptyState
-            icon={<Icon name="products" size={36} />}
-            title={t('brands.noBrands')}
-            description={t('brands.noBrandsDesc')}
-          />
-        }
-      />
-
-      <Pagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
 
       <ConfirmModal
         open={!!deleteTarget}
-        title={t('brands.deleteBrand')}
-        message={
-          deleteTarget
-            ? t('brands.deleteConfirm', { name: deleteTarget.name })
-            : ''
-        }
-        confirmLabel={t('brands.delete')}
+        title="Delete Brand"
+        message={deleteTarget ? `Are you sure you want to delete ${deleteTarget.name}? This action cannot be undone.` : ''}
+        confirmLabel="Delete"
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
       />

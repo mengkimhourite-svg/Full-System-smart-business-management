@@ -45,7 +45,7 @@ class AIService
     public function salesPrediction(int $days = 30): array
     {
         $data = $this->post('/predict/sales', ['days' => $days]);
-        if ($data) {
+        if ($data && !isset($data['error'])) {
             return $data;
         }
         return $this->localSalesPrediction($days);

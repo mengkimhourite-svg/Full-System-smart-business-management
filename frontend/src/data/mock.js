@@ -140,11 +140,11 @@ export const inventory = [
 ];
 
 export const customers = [
-  { name: 'Sokha Meas', email: 'sokha@example.com', phone: '+855 12 345 678', orders: 24, spent: 1840.5, last: '2026-08-21', status: 'Active' },
-  { name: 'Dara Chan', email: 'dara@example.com', phone: '+855 92 111 222', orders: 12, spent: 760.0, last: '2026-08-21', status: 'Active' },
-  { name: 'Vannida Im', email: 'vannida@example.com', phone: '+855 15 333 444', orders: 31, spent: 2410.75, last: '2026-08-20', status: 'Active' },
-  { name: 'Sophea Ly', email: 'sophea@example.com', phone: '+855 77 555 666', orders: 3, spent: 142.25, last: '2026-08-20', status: 'New' },
-  { name: 'Bunna Khy', email: 'bunna@example.com', phone: '+855 10 777 888', orders: 0, spent: 0, last: '—', status: 'Inactive' },
+  { id: 1, name: 'Sokha Meas', email: 'sokha@example.com', phone: '+855 12 345 678', orders: 24, spent: 1840.5, last: '2026-08-21', status: 'Active' },
+  { id: 2, name: 'Dara Chan', email: 'dara@example.com', phone: '+855 92 111 222', orders: 12, spent: 760.0, last: '2026-08-21', status: 'Active' },
+  { id: 3, name: 'Vannida Im', email: 'vannida@example.com', phone: '+855 15 333 444', orders: 31, spent: 2410.75, last: '2026-08-20', status: 'Active' },
+  { id: 4, name: 'Sophea Ly', email: 'sophea@example.com', phone: '+855 77 555 666', orders: 3, spent: 142.25, last: '2026-08-20', status: 'New' },
+  { id: 5, name: 'Bunna Khy', email: 'bunna@example.com', phone: '+855 10 777 888', orders: 0, spent: 0, last: '—', status: 'Inactive' },
 ];
 
 export const orders = [

@@ -24,6 +24,7 @@ use App\Http\Controllers\AI\InventoryPredictionController;
 use App\Http\Controllers\AI\SalesPredictionController;
 use App\Http\Controllers\Auth\GoogleLoginController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\RegisterController;
 use Illuminate\Support\Facades\Route;
 
@@ -74,6 +75,11 @@ Route::prefix('v1/auth')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('logout', [LoginController::class, 'logout']);
         Route::get('me', [LoginController::class, 'me']);
+        Route::get('profile', [ProfileController::class, 'show']);
+        Route::put('profile', [ProfileController::class, 'update']);
+        Route::put('password', [ProfileController::class, 'changePassword']);
+        Route::post('avatar', [ProfileController::class, 'uploadAvatar']);
+        Route::delete('avatar', [ProfileController::class, 'removeAvatar']);
     });
 });
 
@@ -244,6 +250,8 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::get('top-products', [DashboardController::class, 'topProducts']);
         Route::get('recent-orders', [DashboardController::class, 'recentOrders']);
         Route::get('low-stock', [DashboardController::class, 'lowStockItems']);
+        Route::get('customer-growth', [DashboardController::class, 'customerGrowth']);
+        Route::get('recent-activity', [DashboardController::class, 'recentActivity']);
     });
 
     Route::prefix('reports')->middleware('permission:view_reports')->group(function () {

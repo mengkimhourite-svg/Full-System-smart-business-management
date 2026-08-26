@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Inventory;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -79,9 +80,15 @@ class ProductController extends Controller
             'stock' => 'nullable|integer|min:0',
             'min' => 'nullable|integer|min:0',
             'status' => 'nullable|string',
+            'image_url' => 'nullable|file|image|mimes:jpeg,jpg,png,webp|max:5120',
         ]);
 
         $payload = $this->mapInput($data);
+
+        if ($request->hasFile('image_url')) {
+            $payload['image_url'] = $this->storeProductImage($request->file('image_url'));
+        }
+
         $product = Product::create($payload);
 
         if (array_key_exists('stock', $data)) {
@@ -117,9 +124,18 @@ class ProductController extends Controller
             'stock' => 'nullable|integer|min:0',
             'min' => 'nullable|integer|min:0',
             'status' => 'nullable|string',
+            'image_url' => 'nullable|file|image|mimes:jpeg,jpg,png,webp|max:5120',
         ]);
 
         $payload = $this->mapInput($data, $product);
+
+        if ($request->hasFile('image_url')) {
+            if ($product->image_url) {
+                $this->deleteProductImage($product->image_url);
+            }
+            $payload['image_url'] = $this->storeProductImage($request->file('image_url'));
+        }
+
         $product->update($payload);
 
         if (array_key_exists('stock', $data)) {
@@ -177,5 +193,19 @@ class ProductController extends Controller
         }
 
         return $mapped;
+    }
+
+    protected function storeProductImage($file): string
+    {
+        $path = $file->store('products', 'public');
+        return Storage::disk('public')->url($path);
+    }
+
+    protected function deleteProductImage(string $url): void
+    {
+        $path = str_replace(Storage::disk('public')->url('/'), '', $url);
+        if ($path && Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->delete($path);
+        }
     }
 }

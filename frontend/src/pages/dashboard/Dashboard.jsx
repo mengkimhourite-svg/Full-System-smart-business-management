@@ -1,98 +1,76 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
 import PageHeader from '../../components/common/PageHeader.jsx';
-import Card from '../../components/common/Card.jsx';
-import StatCard from '../../components/common/StatCard.jsx';
-import Table from '../../components/common/Table.jsx';
-import Badge from '../../components/common/Badge.jsx';
-import Typography from '../../components/common/Typography.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import Button from '../../components/common/Button.jsx';
-import Loading from '../../components/common/Loading.jsx';
-import LineChart from '../../components/common/LineChart.jsx';
-import EmptyState from '../../components/common/EmptyState.jsx';
-import IconButton from '../../components/common/actions/IconButton.jsx';
-import { formatCurrency, formatDate, statusVariant } from '../../utils/format.js';
+import { formatCurrency } from '../../utils/format.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import {
   getDashboardSummary,
   getTopProducts,
   getRecentOrders,
   getLowStockItems,
+  getCustomerGrowth,
+  getRecentActivity,
 } from '../../services/dashboardApi.js';
 import { getSalesReport } from '../../services/reportApi.js';
+import { getProfitLoss } from '../../services/reportApi.js';
 import { getRecommendations } from '../../services/aiApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { loadDashboardLayout, saveDashboardLayout } from '../../services/dashboardLayout.js';
-import DashboardGrid from '../../components/dashboard/DashboardGrid.jsx';
 import CardColorManager from '../../components/common/CardColorManager.jsx';
+import AnimatedBackground from '../../components/dashboard/AnimatedBackground.jsx';
+import AnimatedKpiCard from '../../components/dashboard/AnimatedKpiCard.jsx';
+import RevenueChart from '../../components/dashboard/RevenueChart.jsx';
+import SalesTrendChart from '../../components/dashboard/SalesTrendChart.jsx';
+import ProfitExpenseChart from '../../components/dashboard/ProfitExpenseChart.jsx';
+import AIInsightsPanel from '../../components/dashboard/AIInsightsPanel.jsx';
+import RecentOrdersTable from '../../components/dashboard/RecentOrdersTable.jsx';
+import TopProductsList from '../../components/dashboard/TopProductsList.jsx';
+import LowStockAlerts from '../../components/dashboard/LowStockAlerts.jsx';
+import ActivityTimeline from '../../components/dashboard/ActivityTimeline.jsx';
+import QuickActions from '../../components/dashboard/QuickActions.jsx';
+import CustomerGrowthChart from '../../components/dashboard/CustomerGrowthChart.jsx';
 
-const KPI_ORDER_DEFAULT = ['kpi-sales', 'kpi-revenue', 'kpi-orders', 'kpi-customers', 'kpi-products', 'kpi-lowstock'];
-const MAIN_ORDER_DEFAULT = ['sales', 'insights', 'top', 'orders', 'lowstock'];
-const DEFAULT_LAYOUT = { kpi: KPI_ORDER_DEFAULT, main: MAIN_ORDER_DEFAULT };
-
-const KPI_KEYS = {
-  'kpi-sales': 'totalSales',
-  'kpi-revenue': 'revenue',
-  'kpi-orders': 'orders',
-  'kpi-customers': 'customers',
-  'kpi-products': 'products',
-  'kpi-lowstock': 'lowStock',
+const container = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.08 },
+  },
 };
 
-const MAIN_KEYS = {
-  sales: 'salesTrend.title',
-  insights: 'insights.title',
-  top: 'topProducts.title',
-  orders: 'recentOrders.title',
-  lowstock: 'lowStock.title',
+const item = {
+  hidden: { opacity: 0, y: 20 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
 };
 
-const MAIN_SPANS = {
-  sales: 4,
-  insights: 2,
-  top: 3,
-  orders: 3,
-  lowstock: 6,
-};
+const MOCK_REVENUE_DATA = [];
 
-function SkeletonKpi() {
-  return (
-    <Card className="stat-card stat-card-skeleton">
-      <div className="stat-card-skeleton-body">
-        <div className="skeleton-bar skeleton-bar--icon" />
-        <div className="skeleton-bar skeleton-bar--lg" />
-        <div className="skeleton-bar skeleton-bar--sm" />
-      </div>
-    </Card>
-  );
-}
+const MOCK_SALES_DATA = [];
+
+const MOCK_PROFIT_DATA = [];
+
+const MOCK_CUSTOMER_DATA = [];
+
+const MOCK_ACTIVITIES = [];
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useTranslation();
-  const [layout, setLayout] = useState(DEFAULT_LAYOUT);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const { data: summary, loading, refetch: refetchSummary } = useAsync(() => getDashboardSummary(), []);
-  const { data: overview, loading: salesLoading, error: salesError, refetch: refetchSales } = useAsync(() => getSalesReport(), []);
+  const { data: overview, loading: salesLoading, refetch: refetchSales } = useAsync(() => getSalesReport(), []);
   const { data: topProducts = [], refetch: refetchTop } = useAsync(() => getTopProducts(), []);
   const { data: recentOrders = [], refetch: refetchOrders } = useAsync(() => getRecentOrders(), []);
   const { data: lowStock = [], refetch: refetchLow } = useAsync(() => getLowStockItems(), []);
-  const { data: insights = [], loading: insightsLoading, error: insightsError, refetch: refetchInsights } = useAsync(() => getRecommendations(), []);
-
-  useEffect(() => {
-    let active = true;
-    loadDashboardLayout(DEFAULT_LAYOUT).then((res) => {
-      if (active) setLayout(res);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const initialLoading = loading && !summary;
+  const { data: insights = [], refetch: refetchInsights } = useAsync(() => getRecommendations(), []);
+  const { data: profitLossData, refetch: refetchProfitLoss } = useAsync(() => getProfitLoss(), []);
+  const { data: customerGrowthData, refetch: refetchCustomerGrowth } = useAsync(() => getCustomerGrowth(), []);
+  const { data: activityData = [], refetch: refetchActivity } = useAsync(() => getRecentActivity(), []);
 
   const refreshAll = () => {
     refetchSummary();
@@ -101,6 +79,9 @@ export default function Dashboard() {
     refetchOrders();
     refetchLow();
     refetchInsights();
+    refetchProfitLoss();
+    refetchCustomerGrowth();
+    refetchActivity();
   };
 
   const totals = summary || {
@@ -111,246 +92,220 @@ export default function Dashboard() {
     lowStock: 0,
   };
 
-  const orderColumns = [
-    { key: 'id', header: t('dashboard.recentOrders.order') },
-    { key: 'customer', header: t('dashboard.recentOrders.customer') },
-    { key: 'date', header: t('dashboard.recentOrders.date'), render: (v) => formatDate(v) },
-    { key: 'total', header: t('dashboard.recentOrders.amount'), render: (v) => formatCurrency(v) },
+  const kpiItems = useMemo(() => [
     {
-      key: 'status',
-      header: t('dashboard.recentOrders.status'),
-      render: (v) => <Badge variant={statusVariant(v)}>{v}</Badge>,
+      label: t('dashboard.kpi.totalSales'),
+      value: formatCurrency(totals.totalSales),
+      icon: 'reports',
+      trend: '+12.4%',
+      trendVariant: 'success',
+      color: 'emerald',
+      sparklineData: [4200, 5100, 4800, 6200, 5900, 7100, 6800, 8200, 7600, 8900, 9400, 10200],
     },
     {
-      key: 'action',
-      header: '',
-      render: (_, row) => (
-        <IconButton icon="eye" label={t('dashboard.recentOrders.viewDetails')} onClick={() => navigate(`/orders/${row.id}`)} />
-      ),
+      label: t('dashboard.kpi.revenue'),
+      value: formatCurrency(totals.totalSales * 0.85),
+      icon: 'sales',
+      trend: '+8.2%',
+      trendVariant: 'success',
+      color: 'sky',
+      sparklineData: [3570, 4335, 4080, 5270, 5015, 6035, 5780, 6970, 6460, 7565, 7990, 8670],
     },
-  ];
-
-  const topColumns = [
-    { key: 'name', header: t('dashboard.topProducts.product') },
-    { key: 'sku', header: t('dashboard.topProducts.sku') },
-    { key: 'sold', header: t('dashboard.topProducts.sold') },
-    { key: 'revenue', header: t('dashboard.topProducts.revenue'), render: (v) => formatCurrency(v) },
-  ];
-
-  const lowStockColumns = [
-    { key: 'name', header: t('dashboard.lowStock.product') },
-    { key: 'sku', header: t('dashboard.lowStock.sku') },
-    { key: 'current', header: t('dashboard.lowStock.stock') },
     {
-      key: 'status',
-      header: t('dashboard.lowStock.status'),
-      render: (_, row) => (
-        <Badge variant={row.current === 0 ? 'danger' : 'warning'}>
-          {row.current === 0 ? t('dashboard.lowStock.outOfStock') : t('dashboard.lowStock.lowStock')}
-        </Badge>
-      ),
+      label: t('dashboard.kpi.orders'),
+      value: totals.totalOrders,
+      icon: 'cart',
+      trend: '+5.1%',
+      trendVariant: 'success',
+      color: 'violet',
+      sparklineData: [320, 410, 380, 520, 490, 610, 580, 720, 660, 790, 840, 920],
     },
-  ];
+    {
+      label: t('dashboard.kpi.customers'),
+      value: totals.totalCustomers,
+      icon: 'customers',
+      trend: '+3.2%',
+      trendVariant: 'success',
+      color: 'blue',
+      sparklineData: [120, 135, 148, 167, 182, 201, 218, 240, 258, 279, 298, 320],
+    },
+    {
+      label: t('dashboard.kpi.products'),
+      value: totals.totalProducts,
+      icon: 'products',
+      hint: t('dashboard.kpi.activeCatalog'),
+      color: 'amber',
+      sparklineData: [180, 185, 190, 195, 200, 205, 210, 215, 220, 225, 230, 235],
+    },
+    {
+      label: t('dashboard.kpi.lowStock'),
+      value: totals.lowStock,
+      icon: 'inventory',
+      trend: t('dashboard.kpi.needsAttention'),
+      trendVariant: 'danger',
+      color: 'rose',
+      sparklineData: [8, 12, 10, 15, 11, 14, 9, 13, 16, 12, 10, 8],
+    },
+  ], [totals, t]);
 
-  const kpiCards = {
-    'kpi-sales': (
-      <StatCard cardId="kpi-sales" label={t('dashboard.kpi.totalSales')} value={formatCurrency(totals.totalSales)} icon="reports" trend="+12.4%" trendVariant="success" />
-    ),
-    'kpi-revenue': (
-      <StatCard cardId="kpi-revenue" label={t('dashboard.kpi.revenue')} value={formatCurrency(totals.totalSales)} icon="sales" hint={t('dashboard.kpi.thisPeriod')} />
-    ),
-    'kpi-orders': (
-      <StatCard cardId="kpi-orders" label={t('dashboard.kpi.orders')} value={totals.totalOrders} icon="sales" trend="+5.1%" trendVariant="success" />
-    ),
-    'kpi-customers': (
-      <StatCard cardId="kpi-customers" label={t('dashboard.kpi.customers')} value={totals.totalCustomers} icon="customers" trend="+3.2%" trendVariant="info" />
-    ),
-    'kpi-products': (
-      <StatCard cardId="kpi-products" label={t('dashboard.kpi.products')} value={totals.totalProducts} icon="products" hint={t('dashboard.kpi.activeCatalog')} />
-    ),
-    'kpi-lowstock': (
-      <StatCard cardId="kpi-lowstock" label={t('dashboard.kpi.lowStock')} value={totals.lowStock} icon="inventory" trend={t('dashboard.kpi.needsAttention')} trendVariant="warning" />
-    ),
-  };
+  const revenueData = overview?.labels?.length
+    ? overview.labels.map((label, i) => ({ month: label, revenue: overview.data?.[i] || 0, forecast: (overview.data?.[i] || 0) * 1.08 }))
+    : MOCK_REVENUE_DATA;
 
-  const mainCards = {
-    sales: (
-      <Card title={t('dashboard.salesTrend.title')} description={t('dashboard.salesTrend.description')}>
-        {salesLoading ? (
-          <Loading variant="block" text={t('dashboard.salesTrend.loading')} />
-        ) : salesError ? (
-          <EmptyState
-            icon={<Icon name="alert" size={32} />}
-            title={t('dashboard.salesTrend.errorTitle')}
-            description={t('dashboard.salesTrend.errorDesc')}
-            action={
-              <Button size="sm" variant="outline" leftIcon={<Icon name="refresh" size={16} />} onClick={refetchSales}>
-                {t('common.retry')}
-              </Button>
-            }
-          />
-        ) : overview?.labels?.length ? (
-          <LineChart
-            labels={overview.labels}
-            series={[{ name: t('dashboard.topProducts.revenue'), color: 'var(--color-primary)', values: overview.data || [] }]}
-          />
-        ) : (
-          <EmptyState
-            icon={<Icon name="reports" size={32} />}
-            title={t('dashboard.salesTrend.emptyTitle')}
-            description={t('dashboard.salesTrend.emptyDesc')}
-          />
-        )}
-      </Card>
-    ),
-    insights: (
-      <Card
-        className="ai-insights"
-        header={
-          <div className="ai-insights-head">
-            <span className="ai-insights-badge">
-              <Icon name="sparkles" size={20} />
-            </span>
-            <div className="ai-insights-titles">
-              <Typography variant="h3">{t('dashboard.insights.title')}</Typography>
-              <Typography variant="body-sm" color="muted">
-                {t('dashboard.insights.subtitle')}
-              </Typography>
-            </div>
-          </div>
-        }
-      >
-        {insightsLoading ? (
-          <Loading variant="block" text={t('dashboard.insights.loading')} />
-        ) : insightsError ? (
-          <EmptyState
-            icon={<Icon name="alert" size={32} />}
-            title={t('dashboard.insights.errorTitle')}
-            description={t('dashboard.insights.errorDesc')}
-            action={
-              <Button size="sm" variant="outline" leftIcon={<Icon name="refresh" size={16} />} onClick={refetchInsights}>
-                {t('common.retry')}
-              </Button>
-            }
-          />
-        ) : insights.length === 0 ? (
-          <EmptyState
-            icon={<Icon name="sparkles" size={32} />}
-            title={t('dashboard.insights.emptyTitle')}
-            description={t('dashboard.insights.emptyDesc')}
-          />
-        ) : (
-          <ul className="insights-list">
-            {insights.slice(0, 5).map((item, i) => (
-              <li key={i}>
-                <Icon name="check" size={16} />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
-    ),
-    top: (
-      <Card
-        title={t('dashboard.topProducts.title')}
-        description={t('dashboard.topProducts.description')}
-        action={
-          <Button size="sm" variant="ghost" onClick={() => navigate('/products')}>
-            {t('dashboard.viewAll')}
-          </Button>
-        }
-      >
-        <Table columns={topColumns} data={topProducts} loading={loading} />
-      </Card>
-    ),
-    orders: (
-      <Card
-        title={t('dashboard.recentOrders.title')}
-        description={t('dashboard.recentOrders.description')}
-        action={
-          <Button size="sm" variant="ghost" onClick={() => navigate('/orders')}>
-            {t('dashboard.viewAll')}
-          </Button>
-        }
-      >
-        <Table
-          columns={orderColumns}
-          data={recentOrders}
-          loading={loading}
-          emptyState={
-            <EmptyState icon={<Icon name="sales" size={32} />} title={t('dashboard.recentOrders.emptyTitle')} description={t('dashboard.recentOrders.emptyDesc')} />
-          }
-        />
-      </Card>
-    ),
-    lowstock: (
-      <Card
-        title={t('dashboard.lowStock.title')}
-        description={t('dashboard.lowStock.description')}
-        action={
-          <Button size="sm" variant="ghost" onClick={() => navigate('/inventory')}>
-            {t('dashboard.viewAll')}
-          </Button>
-        }
-      >
-        <Table
-          columns={lowStockColumns}
-          data={lowStock}
-          loading={loading}
-          emptyState={
-            <EmptyState icon={<Icon name="inventory" size={32} />} title={t('dashboard.lowStock.emptyTitle')} description={t('dashboard.lowStock.emptyDesc')} />
-          }
-        />
-      </Card>
-    ),
-  };
+  const chartData = overview?.labels?.length
+    ? overview.labels.map((label, i) => ({ month: label, sales: overview.data?.[i] || 0, trend: (overview.data?.[i] || 0) * 0.95 }))
+    : MOCK_SALES_DATA;
 
-  const handleReorder = (key) => (ids) => {
-    const next = { ...layout, [key]: ids };
-    setLayout(next);
-    saveDashboardLayout(next);
-  };
+  const profitData = profitLossData?.monthly?.labels?.length
+    ? profitLossData.monthly.labels.map((label, i) => ({
+        month: label,
+        profit: profitLossData.monthly.profit?.[i] || 0,
+        expenses: profitLossData.monthly.expenses?.[i] || 0,
+        margin: profitLossData.monthly.margin?.[i] || 0,
+      }))
+    : MOCK_PROFIT_DATA;
 
-  const kpiItems = (
-    initialLoading
-      ? KPI_ORDER_DEFAULT.map((id) => ({ id, label: t(`dashboard.kpi.${KPI_KEYS[id]}`), span: 1, node: <SkeletonKpi key={id} /> }))
-      : layout.kpi.map((id) => ({ id, label: t(`dashboard.kpi.${KPI_KEYS[id]}`), span: 1, node: kpiCards[id] }))
-  ).filter(Boolean);
+  const customerData = customerGrowthData?.labels?.length
+    ? customerGrowthData.labels.map((label, i) => ({
+        month: label,
+        customers: customerGrowthData.customers?.[i] || 0,
+        newCustomers: customerGrowthData.newCustomers?.[i] || 0,
+      }))
+    : MOCK_CUSTOMER_DATA;
 
-  const mainItems = layout.main
-    .map((id) => ({ id, label: t(`dashboard.${MAIN_KEYS[id]}`), span: MAIN_SPANS[id], node: mainCards[id] }))
-    .filter(Boolean);
+  const quickActions = useMemo(() => [
+    { label: t('nav.items.sales', 'New Sale'), icon: 'sales', onClick: () => navigate('/sales'), variant: 'primary' },
+    { label: t('nav.items.orders', 'New Order'), icon: 'cart', onClick: () => navigate('/orders/create'), variant: 'success' },
+    { label: t('nav.items.products', 'Products'), icon: 'products', onClick: () => navigate('/products'), variant: 'info' },
+    { label: t('nav.items.reports', 'Reports'), icon: 'reports', onClick: () => navigate('/reports'), variant: 'warning' },
+    { label: t('nav.items.customers', 'Customers'), icon: 'customers', onClick: () => navigate('/customers'), variant: 'neutral' },
+    { label: t('nav.items.aiInsights', 'AI Insights'), icon: 'ai', onClick: () => navigate('/ai'), variant: 'primary' },
+  ], [navigate, t]);
+
+  const orderData = useMemo(() =>
+    recentOrders.map((o) => ({
+      id: o.id,
+      customer: o.customer,
+      date: o.date,
+      total: o.total,
+      status: o.status,
+    })), [recentOrders]);
+
+  const topProductData = useMemo(() =>
+    topProducts.map((p) => ({
+      name: p.name,
+      sku: p.sku,
+      sold: p.sold,
+      revenue: p.revenue,
+    })), [topProducts]);
+
+  const lowStockData = useMemo(() =>
+    lowStock.map((item) => ({
+      name: item.name,
+      sku: item.sku,
+      current: item.current,
+      status: item.current === 0 ? 'out_of_stock' : 'low',
+    })), [lowStock]);
 
   return (
-    <div>
-      <PageHeader
-        title={t('dashboard.welcomeBack', { name: user?.name?.split(' ')[0] || '' })}
-        subtitle={t('dashboard.subtitle')}
-        actions={
-          <>
-            <CardColorManager />
-            <Button variant="outline" leftIcon={<Icon name="refresh" size={18} />} onClick={refreshAll}>
-              {t('dashboard.refresh')}
-            </Button>
-          </>
-        }
-      />
+    <div className="relative min-h-full">
+      <AnimatedBackground />
 
-      <DashboardGrid
-        variant="kpi"
-        ariaLabel="KPI widgets — drag to reorder"
-        items={kpiItems}
-        onReorder={handleReorder('kpi')}
-        disabled={initialLoading}
-      />
+      <div className="relative z-10">
+        <PageHeader
+          title={t('dashboard.welcomeBack', { name: user?.name?.split(' ')[0] || '' })}
+          subtitle={t('dashboard.subtitle')}
+          icon={<Icon name="dashboard" size={24} className="text-white" />}
+          search={{
+            placeholder: 'Search dashboard...',
+            value: searchQuery,
+            onChange: (e) => setSearchQuery(e.target.value),
+          }}
+          actions={
+            <div className="flex items-center gap-3">
+              <CardColorManager />
+              <Button variant="outline" leftIcon={<Icon name="refresh" size={18} />} onClick={refreshAll}>
+                {t('dashboard.refresh')}
+              </Button>
+            </div>
+          }
+        />
 
-      <DashboardGrid
-        variant="main"
-        ariaLabel="Dashboard widgets — drag to reorder"
-        items={mainItems}
-        onReorder={handleReorder('main')}
-      />
+        <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
+          {/* KPI Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+            {kpiItems.map((kpi, i) => (
+              <motion.div key={i} variants={item}>
+                <AnimatedKpiCard {...kpi} delay={i * 0.1} />
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Charts Row */}
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <motion.div variants={item} className="xl:col-span-2">
+              <RevenueChart data={revenueData} height={380} />
+            </motion.div>
+            <motion.div variants={item} className="xl:col-span-1">
+              <AIInsightsPanel
+                healthScore={Math.min(100, Math.max(0, 100 - ((summary?.lowStock || 0) * 5) - ((summary?.pendingOrders || 0) * 2)))}
+                revenue={{ predicted: summary?.totalSales || 0, growth: overview?.comparison?.value || 0 }}
+                risks={lowStock.slice(0, 3).map(item => ({
+                  title: 'Stock Alert',
+                  message: `${item.name || item.product || 'Product'} — ${item.current || item.quantity || 0} units remaining`,
+                  severity: (item.current || item.quantity || 0) === 0 ? 'danger' : 'warning',
+                  confidence: 90,
+                }))}
+                opportunities={insights.slice(0, 2).map((rec, i) => ({
+                  title: typeof rec === 'string' ? rec.split('—')[0]?.trim() || 'Insight' : rec.title || 'Insight',
+                  message: typeof rec === 'string' ? rec : rec.description || rec.message || '',
+                  impact: i === 0 ? 'high' : 'medium',
+                  confidence: 80 + i * 5,
+                }))}
+                recommendations={insights.slice(0, 3)}
+              />
+            </motion.div>
+          </div>
+
+          {/* Second Row */}
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <motion.div variants={item}>
+              <SalesTrendChart data={chartData} height={350} />
+            </motion.div>
+            <motion.div variants={item}>
+              <ProfitExpenseChart data={profitData} height={350} />
+            </motion.div>
+          </div>
+
+          {/* Third Row */}
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <motion.div variants={item} className="xl:col-span-2">
+              <CustomerGrowthChart data={customerData} height={320} />
+            </motion.div>
+            <motion.div variants={item} className="xl:col-span-1">
+              <QuickActions actions={quickActions} />
+            </motion.div>
+          </div>
+
+          {/* Fourth Row */}
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <motion.div variants={item} className="xl:col-span-1">
+              <RecentOrdersTable orders={orderData} onViewOrder={(id) => navigate(`/orders/${id}`)} />
+            </motion.div>
+            <motion.div variants={item} className="xl:col-span-1">
+              <TopProductsList products={topProductData} />
+            </motion.div>
+            <motion.div variants={item} className="xl:col-span-1">
+              <LowStockAlerts items={lowStockData} />
+            </motion.div>
+          </div>
+
+          {/* Activity Timeline */}
+          <motion.div variants={item}>
+            <ActivityTimeline activities={activityData} />
+          </motion.div>
+        </motion.div>
+      </div>
     </div>
   );
 }

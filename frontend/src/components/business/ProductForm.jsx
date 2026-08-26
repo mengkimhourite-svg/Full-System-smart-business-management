@@ -3,7 +3,7 @@ import Input from '../common/Input.jsx';
 import Select from '../common/Select.jsx';
 import Button from '../common/Button.jsx';
 import Alert from '../common/Alert.jsx';
-import FileDropzone from '../common/FileDropzone.jsx';
+import ImageUpload from '../common/ImageUpload.jsx';
 import { validateRequired, validateNumber } from '../../utils/validation.js';
 import { CATEGORIES, PRODUCT_STATUSES } from '../../services/reference.js';
 
@@ -23,11 +23,22 @@ export default function ProductForm({ initialValues, onSubmit, onCancel, submitt
   const [values, setValues] = useState({ ...EMPTY, ...initialValues });
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState(null);
-  const [image, setImage] = useState(null);
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(initialValues?.image_url || initialValues?.image || null);
 
   const setField = (key, val) => {
     setValues((v) => ({ ...v, [key]: val }));
     setMessage(null);
+  };
+
+  const handleImageChange = (file) => {
+    setImageFile(file);
+    if (file) {
+      const url = URL.createObjectURL(file);
+      setImagePreview(url);
+    } else {
+      setImagePreview(null);
+    }
   };
 
   const validate = () => {
@@ -52,14 +63,21 @@ export default function ProductForm({ initialValues, onSubmit, onCancel, submitt
       setMessage({ type: 'danger', text: 'Please correct the highlighted fields.' });
       return;
     }
+
+    const submitData = { ...values };
+    if (imageFile) {
+      submitData.imageFile = imageFile;
+    }
     setMessage({ type: 'success', text: 'Product form validated successfully.' });
-    onSubmit?.(values);
+    onSubmit?.(submitData);
   };
 
   const handleReset = () => {
     setValues({ ...EMPTY, ...initialValues });
     setErrors({});
     setMessage(null);
+    setImageFile(null);
+    setImagePreview(initialValues?.image_url || initialValues?.image || null);
   };
 
   return (
@@ -69,6 +87,20 @@ export default function ProductForm({ initialValues, onSubmit, onCancel, submitt
           {message.text}
         </Alert>
       )}
+
+      {/* Image Upload Section */}
+      <div className="form-section">
+        <div className="form-section-header">
+          <h3 className="form-section-title">Product Image</h3>
+          <p className="form-section-desc">Upload a product image (optional)</p>
+        </div>
+        <ImageUpload
+          value={imageFile}
+          currentImage={initialValues?.image_url || initialValues?.image}
+          onChange={handleImageChange}
+          size="lg"
+        />
+      </div>
 
       <div className="form-grid">
         <Input
@@ -133,16 +165,6 @@ export default function ProductForm({ initialValues, onSubmit, onCancel, submitt
           onChange={(e) => setField('min', e.target.value)}
           error={errors.min}
           placeholder="0"
-        />
-      </div>
-
-      <div className="field field-full">
-        <label className="field-label">Product Image (optional)</label>
-        <FileDropzone
-          accept="image/*"
-          multiple={false}
-          maxSizeMB={5}
-          onChange={(files) => setImage(files?.[0] || null)}
         />
       </div>
 

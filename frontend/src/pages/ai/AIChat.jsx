@@ -1,131 +1,373 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import PageHeader from '../../components/common/PageHeader.jsx';
-import Card from '../../components/common/Card.jsx';
-import Icon from '../../components/common/Icon.jsx';
 import Button from '../../components/common/Button.jsx';
-import Loading from '../../components/common/Loading.jsx';
+import Icon from '../../components/common/Icon.jsx';
 import { chat as sendChat } from '../../services/aiApi.js';
 
-const SUGGESTIONS = [
-  'What is my sales forecast?',
-  'What is my inventory status?',
-  'Who are my top customers?',
-  'What should I do to improve?',
+const QUICK_SUGGESTIONS = [
+  { label: "Show today's sales", icon: 'sales', category: 'Sales' },
+  { label: 'Show revenue summary', icon: 'reports', category: 'Revenue' },
+  { label: 'Which products are low in stock?', icon: 'inventory', category: 'Inventory' },
+  { label: 'Who are my top customers?', icon: 'customers', category: 'Customers' },
+  { label: "Predict next month's sales", icon: 'sparkles', category: 'Predictions' },
+  { label: 'Generate a weekly KPI report', icon: 'reports', category: 'Reports' },
+  { label: 'What should I restock?', icon: 'inventory', category: 'Inventory' },
+  { label: 'Give me business recommendations', icon: 'ai', category: 'AI Insights' },
 ];
+
+function formatTimestamp(date) {
+  return new Date(date).toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function parseMarkdown(text) {
+  if (!text) return '';
+  
+  let html = text;
+  
+  html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    return `<div class="chat-code-block"><div class="chat-code-header"><span class="chat-code-lang">${lang || 'code'}</span><button class="chat-code-copy" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.textContent)">Copy</button></div><pre><code>${code.trim()}</code></pre></div>`;
+  });
+  
+  html = html.replace(/`([^`]+)`/g, '<code class="chat-inline-code">$1</code>');
+  
+  html = html.replace(/\n/g, '<br>');
+  
+  html = html.replace(/^### (.+)$/gm, '<h4 class="chat-md-h4">$1</h4>');
+  html = html.replace(/^## (.+)$/gm, '<h3 class="chat-md-h3">$1</h3>');
+  html = html.replace(/^# (.+)$/gm, '<h2 class="chat-md-h2">$1</h2>');
+  
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  
+  html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
+  html = html.replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>');
+  
+  html = html.replace(/^\|(.+)\|$/gm, (match) => {
+    const cells = match.split('|').filter(c => c.trim());
+    if (cells.every(c => c.trim().match(/^-+$/))) return '';
+    return '<tr>' + cells.map(c => `<td>${c.trim()}</td>`).join('') + '</tr>';
+  });
+  html = html.replace(/(<tr>.*<\/tr>)/gs, '<table class="chat-md-table">$1</table>');
+  
+  html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
+  
+  return html;
+}
+
+function MessageBubble({ message, isUser, timestamp }) {
+  const [copied, setCopied] = useState(false);
+  
+  const handleCopy = () => {
+    navigator.clipboard.writeText(message);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+  
+  return (
+    <motion.div
+      className={`chat-message ${isUser ? 'chat-message-user' : 'chat-message-ai'}`}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
+      <div className={`chat-avatar ${isUser ? 'chat-avatar-user' : 'chat-avatar-ai'}`}>
+        <Icon name={isUser ? 'customers' : 'ai'} size={18} />
+      </div>
+      
+      <div className="chat-message-content">
+        <div className={`chat-bubble ${isUser ? 'chat-bubble-user' : 'chat-bubble-ai'}`}>
+          {isUser ? (
+            <span className="chat-text-plain">{message}</span>
+          ) : (
+            <div 
+              className="chat-markdown"
+              dangerouslySetInnerHTML={{ __html: parseMarkdown(message) }}
+            />
+          )}
+        </div>
+        
+        <div className="chat-message-meta">
+          <span className="chat-timestamp">{formatTimestamp(timestamp)}</span>
+          {!isUser && (
+            <button
+              className="chat-copy-btn"
+              onClick={handleCopy}
+              title="Copy message"
+            >
+              <Icon name={copied ? 'check' : 'copy'} size={14} />
+              {copied && <span>Copied!</span>}
+            </button>
+          )}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+function TypingIndicator() {
+  return (
+    <motion.div
+      className="chat-message chat-message-ai"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+    >
+      <div className="chat-avatar chat-avatar-ai">
+        <Icon name="ai" size={18} />
+      </div>
+      <div className="chat-bubble chat-bubble-ai chat-typing">
+        <div className="chat-typing-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <span className="chat-typing-text">Analyzing your request...</span>
+      </div>
+    </motion.div>
+  );
+}
+
+function WelcomeScreen({ onSuggestionClick }) {
+  return (
+    <motion.div
+      className="chat-welcome"
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.5 }}
+    >
+      <div className="chat-welcome-icon">
+        <Icon name="ai" size={48} />
+      </div>
+      <h2 className="chat-welcome-title">AI Business Assistant</h2>
+      <p className="chat-welcome-subtitle">
+        Ask me anything about your business data. I can analyze sales, inventory, customers, and more.
+      </p>
+      
+      <div className="chat-suggestions-grid">
+        {QUICK_SUGGESTIONS.map((suggestion) => (
+          <motion.button
+            key={suggestion.label}
+            className="chat-suggestion-card"
+            onClick={() => onSuggestionClick(suggestion.label)}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <div className="chat-suggestion-icon">
+              <Icon name={suggestion.icon} size={18} />
+            </div>
+            <div className="chat-suggestion-content">
+              <span className="chat-suggestion-label">{suggestion.label}</span>
+              <span className="chat-suggestion-category">{suggestion.category}</span>
+            </div>
+          </motion.button>
+        ))}
+      </div>
+    </motion.div>
+  );
+}
 
 export default function AIChat() {
   const navigate = useNavigate();
-  const [messages, setMessages] = useState([
-    {
-      role: 'assistant',
-      content:
-        "Hi! I'm your AI business assistant. Ask me about sales, inventory, customers, or recommendations.",
-    },
-  ]);
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(true);
   const scrollRef = useRef(null);
-
-  useEffect(() => {
+  const inputRef = useRef(null);
+  
+  const scrollToBottom = useCallback(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages]);
-
-  const send = async (text) => {
+  }, []);
+  
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, sending, scrollToBottom]);
+  
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+  
+  const sendMessage = async (text) => {
     const message = (text ?? input).trim();
     if (!message || sending) return;
-
-    const next = [...messages, { role: 'user', content: message }];
-    setMessages(next);
+    
+    setShowWelcome(false);
+    
+    const userMessage = { 
+      role: 'user', 
+      content: message, 
+      timestamp: new Date().toISOString() 
+    };
+    const nextMessages = [...messages, userMessage];
+    
+    setMessages(nextMessages);
     setInput('');
     setSending(true);
-
+    
     try {
       const res = await sendChat(
         message,
-        next.map((m) => ({ role: m.role, content: m.content }))
+        nextMessages.map((m) => ({ role: m.role, content: m.content }))
       );
-      setMessages([...next, { role: 'assistant', content: res.reply }]);
-    } catch {
-      setMessages([
-        ...next,
-        { role: 'assistant', content: 'Sorry, I could not process that request. Please try again.' },
-      ]);
+      
+      const aiMessage = {
+        role: 'assistant',
+        content: res.reply,
+        timestamp: res.timestamp || new Date().toISOString(),
+      };
+      
+      setMessages([...nextMessages, aiMessage]);
+    } catch (error) {
+      const errorMessage = {
+        role: 'assistant',
+        content: 'Sorry, I encountered an error processing your request. Please try again.',
+        timestamp: new Date().toISOString(),
+      };
+      setMessages([...nextMessages, errorMessage]);
     } finally {
       setSending(false);
     }
   };
-
+  
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
+  
+  const handleClearChat = () => {
+    setMessages([]);
+    setShowWelcome(true);
+  };
+  
   return (
-    <div>
+    <div className="chat-page">
       <PageHeader
-        title="AI Business Chatbot"
-        
+        title="AI Business Assistant"
+        subtitle="Ask questions and get AI-powered insights from your business data"
         actions={
-          <Button variant="outline" leftIcon={<Icon name="arrow-right" size={18} />} onClick={() => navigate('/ai')}>
-            AI Hub
-          </Button>
+          <div className="chat-header-actions">
+            {messages.length > 0 && (
+              <Button
+                variant="ghost"
+                leftIcon={<Icon name="refresh" size={16} />}
+                onClick={handleClearChat}
+              >
+                Clear Chat
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              leftIcon={<Icon name="sparkles" size={18} />}
+              onClick={() => navigate('/ai')}
+            >
+              AI Hub
+            </Button>
+          </div>
         }
       />
-
-      <Card className="chat-card">
-        <div className="chat-messages" ref={scrollRef}>
-          {messages.map((m, i) => (
-            <div key={i} className={`chat-row chat-row-${m.role}`}>
-              <span className="chat-avatar">
-                <Icon name={m.role === 'user' ? 'customers' : 'ai'} size={18} />
-              </span>
-              <div className="chat-bubble">{m.content}</div>
+      
+      <div className="chat-container">
+        <div className="chat-sidebar">
+          <div className="chat-sidebar-header">
+            <Icon name="ai" size={20} />
+            <span>Quick Actions</span>
+          </div>
+          
+          <div className="chat-sidebar-suggestions">
+            {QUICK_SUGGESTIONS.map((suggestion) => (
+              <button
+                key={suggestion.label}
+                className="chat-sidebar-suggestion"
+                onClick={() => sendMessage(suggestion.label)}
+                disabled={sending}
+              >
+                <Icon name={suggestion.icon} size={16} />
+                <span>{suggestion.label}</span>
+              </button>
+            ))}
+          </div>
+          
+          <div className="chat-sidebar-footer">
+            <div className="chat-sidebar-info">
+              <Icon name="ai" size={14} />
+              <span>Powered by AI</span>
             </div>
-          ))}
-          {sending && (
-            <div className="chat-row chat-row-assistant">
-              <span className="chat-avatar">
-                <Icon name="ai" size={18} />
-              </span>
-              <div className="chat-bubble">
-                <Loading size="sm" />
+            <p className="chat-sidebar-disclaimer">
+              AI responses are generated based on your business data. Always verify critical information.
+            </p>
+          </div>
+        </div>
+        
+        <div className="chat-main">
+          <div className="chat-messages" ref={scrollRef}>
+            {showWelcome ? (
+              <WelcomeScreen onSuggestionClick={sendMessage} />
+            ) : (
+              <>
+                {messages.map((msg, i) => (
+                  <MessageBubble
+                    key={i}
+                    message={msg.content}
+                    isUser={msg.role === 'user'}
+                    timestamp={msg.timestamp}
+                  />
+                ))}
+                <AnimatePresence>
+                  {sending && <TypingIndicator />}
+                </AnimatePresence>
+              </>
+            )}
+          </div>
+          
+          <div className="chat-input-area">
+            <div className="chat-input-container">
+              <textarea
+                ref={inputRef}
+                className="chat-input"
+                placeholder="Ask about sales, inventory, customers, reports..."
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                disabled={sending}
+                rows={1}
+              />
+              <Button
+                className="chat-send-btn"
+                onClick={() => sendMessage()}
+                disabled={!input.trim() || sending}
+                loading={sending}
+              >
+                <Icon name="send" size={18} />
+              </Button>
+            </div>
+            
+            {!showWelcome && messages.length === 0 && (
+              <div className="chat-quick-actions">
+                {QUICK_SUGGESTIONS.slice(0, 4).map((suggestion) => (
+                  <button
+                    key={suggestion.label}
+                    className="chat-quick-action"
+                    onClick={() => sendMessage(suggestion.label)}
+                    disabled={sending}
+                  >
+                    <Icon name={suggestion.icon} size={14} />
+                    <span>{suggestion.label}</span>
+                  </button>
+                ))}
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
-
-        <div className="chat-suggestions">
-          {SUGGESTIONS.map((s) => (
-            <button
-              key={s}
-              type="button"
-              className="chat-chip"
-              onClick={() => send(s)}
-              disabled={sending}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-
-        <form
-          className="chat-input-row"
-          onSubmit={(e) => {
-            e.preventDefault();
-            send();
-          }}
-        >
-          <input
-            className="chat-input"
-            placeholder="Ask about sales, inventory, customers…"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            disabled={sending}
-            aria-label="Message"
-          />
-          <Button type="submit" loading={sending} leftIcon={<Icon name="send" size={18} />} aria-label="Send">
-            Send
-          </Button>
-        </form>
-      </Card>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 /* Global stylesheet entry.
-   Imports the centralized design tokens first, then applies a minimal base
-   layer using those tokens. No component/feature styles are defined here. */
+   Imports Tailwind CSS first, then centralized design tokens and component styles. */
+
+@import "tailwindcss";
 
 @import './styles/design-tokens.css';
 @import './styles/typography.css';

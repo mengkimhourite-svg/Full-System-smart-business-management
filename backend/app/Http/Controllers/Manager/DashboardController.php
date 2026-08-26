@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Manager;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\InventoryResource;
 use App\Http\Resources\OrderResource;
+use App\Models\ActivityLog;
 use App\Models\Customer;
 use App\Models\Inventory;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\SaleItem;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -103,5 +105,104 @@ class DashboardController extends Controller
         });
 
         return InventoryResource::collection($items);
+    }
+
+    public function customerGrowth()
+    {
+        $userId = request()->user()->id;
+        $cacheKey = "dashboard:customer_growth:{$userId}";
+
+        $data = Cache::remember($cacheKey, now()->addMinutes(5), function () {
+            $months = collect(range(11, 0))->map(fn ($i) => Carbon::now()->subMonths($i));
+            $labels = $months->map(fn ($m) => $m->format('M'))->all();
+
+            $monthlyCustomers = Customer::where('created_at', '>=', Carbon::now()->subMonths(11)->startOfMonth())
+                ->get()
+                ->groupBy(fn ($c) => Carbon::parse($c->created_at)->format('Y-m'))
+                ->map(fn ($group) => $group->count())
+                ->toArray();
+
+            $cumulative = 0;
+            $customers = [];
+            $newCustomers = [];
+
+            foreach ($months as $m) {
+                $key = $m->year . '-' . str_pad($m->month, 2, '0', STR_PAD_LEFT);
+                $new = (int) ($monthlyCustomers[$key] ?? 0);
+                $cumulative += $new;
+                $customers[] = $cumulative;
+                $newCustomers[] = $new;
+            }
+
+            return [
+                'labels' => $labels,
+                'customers' => $customers,
+                'newCustomers' => $newCustomers,
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Customer growth',
+            'data' => $data,
+        ]);
+    }
+
+    public function recentActivity()
+    {
+        $userId = request()->user()->id;
+        $cacheKey = "dashboard:recent_activity:{$userId}";
+
+        $activities = Cache::remember($cacheKey, now()->addMinutes(3), function () {
+            $recentSales = Sale::with('user:id,name')
+                ->latest()
+                ->limit(3)
+                ->get()
+                ->map(fn ($sale) => [
+                    'type' => 'sale',
+                    'message' => 'New sale completed — ' . $sale->sale_number . ' — $' . number_format($sale->total, 2),
+                    'time' => $sale->created_at->diffForHumans(),
+                    'sort_time' => $sale->created_at->timestamp,
+                    'user' => optional($sale->user)->name ?? 'System',
+                ]);
+
+            $recentOrders = Order::with('customer:id,name')
+                ->latest()
+                ->limit(3)
+                ->get()
+                ->map(fn ($order) => [
+                    'type' => 'order',
+                    'message' => 'Order ' . $order->order_number . ' — ' . $order->status,
+                    'time' => $order->created_at->diffForHumans(),
+                    'sort_time' => $order->created_at->timestamp,
+                    'user' => 'System',
+                ]);
+
+            $recentProducts = Product::latest()
+                ->limit(2)
+                ->get()
+                ->map(fn ($product) => [
+                    'type' => 'product',
+                    'message' => 'Product "' . $product->name . '" updated',
+                    'time' => $product->created_at->diffForHumans(),
+                    'sort_time' => $product->created_at->timestamp,
+                    'user' => 'System',
+                ]);
+
+            return collect()
+                ->merge($recentSales->values())
+                ->merge($recentOrders->values())
+                ->merge($recentProducts->values())
+                ->sortByDesc('sort_time')
+                ->values()
+                ->take(10)
+                ->all();
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Recent activity',
+            'data' => $activities,
+        ]);
     }
 }

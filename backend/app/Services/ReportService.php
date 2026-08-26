@@ -41,7 +41,7 @@ class ReportService
         $userId = request()->user()->id;
         $cacheKey = "reports:dashboard:{$userId}";
 
-        return Cache::remember($cacheKey, now()->addMinutes(5), function () {
+        return Cache::remember($cacheKey, now()->addMinutes(5), function () use ($userId) {
             $today = Carbon::today();
             $monthStart = Carbon::now()->startOfMonth();
 
@@ -270,6 +270,38 @@ class ReportService
 
             $netProfit = $grossProfit - $expenses;
 
+            $monthlyRevenue = Sale::where('status', 'completed')
+                ->where('created_at', '>=', Carbon::now()->subMonths(11)->startOfMonth())
+                ->get()
+                ->groupBy(fn ($s) => Carbon::parse($s->created_at)->format('Y-m'))
+                ->map(fn ($group) => $group->sum('total'))
+                ->toArray();
+
+            $monthlyExpenses = Expense::where('expense_date', '>=', Carbon::now()->subMonths(11)->startOfMonth())
+                ->get()
+                ->groupBy(fn ($e) => Carbon::parse($e->expense_date)->format('Y-m'))
+                ->map(fn ($group) => $group->sum('amount'))
+                ->toArray();
+
+            $months = collect(range(11, 0))->map(fn ($i) => Carbon::now()->subMonths($i));
+            $labels = $months->map(fn ($m) => $m->format('M'))->all();
+            $monthlyRev = [];
+            $monthlyExp = [];
+            $monthlyProfit = [];
+            $monthlyMargin = [];
+
+            foreach ($months as $m) {
+                $key = $m->year . '-' . str_pad($m->month, 2, '0', STR_PAD_LEFT);
+                $rev = (float) ($monthlyRevenue[$key]->revenue ?? 0);
+                $exp = (float) ($monthlyExpenses[$key]->total ?? 0);
+                $profit = $rev - $exp;
+                $margin = $rev > 0 ? round(($profit / $rev) * 100, 1) : 0;
+                $monthlyRev[] = $rev;
+                $monthlyExp[] = $exp;
+                $monthlyProfit[] = $profit;
+                $monthlyMargin[] = $margin;
+            }
+
             return [
                 'from' => $from,
                 'to' => $to,
@@ -279,6 +311,13 @@ class ReportService
                 'expenses' => $expenses,
                 'net_profit' => $netProfit,
                 'cogs_note' => 'COGS is calculated using each product\'s current cost_price, not the historical cost at the time of sale.',
+                'monthly' => [
+                    'labels' => $labels,
+                    'revenue' => $monthlyRev,
+                    'expenses' => $monthlyExp,
+                    'profit' => $monthlyProfit,
+                    'margin' => $monthlyMargin,
+                ],
             ];
         });
     }

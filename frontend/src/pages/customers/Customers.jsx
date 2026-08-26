@@ -1,30 +1,41 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import PageHeader from '../../components/common/PageHeader.jsx';
-import Table from '../../components/common/Table.jsx';
 import Badge from '../../components/common/Badge.jsx';
-import Input from '../../components/common/Input.jsx';
-import Select from '../../components/common/Select.jsx';
 import Button from '../../components/common/Button.jsx';
-import Alert from '../../components/common/Alert.jsx';
-import EmptyState from '../../components/common/EmptyState.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import ConfirmModal from '../../components/business/ConfirmModal.jsx';
 import Pagination from '../../components/business/Pagination.jsx';
 import RowActions from '../../components/common/actions/RowActions.jsx';
-import { statusVariant, formatCurrency } from '../../utils/format.js';
+import { formatCurrency, formatDate } from '../../utils/format.js';
 import { useTranslation } from 'react-i18next';
 import { useAsync } from '../../hooks/useAsync.js';
 import { getCustomers, deleteCustomer } from '../../services/customerApi.js';
-import { CUSTOMER_STATUSES } from '../../services/reference.js';
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 10;
+
+const statusConfig = {
+  Active: { variant: 'success', className: 'status-badge--active' },
+  New: { variant: 'info', className: 'status-badge--new' },
+  Inactive: { variant: 'default', className: 'status-badge--inactive' },
+};
+
+function getStatusConfig(status) {
+  return statusConfig[status] || statusConfig.Active;
+}
+
+function formatCustomerId(id) {
+  return `C${String(id).padStart(3, '0')}`;
+}
 
 export default function Customers() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
+  const [sortKey, setSortKey] = useState('id');
+  const [sortDir, setSortDir] = useState('asc');
   const [page, setPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
@@ -38,45 +49,137 @@ export default function Customers() {
   };
 
   const filtered = useMemo(() => {
-    return customers.filter((c) => {
+    let result = customers.filter((c) => {
       const matchesSearch =
         !search ||
         c.name.toLowerCase().includes(search.toLowerCase()) ||
-        c.email.toLowerCase().includes(search.toLowerCase());
+        c.email.toLowerCase().includes(search.toLowerCase()) ||
+        c.phone?.toLowerCase().includes(search.toLowerCase()) ||
+        formatCustomerId(c.id).toLowerCase().includes(search.toLowerCase());
       const matchesStatus = !status || c.status === status;
       return matchesSearch && matchesStatus;
     });
-  }, [customers, search, status]);
+
+    // Sort
+    result.sort((a, b) => {
+      let aVal = a[sortKey];
+      let bVal = b[sortKey];
+      if (sortKey === 'id') {
+        aVal = Number(aVal);
+        bVal = Number(bVal);
+      } else if (sortKey === 'spent') {
+        aVal = Number(aVal);
+        bVal = Number(bVal);
+      } else if (sortKey === 'orders') {
+        aVal = Number(aVal);
+        bVal = Number(bVal);
+      } else if (sortKey === 'name') {
+        aVal = String(aVal).toLowerCase();
+        bVal = String(bVal).toLowerCase();
+      } else {
+        aVal = String(aVal || '').toLowerCase();
+        bVal = String(bVal || '').toLowerCase();
+      }
+      if (aVal < bVal) return sortDir === 'asc' ? -1 : 1;
+      if (aVal > bVal) return sortDir === 'asc' ? 1 : -1;
+      return 0;
+    });
+
+    return result;
+  }, [customers, search, status, sortKey, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const pageRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
+  const handleSort = (key) => {
+    if (sortKey === key) {
+      setSortDir(sortDir === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortKey(key);
+      setSortDir('asc');
+    }
+  };
+
+  const getSortIndicator = (key) => {
+    if (sortKey !== key) return null;
+    return sortDir === 'asc' ? ' ↑' : ' ↓';
+  };
+
   const columns = [
-      {
-        key: 'name',
-        header: t('customers.customerName'),
-        render: (v, row) => (
-          <div>
-            <div style={{ fontWeight: 'var(--font-weight-medium)' }}>{v}</div>
-            <div style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-muted)' }}>{row.email}</div>
-          </div>
-        ),
+    {
+      key: 'id',
+      header: 'ID',
+      sortable: true,
+      render: (v) => (
+        <span className="customer-id-badge">{formatCustomerId(v)}</span>
+      ),
+    },
+    {
+      key: 'name',
+      header: 'Name',
+      sortable: true,
+      render: (v, row) => (
+        <div className="customer-name-cell">
+          <div className="customer-name">{v}</div>
+          <div className="customer-email">{row.email}</div>
+        </div>
+      ),
+    },
+    {
+      key: 'phone',
+      header: 'Phone',
+      sortable: true,
+      render: (v) => v || '—',
+    },
+    {
+      key: 'orders',
+      header: 'Total Orders',
+      sortable: true,
+      className: 'text-center',
+      render: (v) => (
+        <span className="customer-orders-count">{v || 0}</span>
+      ),
+    },
+    {
+      key: 'spent',
+      header: 'Total Spent',
+      sortable: true,
+      className: 'text-right',
+      render: (v) => (
+        <span className="customer-spent">{formatCurrency(v || 0)}</span>
+      ),
+    },
+    {
+      key: 'last',
+      header: 'Last Purchase',
+      sortable: true,
+      render: (v) => (
+        <span className="customer-last-purchase">
+          {v && v !== '—' ? formatDate(v) : '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      sortable: true,
+      className: 'text-center',
+      render: (v) => {
+        const config = getStatusConfig(v);
+        return (
+          <Badge variant={config.variant} className={`status-badge ${config.className}`}>
+            <span className="status-dot" />
+            {v}
+          </Badge>
+        );
       },
-      { key: 'phone', header: t('customers.phone') },
-      { key: 'orders', header: t('customers.ordersCount') },
-      { key: 'spent', header: t('customers.totalSpent'), render: (v) => formatCurrency(v) },
-      { key: 'last', header: t('customers.lastPurchase') },
-      {
-        key: 'status',
-        header: t('common.field.status'),
-        render: (v) => <Badge variant={statusVariant(v)}>{v}</Badge>,
-      },
-      {
-        key: 'action',
-        header: t('common.actions'),
-        headerClassName: 'actions-col',
-        className: 'actions-col',
+    },
+    {
+      key: 'action',
+      header: 'Actions',
+      headerClassName: 'actions-col',
+      className: 'actions-col',
       render: (_, row) => (
         <RowActions
           onView={() => navigate(`/customers/${encodeURIComponent(row.email)}`)}
@@ -98,50 +201,192 @@ export default function Customers() {
     }
   };
 
+  // Stats
+  const stats = useMemo(() => {
+    const total = customers.length;
+    const active = customers.filter((c) => c.status === 'Active').length;
+    const totalSpent = customers.reduce((sum, c) => sum + (c.spent || 0), 0);
+    return { total, active, totalSpent };
+  }, [customers]);
+
   return (
-    <div>
+    <div className="customers-page">
       <PageHeader
-        title={t('customers.title')}
-        
+        title="Customers"
+        subtitle="Manage your customer database and relationships"
         actions={
           <Button leftIcon={<Icon name="customers" size={18} />} onClick={() => navigate('/customers/create')}>
-            {t('customers.addCustomer')}
+            Add Customer
           </Button>
         }
       />
 
+      {/* Stats Cards */}
+      <motion.div
+        className="customers-stats"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.1 }}
+      >
+        <div className="customer-stat-card">
+          <div className="customer-stat-icon customer-stat-icon--total">
+            <Icon name="customers" size={20} />
+          </div>
+          <div className="customer-stat-content">
+            <span className="customer-stat-value">{stats.total}</span>
+            <span className="customer-stat-label">Total Customers</span>
+          </div>
+        </div>
+        <div className="customer-stat-card">
+          <div className="customer-stat-icon customer-stat-icon--active">
+            <Icon name="check" size={20} />
+          </div>
+          <div className="customer-stat-content">
+            <span className="customer-stat-value">{stats.active}</span>
+            <span className="customer-stat-label">Active Customers</span>
+          </div>
+        </div>
+        <div className="customer-stat-card">
+          <div className="customer-stat-icon customer-stat-icon--revenue">
+            <Icon name="reports" size={20} />
+          </div>
+          <div className="customer-stat-content">
+            <span className="customer-stat-value">{formatCurrency(stats.totalSpent)}</span>
+            <span className="customer-stat-label">Total Revenue</span>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Filters */}
+      <motion.div
+        className="customers-filters"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.2 }}
+      >
+        <div className="customers-search">
+          <Icon name="search" size={16} className="customers-search-icon" />
+          <input
+            type="text"
+            placeholder="Search by name, email, phone, or ID..."
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            className="customers-search-input"
+          />
+          {search && (
+            <button
+              className="customers-search-clear"
+              onClick={() => setSearch('')}
+            >
+              <Icon name="close" size={14} />
+            </button>
+          )}
+        </div>
+        <div className="customers-filters-right">
+          <select
+            value={status}
+            onChange={(e) => { setStatus(e.target.value); setPage(1); }}
+            className="customers-status-select"
+          >
+            <option value="">All Status</option>
+            <option value="Active">Active</option>
+            <option value="New">New</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+          <Button variant="ghost" onClick={resetFilters} className="customers-reset-btn">
+            <Icon name="refresh" size={14} />
+            Reset
+          </Button>
+        </div>
+      </motion.div>
+
       {deleteError && (
-        <Alert variant="danger" className="login-alert">
-          {deleteError}
-        </Alert>
+        <div className="customers-error">
+          <Icon name="alert" size={16} />
+          <span>{deleteError}</span>
+        </div>
       )}
 
-      <div className="page-toolbar">
-        <div className="toolbar-field">
-          <Input placeholder={t('customers.searchPlaceholder')} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+      {/* Table */}
+      <motion.div
+        className="customers-table-wrapper"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.3 }}
+      >
+        <div className="customers-table">
+          <div className="customers-table-header">
+            <div className="customers-table-row">
+              {columns.map((col) => (
+                <div
+                  key={col.key}
+                  className={`customers-table-header-cell ${col.className || ''} ${col.headerClassName || ''} ${col.sortable ? 'sortable' : ''}`}
+                  onClick={() => col.sortable && handleSort(col.key)}
+                >
+                  {col.header}
+                  {col.sortable && (
+                    <span className="sort-indicator">
+                      {getSortIndicator(col.key) || ' ↕'}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="customers-table-body">
+            {loading ? (
+              <div className="customers-table-loading">
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="customers-table-row skeleton-row">
+                    {columns.map((col) => (
+                      <div key={col.key} className={`customers-table-cell ${col.className || ''}`}>
+                        <div className="skeleton-block" />
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            ) : pageRows.length === 0 ? (
+              <div className="customers-empty">
+                <Icon name="customers" size={48} className="customers-empty-icon" />
+                <h3>No customers found</h3>
+                <p>Try adjusting your search or filter criteria</p>
+              </div>
+            ) : (
+              pageRows.map((row, idx) => (
+                <motion.div
+                  key={row.email || idx}
+                  className="customers-table-row"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, delay: idx * 0.03 }}
+                >
+                  {columns.map((col) => (
+                    <div key={col.key} className={`customers-table-cell ${col.className || ''}`}>
+                      {col.render ? col.render(row[col.key], row) : row[col.key]}
+                    </div>
+                  ))}
+                </motion.div>
+              ))
+            )}
+          </div>
         </div>
-        <div className="toolbar-field--sm">
-          <Select placeholder={t('common.field.status')} options={CUSTOMER_STATUSES} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} />
+      </motion.div>
+
+      {/* Pagination */}
+      <div className="customers-pagination">
+        <div className="customers-pagination-info">
+          Showing {filtered.length > 0 ? (safePage - 1) * PAGE_SIZE + 1 : 0} to{' '}
+          {Math.min(safePage * PAGE_SIZE, filtered.length)} of {filtered.length} customers
         </div>
-        <Button variant="ghost" onClick={resetFilters}>
-          {t('common.reset')}
-        </Button>
+        <Pagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
       </div>
-
-      <Table
-        columns={columns}
-        data={pageRows}
-        loading={loading}
-        emptyState={<EmptyState icon={<Icon name="customers" size={36} />} title={t('customers.noCustomers')} description={t('customers.noCustomersHint')} />}
-      />
-
-      <Pagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
 
       <ConfirmModal
         open={!!deleteTarget}
-        title={t('customers.deleteCustomer')}
-        message={deleteTarget ? t('customers.deleteConfirm', { name: deleteTarget.name }) : ''}
-        confirmLabel={t('common.delete')}
+        title="Delete Customer"
+        message={deleteTarget ? `Are you sure you want to delete ${deleteTarget.name}? This action cannot be undone.` : ''}
+        confirmLabel="Delete"
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
       />

@@ -18,7 +18,7 @@ class CustomerResource extends JsonResource
             'email' => $this->email,
             'phone' => $this->phone,
             'orders' => $orders !== null ? (int) $orders : null,
-            'spent' => $spent !== null ? (float) $spent : null,
+            'spent' => is_numeric($spent) ? (float) $spent : null,
             'last' => $last?->toDateString() ?? null,
             'status' => $this->is_active ? 'Active' : 'Inactive',
             'is_active' => (bool) $this->is_active,

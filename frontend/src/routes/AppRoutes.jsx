@@ -65,8 +65,10 @@ const buildModuleRoutes = () => [
   <Route key="profile" path="profile" element={<Profile />} />,
 
   <Route key="reports" path="reports" element={priv('view_reports', <Reports />)} />,
+  <Route key="reports-center" path="reports/center" element={priv('view_reports', <ReportsCenter />)} />,
 
   <Route key="ai" path="ai" element={priv('view_reports', <AIDashboard />)} />,
+  <Route key="ai-insights" path="ai/insights" element={priv('view_reports', <AIInsights />)} />,
   <Route key="ai-sales" path="ai/sales" element={priv('view_reports', <SalesPrediction />)} />,
   <Route key="ai-inventory" path="ai/inventory" element={priv('view_reports', <InventoryPrediction />)} />,
   <Route key="ai-customers" path="ai/customers" element={priv('view_reports', <CustomerInsights />)} />,
@@ -99,7 +101,9 @@ import Orders from '../pages/orders/Orders.jsx';
 import OrderDetail from '../pages/orders/OrderDetail.jsx';
 import OrderCreate from '../pages/orders/OrderCreate.jsx';
 import Reports from '../pages/reports/Reports.jsx';
+import ReportsCenter from '../pages/reports/ReportsCenter.jsx';
 import AIDashboard from '../pages/ai/AIDashboard.jsx';
+import AIInsights from '../pages/ai/AIInsights.jsx';
 import SalesPrediction from '../pages/ai/SalesPrediction.jsx';
 import InventoryPrediction from '../pages/ai/InventoryPrediction.jsx';
 import CustomerInsights from '../pages/ai/CustomerInsights.jsx';

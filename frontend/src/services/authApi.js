@@ -83,7 +83,7 @@ export async function me() {
       return null;
     }
   }
-  // The endpoint returns { user: {...} }; unwrap to the user object.
+  // The endpoint returns { success, data: { user: {...} } }; unwrap to the user object.
   const payload = await apiRequest('/v1/auth/me');
-  return payload?.user ?? payload;
+  return payload?.data?.user ?? payload?.user ?? payload;
 }
