@@ -223,6 +223,15 @@ const ICONS = {
       <path d="M10 12h4" />
     </>
   ),
+  minus: <path d="M5 12h14" />,
+  'chevron-up': <path d="M18 15l-6-6-6 6" />,
+  'chevron-down': <path d="M6 9l6 6 6-6" />,
+  'chevrons-up-down': (
+    <>
+      <path d="M7 15l5 5 5-5" />
+      <path d="M7 9l5-5 5 5" />
+    </>
+  ),
 };
 
 export default function Icon({ name, size = 20, className = '', strokeWidth = 2 }) {

@@ -241,6 +241,69 @@ export default function Dashboard() {
             ))}
           </div>
 
+          {/* AI Feature Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <motion.div variants={item}>
+              <button
+                type="button"
+                className="ai-feature-card ai-feature-card--sales"
+                onClick={() => navigate('/ai/sales-prediction')}
+                aria-label="Open Sales Prediction"
+              >
+                <div className="ai-feature-card-icon">
+                  <Icon name="sparkles" size={28} />
+                </div>
+                <div className="ai-feature-card-content">
+                  <h3 className="ai-feature-card-title">Sales Prediction</h3>
+                  <p className="ai-feature-card-desc">AI-powered sales forecasting with growth analysis and revenue projections</p>
+                </div>
+                <div className="ai-feature-card-arrow">
+                  <Icon name="arrow-right" size={20} />
+                </div>
+              </button>
+            </motion.div>
+
+            <motion.div variants={item}>
+              <button
+                type="button"
+                className="ai-feature-card ai-feature-card--analytics"
+                onClick={() => navigate('/ai')}
+                aria-label="Open Smart Analytics"
+              >
+                <div className="ai-feature-card-icon">
+                  <Icon name="ai" size={28} />
+                </div>
+                <div className="ai-feature-card-content">
+                  <h3 className="ai-feature-card-title">Smart Analytics</h3>
+                  <p className="ai-feature-card-desc">Comprehensive KPI metrics, revenue, profit, inventory and customer analytics</p>
+                </div>
+                <div className="ai-feature-card-arrow">
+                  <Icon name="arrow-right" size={20} />
+                </div>
+              </button>
+            </motion.div>
+
+            <motion.div variants={item}>
+              <button
+                type="button"
+                className="ai-feature-card ai-feature-card--chat"
+                onClick={() => navigate('/ai/chat')}
+                aria-label="Open Business Assistant"
+              >
+                <div className="ai-feature-card-icon">
+                  <Icon name="chat" size={28} />
+                </div>
+                <div className="ai-feature-card-content">
+                  <h3 className="ai-feature-card-title">Business Assistant</h3>
+                  <p className="ai-feature-card-desc">Ask AI-powered questions about your business data and get instant insights</p>
+                </div>
+                <div className="ai-feature-card-arrow">
+                  <Icon name="arrow-right" size={20} />
+                </div>
+              </button>
+            </motion.div>
+          </div>
+
           {/* Charts Row */}
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
             <motion.div variants={item} className="xl:col-span-2">

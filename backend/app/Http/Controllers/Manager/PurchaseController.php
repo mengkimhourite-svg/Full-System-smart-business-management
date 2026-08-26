@@ -15,7 +15,7 @@ class PurchaseController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Purchase::with(['supplier', 'user', 'items.product']);
+        $query = Purchase::with(['supplier:id,name', 'user:id,name', 'items.product:id,name,sku']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -24,10 +24,10 @@ class PurchaseController extends Controller
             $query->where('supplier_id', $request->supplier_id);
         }
         if ($request->filled('date_from')) {
-            $query->whereDate('created_at', '>=', $request->date_from);
+            $query->where('created_at', '>=', \Carbon\Carbon::parse($request->date_from)->startOfDay());
         }
         if ($request->filled('date_to')) {
-            $query->whereDate('created_at', '<=', $request->date_to);
+            $query->where('created_at', '<=', \Carbon\Carbon::parse($request->date_to)->endOfDay());
         }
         if ($request->filled('search')) {
             $query->where('purchase_number', 'like', '%' . $request->search . '%');
@@ -38,7 +38,7 @@ class PurchaseController extends Controller
             : 'created_at';
         $sortDir = $request->sort_dir === 'asc' ? 'asc' : 'desc';
 
-        $perPage = $request->integer('per_page', 15);
+        $perPage = min($request->integer('per_page', 15), 100);
 
         return response()->json([
             'success' => true,
@@ -112,13 +112,13 @@ class PurchaseController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Purchase created',
-            'data' => $purchase->load(['supplier', 'user', 'items.product']),
+            'data' => $purchase->load(['supplier:id,name', 'user:id,name', 'items.product:id,name,sku']),
         ], 201);
     }
 
     public function show($id)
     {
-        $purchase = Purchase::with(['supplier', 'user', 'items.product'])->find($id);
+        $purchase = Purchase::with(['supplier:id,name', 'user:id,name', 'items.product:id,name,sku'])->find($id);
 
         if (! $purchase) {
             return response()->json(['success' => false, 'message' => 'Resource not found'], 404);
@@ -165,7 +165,7 @@ class PurchaseController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Purchase received',
-            'data' => $purchase->load(['supplier', 'user', 'items.product']),
+            'data' => $purchase->load(['supplier:id,name', 'user:id,name', 'items.product:id,name,sku']),
         ]);
     }
 
@@ -202,7 +202,7 @@ class PurchaseController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Purchase cancelled',
-            'data' => $purchase->load(['supplier', 'user', 'items.product']),
+            'data' => $purchase->load(['supplier:id,name', 'user:id,name', 'items.product:id,name,sku']),
         ]);
     }
 
@@ -228,7 +228,7 @@ class PurchaseController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Purchase updated',
-            'data' => $purchase->load(['supplier', 'user', 'items.product']),
+            'data' => $purchase->load(['supplier:id,name', 'user:id,name', 'items.product:id,name,sku']),
         ]);
     }
 
@@ -264,11 +264,16 @@ class PurchaseController extends Controller
 
     protected function receiveStock(Purchase $purchase, $userId, $note)
     {
+        $productIds = $purchase->items->pluck('product_id')->unique()->toArray();
+        $reorderLevels = Product::whereIn('id', $productIds)
+            ->pluck('reorder_level', 'id')
+            ->toArray();
+
         foreach ($purchase->items as $item) {
             $inventory = Inventory::lockForUpdate()
                 ->firstOrNew(
                     ['product_id' => $item->product_id],
-                    ['quantity' => 0, 'reserved_quantity' => 0, 'reorder_level' => optional(Product::find($item->product_id))->reorder_level ?? 0]
+                    ['quantity' => 0, 'reserved_quantity' => 0, 'reorder_level' => $reorderLevels[$item->product_id] ?? 0]
                 );
             $inventory->quantity += $item->quantity;
             $inventory->save();

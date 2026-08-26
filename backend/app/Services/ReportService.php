@@ -20,10 +20,10 @@ class ReportService
     protected function applyDateRange($query, $from, $to, string $column = 'created_at')
     {
         if ($from) {
-            $query->whereDate($column, '>=', $from);
+            $query->where($column, '>=', Carbon::parse($from)->startOfDay());
         }
         if ($to) {
-            $query->whereDate($column, '<=', $to);
+            $query->where($column, '<=', Carbon::parse($to)->endOfDay());
         }
 
         return $query;
@@ -272,15 +272,21 @@ class ReportService
 
             $monthlyRevenue = Sale::where('status', 'completed')
                 ->where('created_at', '>=', Carbon::now()->subMonths(11)->startOfMonth())
-                ->get()
-                ->groupBy(fn ($s) => Carbon::parse($s->created_at)->format('Y-m'))
-                ->map(fn ($group) => $group->sum('total'))
+                ->select(
+                    DB::raw("DATE_FORMAT(created_at, '%Y-%m') as month_key"),
+                    DB::raw('SUM(total) as revenue')
+                )
+                ->groupBy(DB::raw("DATE_FORMAT(created_at, '%Y-%m')"))
+                ->pluck('revenue', 'month_key')
                 ->toArray();
 
             $monthlyExpenses = Expense::where('expense_date', '>=', Carbon::now()->subMonths(11)->startOfMonth())
-                ->get()
-                ->groupBy(fn ($e) => Carbon::parse($e->expense_date)->format('Y-m'))
-                ->map(fn ($group) => $group->sum('amount'))
+                ->select(
+                    DB::raw("DATE_FORMAT(expense_date, '%Y-%m') as month_key"),
+                    DB::raw('SUM(amount) as total')
+                )
+                ->groupBy(DB::raw("DATE_FORMAT(expense_date, '%Y-%m')"))
+                ->pluck('total', 'month_key')
                 ->toArray();
 
             $months = collect(range(11, 0))->map(fn ($i) => Carbon::now()->subMonths($i));

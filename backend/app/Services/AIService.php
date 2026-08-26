@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -133,99 +134,108 @@ class AIService
 
     protected function localSalesPrediction(int $days): array
     {
-        $since = now()->subDays(30);
-        $recentRevenue = (float) \App\Models\Sale::where('status', 'completed')
-            ->where('created_at', '>=', $since)
-            ->sum('total');
-        $avgDaily = $recentRevenue / 30;
-        $predicted = $avgDaily * $days;
+        return Cache::remember('ai:sales_prediction:' . $days, now()->addMinutes(30), function () use ($days) {
+            $since = now()->subDays(30);
+            $recentRevenue = (float) \App\Models\Sale::where('status', 'completed')
+                ->where('created_at', '>=', $since)
+                ->sum('total');
+            $avgDaily = $recentRevenue / 30;
+            $predicted = $avgDaily * $days;
 
-        return [
-            'method' => 'Local fallback: average daily revenue over 30 days',
-            'average_daily_revenue' => round($avgDaily, 2),
-            'predicted_revenue' => round($predicted, 2),
-            'predictions' => [],
-        ];
+            return [
+                'method' => 'Local fallback: average daily revenue over 30 days',
+                'average_daily_revenue' => round($avgDaily, 2),
+                'predicted_revenue' => round($predicted, 2),
+                'predictions' => [],
+            ];
+        });
     }
 
     protected function localInventoryPrediction(int $horizonDays): array
     {
-        $since = now()->subDays(30);
-        $sold = \App\Models\SaleItem::query()
-            ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
-            ->where('sales.status', 'completed')
-            ->where('sales.created_at', '>=', $since)
-            ->select('sale_items.product_id', \Illuminate\Support\Facades\DB::raw('SUM(sale_items.quantity) as qty'))
-            ->groupBy('sale_items.product_id')
-            ->pluck('qty', 'product_id')
-            ->toArray();
+        return Cache::remember('ai:inventory_prediction:' . $horizonDays, now()->addMinutes(15), function () use ($horizonDays) {
+            $since = now()->subDays(30);
+            $sold = \App\Models\SaleItem::query()
+                ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
+                ->where('sales.status', 'completed')
+                ->where('sales.created_at', '>=', $since)
+                ->select('sale_items.product_id', \Illuminate\Support\Facades\DB::raw('SUM(sale_items.quantity) as qty'))
+                ->groupBy('sale_items.product_id')
+                ->pluck('qty', 'product_id')
+                ->toArray();
 
-        $items = \App\Models\Inventory::select('id', 'product_id', 'quantity', 'reorder_level')
-            ->with('product:id,name')
-            ->get()
-            ->map(function ($inv) use ($sold, $horizonDays) {
-                $velocity = ($sold[$inv->product_id] ?? 0) / 30;
-                return [
-                    'product_id' => $inv->product_id,
-                    'name' => optional($inv->product)->name,
-                    'quantity' => $inv->quantity,
-                    'reorder_level' => $inv->reorder_level,
-                    'avg_daily_outflow' => round($velocity, 3),
-                    'at_risk' => $velocity > 0 && ($inv->quantity - $inv->reorder_level) / $velocity <= $horizonDays,
-                ];
-            });
+            $items = \App\Models\Inventory::select('id', 'product_id', 'quantity', 'reorder_level')
+                ->with('product:id,name')
+                ->get()
+                ->map(function ($inv) use ($sold, $horizonDays) {
+                    $velocity = ($sold[$inv->product_id] ?? 0) / 30;
+                    return [
+                        'product_id' => $inv->product_id,
+                        'name' => optional($inv->product)->name,
+                        'quantity' => $inv->quantity,
+                        'reorder_level' => $inv->reorder_level,
+                        'avg_daily_outflow' => round($velocity, 3),
+                        'at_risk' => $velocity > 0 && ($inv->quantity - $inv->reorder_level) / $velocity <= $horizonDays,
+                    ];
+                });
 
-        return [
-            'method' => 'Local fallback: velocity-based prediction',
-            'at_risk_count' => $items->where('at_risk', true)->count(),
-            'items' => $items->values()->all(),
-        ];
+            return [
+                'method' => 'Local fallback: velocity-based prediction',
+                'at_risk_count' => $items->where('at_risk', true)->count(),
+                'items' => $items->values()->all(),
+            ];
+        });
     }
 
     protected function localCustomerAnalysis(): array
     {
-        $topCustomers = \App\Models\Sale::where('status', 'completed')
-            ->whereNotNull('customer_id')
-            ->select('customer_id', \Illuminate\Support\Facades\DB::raw('SUM(total) as total_spent'), \Illuminate\Support\Facades\DB::raw('COUNT(*) as order_count'))
-            ->groupBy('customer_id')
-            ->orderByDesc('total_spent')
-            ->limit(10)
-            ->get();
+        return Cache::remember('ai:customer_analysis', now()->addMinutes(30), function () {
+            $topCustomers = \App\Models\Sale::where('status', 'completed')
+                ->whereNotNull('customer_id')
+                ->select('customer_id', \Illuminate\Support\Facades\DB::raw('SUM(total) as total_spent'), \Illuminate\Support\Facades\DB::raw('COUNT(*) as order_count'))
+                ->groupBy('customer_id')
+                ->orderByDesc('total_spent')
+                ->limit(10)
+                ->get();
 
-        $customerIds = $topCustomers->pluck('customer_id')->toArray();
-        $customerMap = \App\Models\Customer::select('id', 'name')
-            ->whereIn('id', $customerIds)->get()->keyBy('id');
+            $customerIds = $topCustomers->pluck('customer_id')->toArray();
+            $customerMap = \App\Models\Customer::select('id', 'name')
+                ->whereIn('id', $customerIds)->get()->keyBy('id');
 
-        return [
-            'method' => 'Local fallback: aggregated from completed sales',
-            'top_customers' => $topCustomers->map(function ($row) use ($customerMap) {
-                return [
-                    'customer_id' => $row->customer_id,
-                    'name' => $customerMap->get($row->customer_id)?->name,
-                    'total_spent' => (float) $row->total_spent,
-                    'order_count' => (int) $row->order_count,
-                ];
-            })->all(),
-        ];
+            return [
+                'method' => 'Local fallback: aggregated from completed sales',
+                'top_customers' => $topCustomers->map(function ($row) use ($customerMap) {
+                    return [
+                        'customer_id' => $row->customer_id,
+                        'name' => $customerMap->get($row->customer_id)?->name,
+                        'total_spent' => (float) $row->total_spent,
+                        'order_count' => (int) $row->order_count,
+                    ];
+                })->all(),
+            ];
+        });
     }
 
     protected function localRecommendations(): array
     {
-        $lowStock = \App\Models\Inventory::with('product')
-            ->whereColumn('quantity', '<=', 'reorder_level')
-            ->get();
+        return Cache::remember('ai:recommendations', now()->addMinutes(15), function () {
+            $lowStock = \App\Models\Inventory::with('product:id,name')
+                ->select('id', 'product_id', 'quantity', 'reorder_level')
+                ->whereColumn('quantity', '<=', 'reorder_level')
+                ->get();
 
-        $recs = $lowStock->map(
-            fn ($i) => 'Restock "' . optional($i->product)->name . '" — only ' . $i->quantity . ' left.'
-        )->all();
+            $recs = $lowStock->map(
+                fn ($i) => 'Restock "' . optional($i->product)->name . '" — only ' . $i->quantity . ' left.'
+            )->all();
 
-        if (empty($recs)) {
-            $recs = [
-                'Promote best-selling products to increase average order value.',
-                'Re-engage inactive customers with a targeted discount campaign.',
-            ];
-        }
+            if (empty($recs)) {
+                $recs = [
+                    'Promote best-selling products to increase average order value.',
+                    'Re-engage inactive customers with a targeted discount campaign.',
+                ];
+            }
 
-        return $recs;
+            return $recs;
+        });
     }
 }

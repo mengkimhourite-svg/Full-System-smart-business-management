@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 
 class RegisterController extends Controller
@@ -18,7 +19,7 @@ class RegisterController extends Controller
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        $defaultRole = Role::where('slug', 'staff')->first();
+        $defaultRole = Cache::remember('roles:default:staff', now()->addMinutes(60), fn () => Role::where('slug', 'staff')->first());
 
         $user = User::create([
             'name' => $data['name'],

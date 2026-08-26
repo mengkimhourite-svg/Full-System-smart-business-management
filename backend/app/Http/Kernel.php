@@ -8,6 +8,7 @@ use App\Http\Middleware\CheckRole;
 use App\Http\Middleware\EncryptCookies;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Http\Middleware\LogSlowQueries;
 use App\Http\Middleware\TrimStrings;
 use App\Http\Middleware\TrustProxies;
 use App\Http\Middleware\ValidatePostSize;
@@ -62,6 +63,7 @@ class Kernel extends HttpKernel
         'api' => [
             ThrottleRequests::class.':api',
             SubstituteBindings::class,
+            LogSlowQueries::class,
         ],
     ];
 

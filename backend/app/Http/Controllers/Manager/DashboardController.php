@@ -117,9 +117,12 @@ class DashboardController extends Controller
             $labels = $months->map(fn ($m) => $m->format('M'))->all();
 
             $monthlyCustomers = Customer::where('created_at', '>=', Carbon::now()->subMonths(11)->startOfMonth())
-                ->get()
-                ->groupBy(fn ($c) => Carbon::parse($c->created_at)->format('Y-m'))
-                ->map(fn ($group) => $group->count())
+                ->select(
+                    DB::raw("DATE_FORMAT(created_at, '%Y-%m') as month_key"),
+                    DB::raw('COUNT(*) as count')
+                )
+                ->groupBy(DB::raw("DATE_FORMAT(created_at, '%Y-%m')"))
+                ->pluck('count', 'month_key')
                 ->toArray();
 
             $cumulative = 0;

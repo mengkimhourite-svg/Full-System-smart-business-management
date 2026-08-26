@@ -9,13 +9,13 @@ import { useAsync } from '../../hooks/useAsync.js';
 import { getProducts } from '../../services/productApi.js';
 import { ADJUSTMENT_TYPES } from '../../services/reference.js';
 
-export default function InventoryAdjustmentModal({ open, product, onClose, onConfirm }) {
+export default function InventoryAdjustmentModal({ open, product, defaultType, onClose, onConfirm }) {
   const { data: productList = [] } = useAsync(() => getProducts(), []);
   const PRODUCT_NAMES = productList.map((p) => p.name);
   const [step, setStep] = useState('form');
   const [values, setValues] = useState({
     product: product || '',
-    type: '',
+    type: defaultType || '',
     quantity: '',
     reason: '',
     reference: '',
@@ -25,7 +25,7 @@ export default function InventoryAdjustmentModal({ open, product, onClose, onCon
 
   const reset = () => {
     setStep('form');
-    setValues({ product: product || '', type: '', quantity: '', reason: '', reference: '' });
+    setValues({ product: product || '', type: defaultType || '', quantity: '', reason: '', reference: '' });
     setErrors({});
     setMessage(null);
   };

@@ -33,10 +33,10 @@ class SaleController extends Controller
             $query->where('user_id', $request->user_id);
         }
         if ($request->filled('date_from')) {
-            $query->whereDate('created_at', '>=', $request->date_from);
+            $query->where('created_at', '>=', Carbon::parse($request->date_from)->startOfDay());
         }
         if ($request->filled('date_to')) {
-            $query->whereDate('created_at', '<=', $request->date_to);
+            $query->where('created_at', '<=', Carbon::parse($request->date_to)->endOfDay());
         }
         if ($request->filled('search')) {
             $query->where('sale_number', 'like', '%' . $request->search . '%');
@@ -47,7 +47,7 @@ class SaleController extends Controller
             : 'created_at';
         $sortDir = $request->sort_dir === 'asc' ? 'asc' : 'desc';
 
-        $perPage = $request->integer('per_page', 15);
+        $perPage = min($request->integer('per_page', 15), 100);
 
         return SaleResource::collection(
             $query->orderBy($sortBy, $sortDir)->paginate($perPage)
@@ -75,8 +75,18 @@ class SaleController extends Controller
             $itemRows = [];
             $inventoryUpdates = [];
 
+            $productIds = array_column($data['items'], 'product_id');
+            $products = Product::whereIn('id', $productIds)->select('id', 'name')->get()->keyBy('id');
+
             foreach ($data['items'] as $item) {
-                $product = Product::select('id', 'name')->findOrFail($item['product_id']);
+                $product = $products[$item['product_id']] ?? null;
+                if (! $product) {
+                    DB::rollBack();
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Product not found: ' . $item['product_id'],
+                    ], 422);
+                }
 
                 $inventory = Inventory::lockForUpdate()
                     ->select('id', 'product_id', 'quantity', 'reserved_quantity')

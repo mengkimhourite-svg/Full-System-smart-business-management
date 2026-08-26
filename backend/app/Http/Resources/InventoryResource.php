@@ -15,16 +15,21 @@ class InventoryResource extends JsonResource
             ? 'Out of Stock'
             : ($current <= $min ? 'Low Stock' : 'In Stock');
 
+        $updatedAt = optional($this->updated_at)?->toDateString()
+            ?? optional($this->created_at)?->toDateString()
+            ?? $this->last_counted_at?->toDateString();
+
         return [
-            'id' => $this->id,
+            'id'         => 'INV-' . str_pad($this->id, 3, '0', STR_PAD_LEFT),
             'product_id' => $this->product_id,
-            'product' => optional($this->product)->name,
-            'sku' => optional($this->product)->sku,
-            'category' => optional(optional($this->product)->category)->name,
-            'current' => $current,
-            'min' => $min,
-            'status' => $status,
-            'updated' => optional($this->updated_at)?->toDateString(),
+            'product'    => optional($this->product)->name ?? '—',
+            'image_url'  => optional($this->product)->image_url ?? '',
+            'sku'        => optional($this->product)->sku ?? '—',
+            'category'   => optional(optional($this->product)->category)->name ?? '—',
+            'current'    => $current,
+            'min'        => $min,
+            'status'     => $status,
+            'updated'    => $updatedAt,
         ];
     }
 }

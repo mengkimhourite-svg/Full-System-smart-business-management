@@ -5,12 +5,13 @@ namespace App\Http\Controllers\Manager;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class CategoryController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Category::with('parent');
+        $query = Category::with('parent:id,name');
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -35,7 +36,7 @@ class CategoryController extends Controller
         }
         $query->orderBy($sort, $dir);
 
-        $perPage = $request->integer('per_page', 15);
+        $perPage = min($request->integer('per_page', 15), 100);
 
         return response()->json([
             'success' => true,
@@ -54,17 +55,20 @@ class CategoryController extends Controller
         ]);
 
         $category = Category::create($data);
+        Cache::forget('categories:all');
 
         return response()->json([
             'success' => true,
             'message' => 'Category created',
-            'data' => $category->load('parent'),
+            'data' => $category->load('parent:id,name'),
         ], 201);
     }
 
     public function show($id)
     {
-        $category = Category::with(['parent', 'children'])->find($id);
+        $category = Cache::remember("categories:{$id}", now()->addMinutes(10), function () use ($id) {
+            return Category::with(['parent:id,name', 'children:id,name,slug,parent_id'])->find($id);
+        });
 
         if (! $category) {
             return response()->json(['success' => false, 'message' => 'Resource not found'], 404);
@@ -100,11 +104,13 @@ class CategoryController extends Controller
         }
 
         $category->update($data);
+        Cache::forget("categories:{$id}");
+        Cache::forget('categories:all');
 
         return response()->json([
             'success' => true,
             'message' => 'Category updated',
-            'data' => $category->load('parent'),
+            'data' => $category->load('parent:id,name'),
         ]);
     }
 
@@ -117,6 +123,8 @@ class CategoryController extends Controller
         }
 
         $category->delete();
+        Cache::forget("categories:{$id}");
+        Cache::forget('categories:all');
 
         return response()->json([
             'success' => true,

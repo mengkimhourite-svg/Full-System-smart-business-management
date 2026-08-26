@@ -130,13 +130,16 @@ export const products = [
 ];
 
 export const inventory = [
-  { product: 'Premium Rice 25kg', sku: 'PR-25', category: 'Food', current: 210, min: 60, status: 'In Stock', updated: '2026-08-21' },
-  { product: 'Cooking Oil 5L', sku: 'CO-5', category: 'Food', current: 64, min: 50, status: 'In Stock', updated: '2026-08-21' },
-  { product: 'Sugar 1kg', sku: 'SG-1', category: 'Food', current: 8, min: 40, status: 'Low Stock', updated: '2026-08-20' },
-  { product: 'Salt 500g', sku: 'SL-05', category: 'Food', current: 5, min: 30, status: 'Low Stock', updated: '2026-08-20' },
-  { product: 'Tea 100ct', sku: 'TE-100', category: 'Beverage', current: 0, min: 20, status: 'Out of Stock', updated: '2026-08-19' },
-  { product: 'Dish Soap 1L', sku: 'DS-1', category: 'Household', current: 3, min: 25, status: 'Low Stock', updated: '2026-08-19' },
-  { product: 'Mineral Water 1.5L', sku: 'MW-15', category: 'Beverage', current: 340, min: 100, status: 'In Stock', updated: '2026-08-18' },
+  { id: 'INV-001', product_id: 1, product: 'Premium Rice 25kg', image_url: '', sku: 'PR-25', category: 'Food', current: 210, min: 60, status: 'In Stock', updated: '2026-08-21' },
+  { id: 'INV-002', product_id: 2, product: 'Cooking Oil 5L', image_url: '', sku: 'CO-5', category: 'Food', current: 64, min: 50, status: 'In Stock', updated: '2026-08-21' },
+  { id: 'INV-003', product_id: 3, product: 'Sugar 1kg', image_url: '', sku: 'SG-1', category: 'Food', current: 8, min: 40, status: 'Low Stock', updated: '2026-08-20' },
+  { id: 'INV-004', product_id: 4, product: 'Salt 500g', image_url: '', sku: 'SL-05', category: 'Food', current: 5, min: 30, status: 'Low Stock', updated: '2026-08-20' },
+  { id: 'INV-005', product_id: 5, product: 'Tea 100ct', image_url: '', sku: 'TE-100', category: 'Beverage', current: 0, min: 20, status: 'Out of Stock', updated: '2026-08-19' },
+  { id: 'INV-006', product_id: 6, product: 'Dish Soap 1L', image_url: '', sku: 'DS-1', category: 'Household', current: 3, min: 25, status: 'Low Stock', updated: '2026-08-19' },
+  { id: 'INV-007', product_id: 7, product: 'Mineral Water 1.5L', image_url: '', sku: 'MW-15', category: 'Beverage', current: 340, min: 100, status: 'In Stock', updated: '2026-08-18' },
+  { id: 'INV-008', product_id: 8, product: 'Instant Noodles 30pk', image_url: '', sku: 'IN-30', category: 'Food', current: 130, min: 40, status: 'In Stock', updated: '2026-08-18' },
+  { id: 'INV-009', product_id: 9, product: 'Fish Sauce 700ml', image_url: '', sku: 'FS-7', category: 'Food', current: 45, min: 20, status: 'In Stock', updated: '2026-08-17' },
+  { id: 'INV-010', product_id: 10, product: 'Soy Sauce 500ml', image_url: '', sku: 'SS-5', category: 'Food', current: 12, min: 15, status: 'Low Stock', updated: '2026-08-17' },
 ];
 
 export const customers = [

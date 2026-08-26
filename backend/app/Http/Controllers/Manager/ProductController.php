@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Inventory;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
@@ -61,7 +62,7 @@ class ProductController extends Controller
         }
         $query->orderBy($sort, $dir);
 
-        $perPage = $request->integer('per_page', 15);
+        $perPage = min($request->integer('per_page', 15), 100);
 
         return ProductResource::collection(
             $query->paginate($perPage)
@@ -177,7 +178,10 @@ class ProductController extends Controller
             $mapped['description'] = $data['description'];
         }
         if (! empty($data['category'])) {
-            $mapped['category_id'] = optional(Category::where('name', $data['category'])->first())->id;
+            $categoryId = Cache::remember("categories:name:{$data['category']}", now()->addMinutes(10), function () use ($data) {
+                return optional(Category::where('name', $data['category'])->first())->id;
+            });
+            $mapped['category_id'] = $categoryId;
         }
         if (isset($data['price'])) {
             $mapped['unit_price'] = $data['price'];

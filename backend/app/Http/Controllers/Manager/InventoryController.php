@@ -16,7 +16,7 @@ class InventoryController extends Controller
      * Eager-load with only columns needed by InventoryResource.
      * InventoryResource needs: product.name, product.sku, product.category.name
      */
-    protected array $relations = ['product:id,name,sku,category_id', 'product.category:id,name'];
+    protected array $relations = ['product:id,name,sku,category_id,image_url', 'product.category:id,name'];
 
     public function index(Request $request)
     {
@@ -45,7 +45,7 @@ class InventoryController extends Controller
             });
         }
 
-        $perPage = $request->integer('per_page', 15);
+        $perPage = min($request->integer('per_page', 15), 100);
 
         return InventoryResource::collection(
             $query->orderBy('product_id')->paginate($perPage)
@@ -83,12 +83,13 @@ class InventoryController extends Controller
         try {
             DB::beginTransaction();
 
+            $product = Product::select('id', 'reorder_level')->find($data['product_id']);
             $inventory = Inventory::lockForUpdate()->firstOrNew(
                 ['product_id' => $data['product_id']],
                 [
                     'quantity' => 0,
                     'reserved_quantity' => 0,
-                    'reorder_level' => optional(Product::find($data['product_id']))->reorder_level ?? 0,
+                    'reorder_level' => $product->reorder_level ?? 0,
                 ]
             );
 
@@ -195,12 +196,13 @@ class InventoryController extends Controller
         try {
             DB::beginTransaction();
 
+            $product = Product::select('id', 'reorder_level')->find($data['product_id']);
             $inventory = Inventory::lockForUpdate()->firstOrNew(
                 ['product_id' => $data['product_id']],
                 [
                     'quantity' => 0,
                     'reserved_quantity' => 0,
-                    'reorder_level' => optional(Product::find($data['product_id']))->reorder_level ?? 0,
+                    'reorder_level' => $product->reorder_level ?? 0,
                 ]
             );
 
@@ -313,7 +315,7 @@ class InventoryController extends Controller
             $query->where('type', $request->type);
         }
 
-        $perPage = $request->integer('per_page', 15);
+        $perPage = min($request->integer('per_page', 15), 100);
 
         return response()->json([
             'success' => true,
@@ -336,7 +338,7 @@ class InventoryController extends Controller
             });
         }
 
-        $perPage = $request->integer('per_page', 15);
+        $perPage = min($request->integer('per_page', 15), 100);
 
         return InventoryResource::collection(
             $query->orderBy('product_id')->paginate($perPage)

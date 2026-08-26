@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
@@ -54,7 +55,7 @@ class GoogleLoginController extends Controller
                 ], 409);
             }
 
-            $defaultRole = Role::where('slug', 'staff')->first();
+            $defaultRole = Cache::remember('roles:default:staff', now()->addMinutes(60), fn () => Role::where('slug', 'staff')->first());
 
             $user = User::create([
                 'name' => $googleUser->getName() ?? 'Google User',

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Manager;
 use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class BrandController extends Controller
 {
@@ -35,7 +36,7 @@ class BrandController extends Controller
         }
         $query->orderBy($sort, $dir);
 
-        $perPage = $request->integer('per_page', 15);
+        $perPage = min($request->integer('per_page', 15), 100);
 
         return response()->json([
             'success' => true,
@@ -54,6 +55,7 @@ class BrandController extends Controller
         ]);
 
         $brand = Brand::create($data);
+        Cache::forget('brands:all');
 
         return response()->json([
             'success' => true,
@@ -64,7 +66,9 @@ class BrandController extends Controller
 
     public function show($id)
     {
-        $brand = Brand::find($id);
+        $brand = Cache::remember("brands:{$id}", now()->addMinutes(10), function () use ($id) {
+            return Brand::find($id);
+        });
 
         if (! $brand) {
             return response()->json(['success' => false, 'message' => 'Resource not found'], 404);
@@ -93,6 +97,8 @@ class BrandController extends Controller
         ]);
 
         $brand->update($data);
+        Cache::forget("brands:{$id}");
+        Cache::forget('brands:all');
 
         return response()->json([
             'success' => true,
@@ -110,6 +116,8 @@ class BrandController extends Controller
         }
 
         $brand->delete();
+        Cache::forget("brands:{$id}");
+        Cache::forget('brands:all');
 
         return response()->json([
             'success' => true,

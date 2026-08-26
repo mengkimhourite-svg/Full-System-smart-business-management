@@ -7,13 +7,14 @@ use App\Http\Requests\Expense\StoreExpenseRequest;
 use App\Http\Requests\Expense\UpdateExpenseRequest;
 use App\Http\Resources\ExpenseResource;
 use App\Models\Expense;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class ExpenseController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Expense::with('user');
+        $query = Expense::with('user:id,name');
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -28,14 +29,14 @@ class ExpenseController extends Controller
         }
 
         if ($request->filled('from')) {
-            $query->whereDate('expense_date', '>=', $request->from);
+            $query->where('expense_date', '>=', Carbon::parse($request->from)->startOfDay());
         }
 
         if ($request->filled('to')) {
-            $query->whereDate('expense_date', '<=', $request->to);
+            $query->where('expense_date', '<=', Carbon::parse($request->to)->endOfDay());
         }
 
-        $perPage = $request->integer('per_page', 15);
+        $perPage = min($request->integer('per_page', 15), 100);
 
         $paginator = $query->orderByDesc('expense_date')->paginate($perPage);
         $paginator->getCollection()->transform(fn ($expense) => new ExpenseResource($expense));
@@ -57,13 +58,13 @@ class ExpenseController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Expense created',
-            'data' => new ExpenseResource($expense->load('user')),
+            'data' => new ExpenseResource($expense->load('user:id,name')),
         ], 201);
     }
 
     public function show($id)
     {
-        $expense = Expense::with('user')->find($id);
+        $expense = Expense::with('user:id,name')->find($id);
 
         if (! $expense) {
             return response()->json(['success' => false, 'message' => 'Resource not found'], 404);
@@ -89,7 +90,7 @@ class ExpenseController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Expense updated',
-            'data' => new ExpenseResource($expense->load('user')),
+            'data' => new ExpenseResource($expense->load('user:id,name')),
         ]);
     }
 

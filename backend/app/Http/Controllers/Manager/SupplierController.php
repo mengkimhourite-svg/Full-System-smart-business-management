@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Manager;
 use App\Http\Controllers\Controller;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class SupplierController extends Controller
 {
@@ -28,7 +29,7 @@ class SupplierController extends Controller
         $sortBy = in_array($request->sort_by, ['name', 'created_at', 'email']) ? $request->sort_by : 'name';
         $sortDir = $request->sort_dir === 'desc' ? 'desc' : 'asc';
 
-        $perPage = $request->integer('per_page', 15);
+        $perPage = min($request->integer('per_page', 15), 100);
 
         return response()->json([
             'success' => true,
@@ -59,7 +60,9 @@ class SupplierController extends Controller
 
     public function show($id)
     {
-        $supplier = Supplier::with('products')->find($id);
+        $supplier = Cache::remember("suppliers:{$id}", now()->addMinutes(10), function () use ($id) {
+            return Supplier::with('products:id,name,sku,unit_price,is_active')->find($id);
+        });
 
         if (! $supplier) {
             return response()->json(['success' => false, 'message' => 'Resource not found'], 404);
@@ -90,6 +93,7 @@ class SupplierController extends Controller
         ]);
 
         $supplier->update($data);
+        Cache::forget("suppliers:{$id}");
 
         return response()->json([
             'success' => true,
@@ -107,6 +111,7 @@ class SupplierController extends Controller
         }
 
         $supplier->delete();
+        Cache::forget("suppliers:{$id}");
 
         return response()->json([
             'success' => true,
@@ -115,9 +120,6 @@ class SupplierController extends Controller
         ]);
     }
 
-    /**
-     * List products supplied by a given supplier (supplier -> product linkage).
-     */
     public function products($id)
     {
         $supplier = Supplier::find($id);
@@ -126,18 +128,15 @@ class SupplierController extends Controller
             return response()->json(['success' => false, 'message' => 'Resource not found'], 404);
         }
 
-        $perPage = request()->integer('per_page', 15);
+        $perPage = min(request()->integer('per_page', 15), 100);
 
         return response()->json([
             'success' => true,
             'message' => 'Supplier products retrieved',
-            'data' => $supplier->products()->orderBy('name')->paginate($perPage),
+            'data' => $supplier->products()->select('id', 'name', 'sku', 'unit_price', 'is_active')->orderBy('name')->paginate($perPage),
         ]);
     }
 
-    /**
-     * List purchases made from a given supplier.
-     */
     public function purchases($id)
     {
         $supplier = Supplier::find($id);
@@ -146,12 +145,12 @@ class SupplierController extends Controller
             return response()->json(['success' => false, 'message' => 'Resource not found'], 404);
         }
 
-        $perPage = request()->integer('per_page', 15);
+        $perPage = min(request()->integer('per_page', 15), 100);
 
         return response()->json([
             'success' => true,
             'message' => 'Supplier purchases retrieved',
-            'data' => $supplier->purchases()->with('user')->orderByDesc('created_at')->paginate($perPage),
+            'data' => $supplier->purchases()->with('user:id,name')->orderByDesc('created_at')->paginate($perPage),
         ]);
     }
 }

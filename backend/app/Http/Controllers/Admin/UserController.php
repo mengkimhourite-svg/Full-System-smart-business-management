@@ -54,7 +54,8 @@ class UserController extends Controller
             'branch_id' => 'nullable|exists:branches,id',
         ]);
 
-        $roleId = $data['role_id'] ?? optional(Role::where('slug', 'staff')->first())->id;
+        $defaultRole = \Illuminate\Support\Facades\Cache::remember('roles:default:staff', now()->addMinutes(60), fn () => Role::where('slug', 'staff')->first());
+        $roleId = $data['role_id'] ?? optional($defaultRole)->id;
 
         // Enforce tenancy: a business-scoped user can only create users inside
         // their own business (and a branch belonging to it). A global/super

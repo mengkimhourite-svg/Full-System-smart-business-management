@@ -17,7 +17,7 @@ class OrderController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Order::with(['customer', 'user', 'items.product']);
+        $query = Order::with(['customer:id,name', 'user:id,name', 'items.product:id,name,sku']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -29,10 +29,10 @@ class OrderController extends Controller
             $query->where('user_id', $request->user_id);
         }
         if ($request->filled('date_from')) {
-            $query->whereDate('created_at', '>=', $request->date_from);
+            $query->where('created_at', '>=', \Carbon\Carbon::parse($request->date_from)->startOfDay());
         }
         if ($request->filled('date_to')) {
-            $query->whereDate('created_at', '<=', $request->date_to);
+            $query->where('created_at', '<=', \Carbon\Carbon::parse($request->date_to)->endOfDay());
         }
         if ($request->filled('search')) {
             $query->where('order_number', 'like', '%' . $request->search . '%');
@@ -43,7 +43,7 @@ class OrderController extends Controller
             : 'created_at';
         $sortDir = $request->sort_dir === 'asc' ? 'asc' : 'desc';
 
-        $perPage = $request->integer('per_page', 15);
+        $perPage = min($request->integer('per_page', 15), 100);
 
         return OrderResource::collection(
             $query->orderBy($sortBy, $sortDir)->paginate($perPage)
@@ -91,11 +91,17 @@ class OrderController extends Controller
 
             $subtotal = 0;
             $itemRows = [];
+            $productNames = array_filter(array_column($data['items'], 'product'));
+            $nameToId = [];
+            if (!empty($productNames)) {
+                $nameToId = Product::whereIn('name', $productNames)
+                    ->pluck('id', 'name')
+                    ->toArray();
+            }
             foreach ($data['items'] as $item) {
                 $productId = $item['product_id'] ?? null;
                 if ($productId === null && !empty($item['product'])) {
-                    $product = Product::where('name', $item['product'])->first();
-                    $productId = $product ? $product->id : null;
+                    $productId = $nameToId[$item['product']] ?? null;
                 }
                 if ($productId === null) {
                     throw new \InvalidArgumentException('Could not resolve product: ' . ($item['product'] ?? 'unknown'));
@@ -153,14 +159,14 @@ class OrderController extends Controller
             ], $code);
         }
 
-        return (new OrderResource($order->load(['customer', 'user', 'items.product'])))
+        return (new OrderResource($order->load(['customer:id,name', 'user:id,name', 'items.product:id,name,sku'])))
             ->response()
             ->setStatusCode(201);
     }
 
     public function show($id)
     {
-        $order = Order::with(['customer', 'user', 'items.product'])->find($id);
+        $order = Order::with(['customer:id,name', 'user:id,name', 'items.product:id,name,sku'])->find($id);
 
         if (! $order) {
             return response()->json(['success' => false, 'message' => 'Resource not found'], 404);
@@ -219,7 +225,7 @@ class OrderController extends Controller
             ], $code);
         }
 
-        return new OrderResource($order->load(['customer', 'user', 'items.product']));
+        return new OrderResource($order->load(['customer:id,name', 'user:id,name', 'items.product:id,name,sku']));
     }
 
     public function destroy($id)
@@ -284,11 +290,16 @@ class OrderController extends Controller
 
     protected function reserveStock(Order $order, $userId)
     {
+        $productIds = $order->items->pluck('product_id')->unique()->toArray();
+        $reorderLevels = Product::whereIn('id', $productIds)
+            ->pluck('reorder_level', 'id')
+            ->toArray();
+
         foreach ($order->items as $item) {
             $inventory = Inventory::lockForUpdate()
                 ->firstOrNew(
                     ['product_id' => $item->product_id],
-                    ['quantity' => 0, 'reserved_quantity' => 0, 'reorder_level' => optional(Product::find($item->product_id))->reorder_level ?? 0]
+                    ['quantity' => 0, 'reserved_quantity' => 0, 'reorder_level' => $reorderLevels[$item->product_id] ?? 0]
                 );
 
             $available = $inventory->quantity - $inventory->reserved_quantity;
@@ -303,6 +314,11 @@ class OrderController extends Controller
 
     protected function consumeStock(Order $order, $userId, $note)
     {
+        $productIds = $order->items->pluck('product_id')->unique()->toArray();
+        $reorderLevels = Product::whereIn('id', $productIds)
+            ->pluck('reorder_level', 'id')
+            ->toArray();
+
         foreach ($order->items as $item) {
             $inventory = Inventory::lockForUpdate()
                 ->where('product_id', $item->product_id)
@@ -313,7 +329,7 @@ class OrderController extends Controller
                     'product_id' => $item->product_id,
                     'quantity' => 0,
                     'reserved_quantity' => 0,
-                    'reorder_level' => optional(Product::find($item->product_id))->reorder_level ?? 0,
+                    'reorder_level' => $reorderLevels[$item->product_id] ?? 0,
                 ]);
             }
 
@@ -358,11 +374,16 @@ class OrderController extends Controller
 
     protected function returnStock(Order $order, $userId, $note)
     {
+        $productIds = $order->items->pluck('product_id')->unique()->toArray();
+        $reorderLevels = Product::whereIn('id', $productIds)
+            ->pluck('reorder_level', 'id')
+            ->toArray();
+
         foreach ($order->items as $item) {
             $inventory = Inventory::lockForUpdate()
                 ->firstOrNew(
                     ['product_id' => $item->product_id],
-                    ['quantity' => 0, 'reserved_quantity' => 0, 'reorder_level' => optional(Product::find($item->product_id))->reorder_level ?? 0]
+                    ['quantity' => 0, 'reserved_quantity' => 0, 'reorder_level' => $reorderLevels[$item->product_id] ?? 0]
                 );
             $inventory->quantity += $item->quantity;
             $inventory->save();

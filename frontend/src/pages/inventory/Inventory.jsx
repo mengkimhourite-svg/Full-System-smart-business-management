@@ -1,25 +1,42 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import StatCard from '../../components/common/StatCard.jsx';
-import Table from '../../components/common/Table.jsx';
-import Badge from '../../components/common/Badge.jsx';
-import Input from '../../components/common/Input.jsx';
-import Select from '../../components/common/Select.jsx';
 import Button from '../../components/common/Button.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import Pagination from '../../components/business/Pagination.jsx';
-import RowActions from '../../components/common/actions/RowActions.jsx';
 import InventoryAdjustmentModal from '../../components/business/InventoryAdjustmentModal.jsx';
-import { formatDate, statusVariant } from '../../utils/format.js';
+import { formatNumber, formatDate } from '../../utils/format.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { getInventory, adjustStock } from '../../services/inventoryApi.js';
-import { CATEGORIES, STOCK_STATUSES } from '../../services/reference.js';
 import { useTranslation } from 'react-i18next';
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 8;
+const CATEGORIES = ['Food', 'Beverage', 'Household', 'Electronics'];
+const STOCK_STATUSES = ['In Stock', 'Low Stock', 'Out of Stock'];
+
+function getStockBarColor(current, min) {
+  if (current === 0) return 'var(--color-danger)';
+  if (current <= min) return 'var(--color-warning)';
+  return 'var(--color-success)';
+}
+
+function getStockBarWidth(current, min) {
+  if (min <= 0) return 100;
+  return Math.min(100, Math.round((current / (min * 2)) * 100));
+}
+
+function getStatusDotColor(status) {
+  if (status === 'In Stock') return 'var(--color-success)';
+  if (status === 'Low Stock') return 'var(--color-warning)';
+  return 'var(--color-danger)';
+}
+
+function isValidRow(item) {
+  return item != null && typeof item === 'object' && item.sku;
+}
 
 export default function Inventory() {
   const { t } = useTranslation();
@@ -28,65 +45,94 @@ export default function Inventory() {
   const [category, setCategory] = useState('');
   const [stockStatus, setStockStatus] = useState('');
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(PAGE_SIZE);
+  const [sortKey, setSortKey] = useState('id');
+  const [sortDir, setSortDir] = useState('asc');
   const [adjustTarget, setAdjustTarget] = useState(null);
+  const [adjustType, setAdjustType] = useState('');
   const [adjustError, setAdjustError] = useState(null);
 
-  const { data: inventory = [], loading, refetch } = useAsync(() => getInventory(), []);
+  const { data: rawInventory, loading, refetch } = useAsync(() => getInventory(), []);
 
-  const resetFilters = () => {
+  useEffect(() => {
+    if (rawInventory) {
+      console.log('[Inventory] API response:', rawInventory);
+      console.log('[Inventory] Row count:', Array.isArray(rawInventory) ? rawInventory.length : 'not an array');
+    }
+  }, [rawInventory]);
+
+  const inventory = useMemo(() => {
+    const items = Array.isArray(rawInventory) ? rawInventory : [];
+    return items.filter((item) => item != null && typeof item === 'object');
+  }, [rawInventory]);
+
+  const resetFilters = useCallback(() => {
     setSearch('');
     setCategory('');
     setStockStatus('');
     setPage(1);
-  };
+  }, []);
+
+  const handleSort = useCallback((key) => {
+    setSortKey((prev) => {
+      if (prev === key) {
+        setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+        return key;
+      }
+      setSortDir('asc');
+      return key;
+    });
+  }, []);
+
+  const getSortIcon = useCallback(
+    (key) => {
+      if (sortKey !== key) return 'chevrons-up-down';
+      return sortDir === 'asc' ? 'chevron-up' : 'chevron-down';
+    },
+    [sortKey, sortDir]
+  );
 
   const filtered = useMemo(() => {
-    return inventory.filter((item) => {
+    let result = inventory.filter((item) => {
+      const q = search.toLowerCase();
       const matchesSearch =
         !search ||
-        item.product.toLowerCase().includes(search.toLowerCase()) ||
-        item.sku.toLowerCase().includes(search.toLowerCase());
+        (item.product && item.product.toLowerCase().includes(q)) ||
+        (item.sku && item.sku.toLowerCase().includes(q)) ||
+        (item.category && item.category.toLowerCase().includes(q)) ||
+        (item.id && item.id.toLowerCase().includes(q));
       const matchesCategory = !category || item.category === category;
       const matchesStatus = !stockStatus || item.status === stockStatus;
       return matchesSearch && matchesCategory && matchesStatus;
     });
-  }, [inventory, search, category, stockStatus]);
 
-  const total = inventory.length;
-  const inStock = inventory.filter((i) => i.status === 'In Stock').length;
-  const lowStock = inventory.filter((i) => i.status === 'Low Stock').length;
-  const outOfStock = inventory.filter((i) => i.status === 'Out of Stock').length;
-  const needsAttention = inventory.filter((i) => i.status !== 'In Stock');
+    result.sort((a, b) => {
+      let aVal = a[sortKey];
+      let bVal = b[sortKey];
+      if (sortKey === 'current' || sortKey === 'min') {
+        aVal = Number(aVal) || 0;
+        bVal = Number(bVal) || 0;
+      } else {
+        aVal = String(aVal || '').toLowerCase();
+        bVal = String(bVal || '').toLowerCase();
+      }
+      if (aVal < bVal) return sortDir === 'asc' ? -1 : 1;
+      if (aVal > bVal) return sortDir === 'asc' ? 1 : -1;
+      return 0;
+    });
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    return result;
+  }, [inventory, search, category, stockStatus, sortKey, sortDir]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(page, totalPages);
-  const pageRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const pageRows = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
 
-  const columns = [
-    { key: 'product', header: t('inventory.columns.product') },
-    { key: 'sku', header: t('inventory.columns.sku') },
-    { key: 'category', header: t('inventory.columns.category') },
-    { key: 'current', header: t('inventory.columns.currentStock') },
-    { key: 'min', header: t('inventory.columns.minimumStock') },
-    {
-      key: 'status',
-      header: t('inventory.columns.status'),
-      render: (v) => <Badge variant={statusVariant(v)}>{v}</Badge>,
-    },
-    { key: 'updated', header: t('inventory.columns.lastUpdated'), render: (v) => formatDate(v) },
-    {
-      key: 'action',
-      header: t('inventory.columns.action'),
-      headerClassName: 'actions-col',
-      className: 'actions-col',
-      render: (_, row) => (
-        <RowActions
-          onView={() => navigate(`/inventory/${row.sku}`)}
-          moreItems={[{ label: t('inventory.adjustStock'), icon: 'refresh', onClick: () => setAdjustTarget(row.product) }]}
-        />
-      ),
-    },
-  ];
+  const totalProducts = inventory.length;
+  const totalStockUnits = inventory.reduce((sum, i) => sum + (Number(i.current) || 0), 0);
+  const lowStockCount = inventory.filter((i) => i.status === 'Low Stock').length;
+  const outOfStockCount = inventory.filter((i) => i.status === 'Out of Stock').length;
+  const needsAttention = inventory.filter((i) => i.status !== 'In Stock');
 
   const handleAdjust = async (payload) => {
     setAdjustError(null);
@@ -99,57 +145,372 @@ export default function Inventory() {
     }
   };
 
-  return (
-    <div>
-      <PageHeader title={t('inventory.title')}  />
+  const openAdjust = useCallback((item, type) => {
+    setAdjustTarget(item);
+    setAdjustType(type);
+  }, []);
 
-      <div className="stat-grid">
-        <StatCard label={t('inventory.totalItems')} value={total} icon="inventory" />
-        <StatCard label={t('inventory.inStock')} value={inStock} icon="products" trend={t('inventory.healthy')} trendVariant="success" />
-        <StatCard label={t('inventory.lowStock')} value={lowStock} icon="bell" trend={t('inventory.reorderSoon')} trendVariant="warning" />
-        <StatCard label={t('inventory.outOfStock')} value={outOfStock} icon="inventory" trend={t('inventory.urgent')} trendVariant="danger" />
+  const renderSortHeader = (key, label, width) => (
+    <th
+      key={key}
+      className={`inv-th inv-th-sortable ${sortKey === key ? 'inv-th-active' : ''}`}
+      style={width ? { width } : undefined}
+    >
+      <button
+        type="button"
+        className="inv-sort-btn"
+        onClick={() => handleSort(key)}
+      >
+        {label}
+        <Icon name={getSortIcon(key)} size={14} />
+      </button>
+    </th>
+  );
+
+  const renderEmptyState = () => (
+    <tr>
+      <td colSpan={10}>
+        <div className="inv-empty">
+          <div className="inv-empty-icon">
+            <Icon name="inventory" size={48} />
+          </div>
+          <h3 className="inv-empty-title">No Inventory Data Found</h3>
+          <p className="inv-empty-desc">
+            {search || category || stockStatus
+              ? 'No records match your current filters. Try adjusting your search or filters.'
+              : 'No inventory records available.'}
+          </p>
+          <div className="inv-empty-actions">
+            {(search || category || stockStatus) && (
+              <Button variant="outline" onClick={resetFilters}>
+                {t('inventory.reset')}
+              </Button>
+            )}
+            <Button variant="primary" onClick={() => navigate('/products/create')}>
+              <Icon name="plus" size={16} />
+              Add Product
+            </Button>
+          </div>
+        </div>
+      </td>
+    </tr>
+  );
+
+  const renderLoadingState = () => (
+    <tr>
+      <td colSpan={10} className="inv-loading-cell">
+        <div className="inv-skeleton">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="inv-skeleton-row">
+              <div className="inv-skeleton-cell" style={{ width: '80px' }} />
+              <div className="inv-skeleton-cell" style={{ width: '200px' }} />
+              <div className="inv-skeleton-cell inv-skeleton-circle" style={{ width: '32px' }} />
+              <div className="inv-skeleton-cell" style={{ width: '80px' }} />
+              <div className="inv-skeleton-cell" style={{ width: '100px' }} />
+              <div className="inv-skeleton-cell" style={{ width: '120px' }} />
+              <div className="inv-skeleton-cell" style={{ width: '80px' }} />
+              <div className="inv-skeleton-cell" style={{ width: '100px' }} />
+              <div className="inv-skeleton-cell" style={{ width: '100px' }} />
+              <div className="inv-skeleton-cell" style={{ width: '120px' }} />
+            </div>
+          ))}
+        </div>
+      </td>
+    </tr>
+  );
+
+  const renderRow = (row, index) => {
+    const rowKey = row.id || `row-${row.sku || index}`;
+    const stockNum = Number(row.current) || 0;
+    const minNum = Number(row.min) || 0;
+    const rowClass = row.status === 'Out of Stock'
+      ? 'inv-row row-danger'
+      : row.status === 'Low Stock'
+        ? 'inv-row row-warning'
+        : 'inv-row';
+
+    const updatedDate = row.updated || row.last_updated || row.updated_at || row.created_at;
+
+    return (
+      <tr key={rowKey} className={rowClass}>
+        <td className="inv-td inv-td-id">{row.id || '—'}</td>
+        <td className="inv-td inv-td-product">
+          <div className="inv-product-cell">
+            <span className="inv-product-name">{row.product || row.name || '—'}</span>
+            {row.sku && <span className="inv-product-sku-sub">{row.sku}</span>}
+          </div>
+        </td>
+        <td className="inv-td inv-td-image">
+          <div className="inv-image-thumb">
+            {row.image_url ? (
+              <img src={row.image_url} alt={row.product || row.name || ''} />
+            ) : (
+              <Icon name="products" size={18} />
+            )}
+          </div>
+        </td>
+        <td className="inv-td inv-td-sku">
+          {row.sku ? (
+            <span className="inv-sku-badge">{row.sku}</span>
+          ) : (
+            <span className="inv-sku-badge inv-sku-badge--empty">—</span>
+          )}
+        </td>
+        <td className="inv-td inv-td-category">
+          <span className="inv-category-tag">{row.category || '—'}</span>
+        </td>
+        <td className="inv-td inv-td-stock">
+          <div className="inv-stock-cell">
+            <span className="inv-stock-value">{formatNumber(stockNum)}</span>
+            <div className="inv-stock-bar">
+              <div
+                className="inv-stock-bar-fill"
+                style={{
+                  width: `${getStockBarWidth(stockNum, minNum)}%`,
+                  background: getStockBarColor(stockNum, minNum),
+                }}
+              />
+            </div>
+          </div>
+        </td>
+        <td className="inv-td inv-td-reorder">{formatNumber(minNum)}</td>
+        <td className="inv-td inv-td-status">
+          <span
+            className="inv-status-badge"
+            data-status={(row.status || '').toLowerCase().replace(/\s/g, '-')}
+          >
+            <span
+              className="inv-status-dot"
+              style={{ background: getStatusDotColor(row.status) }}
+            />
+            {row.status || '—'}
+          </span>
+        </td>
+        <td className="inv-td inv-td-date">{formatDate(updatedDate)}</td>
+        <td className="inv-td inv-td-actions">
+          <div className="inv-actions">
+            <button
+              type="button"
+              className="inv-action-btn inv-action-btn--view"
+              title={t('inventory.view')}
+              onClick={() => row.sku && navigate(`/inventory/${row.sku}`)}
+            >
+              <Icon name="eye" size={15} />
+            </button>
+            <button
+              type="button"
+              className="inv-action-btn inv-action-btn--edit"
+              title={t('inventory.edit')}
+              onClick={() => navigate(row.sku ? `/products?edit=${row.sku}` : '/products')}
+            >
+              <Icon name="pencil" size={15} />
+            </button>
+            <button
+              type="button"
+              className="inv-action-btn inv-action-btn--stockin"
+              title={t('inventory.stockIn')}
+              onClick={() => openAdjust(row, 'Stock In')}
+            >
+              <Icon name="plus" size={15} />
+            </button>
+            <button
+              type="button"
+              className="inv-action-btn inv-action-btn--stockout"
+              title={t('inventory.stockOut')}
+              onClick={() => openAdjust(row, 'Stock Out')}
+            >
+              <Icon name="minus" size={15} />
+            </button>
+            <button
+              type="button"
+              className="inv-action-btn inv-action-btn--adjust"
+              title={t('inventory.adjustment')}
+              onClick={() => openAdjust(row, 'Adjustment')}
+            >
+              <Icon name="refresh" size={15} />
+            </button>
+          </div>
+        </td>
+      </tr>
+    );
+  };
+
+  return (
+    <div className="inv-page">
+      <PageHeader title={t('inventory.title')} subtitle={t('inventory.subtitle')} />
+
+      <div className="stat-grid inv-stats">
+        <StatCard
+          label={t('inventory.totalProducts')}
+          value={totalProducts}
+          icon="products"
+          cardId="inv-total"
+        />
+        <StatCard
+          label={t('inventory.totalStockUnits')}
+          value={formatNumber(totalStockUnits)}
+          icon="inventory"
+          cardId="inv-units"
+        />
+        <StatCard
+          label={t('inventory.lowStockProducts')}
+          value={lowStockCount}
+          icon="bell"
+          trend={lowStockCount > 0 ? t('inventory.reorderSoon') : undefined}
+          trendVariant="warning"
+          cardId="inv-low"
+        />
+        <StatCard
+          label={t('inventory.outOfStockProducts')}
+          value={outOfStockCount}
+          icon="inventory"
+          trend={outOfStockCount > 0 ? t('inventory.urgent') : undefined}
+          trendVariant="danger"
+          cardId="inv-out"
+        />
       </div>
 
       {needsAttention.length > 0 && (
-        <Alert variant="warning" title={t('inventory.lowStockWarning')} className="login-alert">
-          {t('inventory.lowStockWarningDesc', { count: needsAttention.length, low: lowStock, out: outOfStock })}
+        <Alert variant="warning" title={t('inventory.lowStockWarning')} className="inv-alert">
+          {t('inventory.lowStockWarningDesc', {
+            count: needsAttention.length,
+            low: lowStockCount,
+            out: outOfStockCount,
+          })}
         </Alert>
       )}
 
       {adjustError && (
-        <Alert variant="danger" className="login-alert">
+        <Alert variant="danger" className="inv-alert">
           {adjustError}
         </Alert>
       )}
 
-      <div className="page-toolbar mt-section">
-        <div className="toolbar-field">
-          <Input placeholder={t('inventory.search')} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+      <div className="inv-toolbar">
+        <div className="inv-toolbar-search">
+          <Icon name="search" size={16} className="inv-search-icon" />
+          <input
+            type="text"
+            className="inv-search-input"
+            placeholder={t('inventory.search')}
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+          {search && (
+            <button
+              type="button"
+              className="inv-search-clear"
+              onClick={() => {
+                setSearch('');
+                setPage(1);
+              }}
+            >
+              <Icon name="close" size={14} />
+            </button>
+          )}
         </div>
-        <div className="toolbar-field--sm">
-          <Select placeholder={t('inventory.category')} options={CATEGORIES} value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} />
+
+        <div className="inv-toolbar-filters">
+          <select
+            className="inv-select"
+            value={category}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">{t('inventory.category')}</option>
+            {CATEGORIES.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+
+          <select
+            className="inv-select"
+            value={stockStatus}
+            onChange={(e) => {
+              setStockStatus(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">{t('inventory.stockStatus')}</option>
+            {STOCK_STATUSES.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+
+          {(search || category || stockStatus) && (
+            <button type="button" className="inv-reset-btn" onClick={resetFilters}>
+              <Icon name="close" size={14} />
+              {t('inventory.reset')}
+            </button>
+          )}
         </div>
-        <div className="toolbar-field--sm">
-          <Select placeholder={t('inventory.stockStatus')} options={STOCK_STATUSES} value={stockStatus} onChange={(e) => { setStockStatus(e.target.value); setPage(1); }} />
-        </div>
-        <Button variant="ghost" onClick={resetFilters}>
-          {t('common.reset')}
-        </Button>
       </div>
 
-      <Table
-        columns={columns}
-        data={pageRows}
-        loading={loading}
-        emptyState={<EmptyState icon={<Icon name="inventory" size={36} />} title={t('inventory.noItems')} description={t('inventory.noItemsDesc')} />}
-      />
+      <div className="inv-table-wrapper">
+        <table className="inv-table">
+          <thead className="inv-table-head">
+            <tr>
+              {renderSortHeader('id', t('inventory.columns.id'), '80px')}
+              {renderSortHeader('product', t('inventory.columns.product'), '220px')}
+              {renderSortHeader('image', t('inventory.columns.image'), '60px')}
+              {renderSortHeader('sku', t('inventory.columns.sku'), '100px')}
+              {renderSortHeader('category', t('inventory.columns.category'), '120px')}
+              {renderSortHeader('current', t('inventory.columns.currentStock'), '140px')}
+              {renderSortHeader('min', t('inventory.columns.reorderLevel'), '110px')}
+              {renderSortHeader('status', t('inventory.columns.status'), '120px')}
+              {renderSortHeader('updated', t('inventory.columns.lastUpdated'), '120px')}
+              <th className="inv-th inv-th-actions">{t('inventory.columns.action')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading
+              ? renderLoadingState()
+              : pageRows.length === 0
+                ? renderEmptyState()
+                : pageRows.map((row, i) => renderRow(row, i)).filter(Boolean)}
+          </tbody>
+        </table>
+      </div>
 
-      <Pagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
+      {filtered.length > 0 && (
+        <div className="inv-pagination">
+          <div className="inv-pagination-info">
+            {t('inventory.showing')}{' '}
+            <strong>{(safePage - 1) * pageSize + 1}</strong>
+            {' '}{t('inventory.of')}{' '}
+            <strong>{filtered.length}</strong> {t('inventory.items')}
+          </div>
+          <div className="inv-pagination-right">
+            <select
+              className="inv-page-size"
+              value={pageSize}
+              onChange={(e) => {
+                setPageSize(Number(e.target.value));
+                setPage(1);
+              }}
+            >
+              {[5, 8, 10, 25, 50].map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+            <Pagination page={safePage} totalPages={totalPages} onPageChange={setPage} />
+          </div>
+        </div>
+      )}
 
       <InventoryAdjustmentModal
         open={!!adjustTarget}
-        product={adjustTarget}
-        onClose={() => setAdjustTarget(null)}
+        product={adjustTarget?.product}
+        defaultType={adjustType}
+        onClose={() => {
+          setAdjustTarget(null);
+          setAdjustType('');
+        }}
         onConfirm={handleAdjust}
       />
     </div>

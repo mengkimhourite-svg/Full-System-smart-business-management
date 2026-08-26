@@ -8,6 +8,7 @@ use App\Http\Requests\Setting\UpdateSettingRequest;
 use App\Http\Resources\SettingResource;
 use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class SettingController extends Controller
 {
@@ -23,7 +24,7 @@ class SettingController extends Controller
             $query->where('key', 'like', '%' . $request->search . '%');
         }
 
-        $perPage = $request->integer('per_page', 50);
+        $perPage = min($request->integer('per_page', 50), 100);
 
         $paginator = $query->orderBy('key')->paginate($perPage);
         $paginator->getCollection()->transform(fn ($setting) => new SettingResource($setting));
@@ -46,6 +47,7 @@ class SettingController extends Controller
         }
 
         $setting = Setting::create($request->validated());
+        Cache::forget('settings:all');
 
         return response()->json([
             'success' => true,
@@ -56,7 +58,9 @@ class SettingController extends Controller
 
     public function show($key)
     {
-        $setting = Setting::where('key', $key)->first();
+        $setting = Cache::remember("settings:{$key}", now()->addMinutes(15), function () use ($key) {
+            return Setting::where('key', $key)->first();
+        });
 
         if (! $setting) {
             return response()->json(['success' => false, 'message' => 'Resource not found'], 404);
@@ -78,6 +82,8 @@ class SettingController extends Controller
         }
 
         $setting->update($request->validated());
+        Cache::forget("settings:{$key}");
+        Cache::forget('settings:all');
 
         return response()->json([
             'success' => true,
@@ -95,6 +101,8 @@ class SettingController extends Controller
         }
 
         $setting->delete();
+        Cache::forget("settings:{$key}");
+        Cache::forget('settings:all');
 
         return response()->json([
             'success' => true,

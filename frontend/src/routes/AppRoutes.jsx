@@ -70,6 +70,7 @@ const buildModuleRoutes = () => [
   <Route key="ai" path="ai" element={priv('view_reports', <AIDashboard />)} />,
   <Route key="ai-insights" path="ai/insights" element={priv('view_reports', <AIInsights />)} />,
   <Route key="ai-sales" path="ai/sales" element={priv('view_reports', <SalesPrediction />)} />,
+  <Route key="ai-sales-prediction" path="ai/sales-prediction" element={priv('view_reports', <SalesPrediction />)} />,
   <Route key="ai-inventory" path="ai/inventory" element={priv('view_reports', <InventoryPrediction />)} />,
   <Route key="ai-customers" path="ai/customers" element={priv('view_reports', <CustomerInsights />)} />,
   <Route key="ai-recommendations" path="ai/recommendations" element={priv('view_reports', <Recommendations />)} />,

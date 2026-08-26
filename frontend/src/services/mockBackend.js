@@ -193,22 +193,22 @@ export async function getInventoryItem(sku) {
   return delay(inventory.find((i) => i.sku === sku) || null);
 }
 
-export async function adjustStock({ product: productName, type, quantity, reason, reference }) {
-  const item = inventory.find((i) => i.product === productName);
-  if (!item) throw new Error(`Product "${productName}" not found in inventory.`);
+export async function adjustStock({ id, product: productName, type, quantity, reason, reference }) {
+  const item = inventory.find((i) => (id ? i.id === id : i.product === productName));
+  if (!item) throw new Error(`Product "${productName || id}" not found in inventory.`);
   const qty = Number(quantity) || 0;
   const delta = type === 'Stock Out' ? -qty : type === 'Stock In' ? qty : type === 'Adjustment' ? qty : 0;
   const current = Math.max(0, item.current + delta);
   const status = current === 0 ? 'Out of Stock' : current <= item.min ? 'Low Stock' : 'In Stock';
   inventory = inventory.map((i) =>
-    i.product === productName
+    (id ? i.id === id : i.product === productName)
       ? { ...i, current, status, updated: new Date().toISOString().slice(0, 10) }
       : i
   );
   products = products.map((p) =>
-    p.name === productName ? { ...p, stock: current, status } : p
+    p.name === item.product ? { ...p, stock: current, status } : p
   );
-  return delay(inventory.find((i) => i.product === productName));
+  return delay(inventory.find((i) => (id ? i.id === id : i.product === productName)));
 }
 
 // --- Customers --------------------------------------------------------------
