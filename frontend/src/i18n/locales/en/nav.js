@@ -14,6 +14,7 @@ export default {
     sales: 'Sales',
     products: 'Products',
     inventory: 'Inventory',
+    staffInventory: 'Staff Inventory',
     customers: 'Customers',
     orders: 'Orders',
     reports: 'Reports',

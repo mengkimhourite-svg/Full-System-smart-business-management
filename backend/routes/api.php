@@ -22,6 +22,7 @@ use App\Http\Controllers\AI\AIController;
 use App\Http\Controllers\AI\CustomerAnalysisController;
 use App\Http\Controllers\AI\InventoryPredictionController;
 use App\Http\Controllers\AI\SalesPredictionController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\GoogleLoginController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\ProfileController;
@@ -71,6 +72,8 @@ Route::prefix('v1/auth')->group(function () {
     Route::post('login', [LoginController::class, 'login']);
     Route::post('register', [RegisterController::class, 'register']);
     Route::post('google', [GoogleLoginController::class, 'handle']);
+    Route::post('forgot-password', [ForgotPasswordController::class, 'checkEmail']);
+    Route::post('reset-password', [ForgotPasswordController::class, 'resetPassword']);
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('logout', [LoginController::class, 'logout']);
@@ -205,6 +208,8 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         ->middleware('permission:manage_sales');
     Route::put('sales/{sale:sale_number}', [SaleController::class, 'update'])
         ->middleware('permission:manage_sales');
+    Route::patch('sales/{sale:sale_number}/cancel', [SaleController::class, 'cancel'])
+        ->middleware('permission:manage_sales');
     Route::delete('sales/{sale:sale_number}', [SaleController::class, 'destroy'])
         ->middleware('permission:manage_sales');
 
@@ -268,7 +273,9 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::get('sales-prediction', [SalesPredictionController::class, 'predict']);
         Route::get('inventory-prediction', [InventoryPredictionController::class, 'predict']);
         Route::get('sales-forecast', [AIController::class, 'salesForecast']);
+        Route::get('sales-forecast-full', [AIController::class, 'salesForecastFull']);
         Route::get('inventory-forecast', [AIController::class, 'inventoryForecast']);
+        Route::get('inventory-forecast-full', [AIController::class, 'inventoryForecastFull']);
         Route::get('customer-analysis', [AIController::class, 'customerAnalysis']);
         Route::get('recommendations', [AIController::class, 'recommendations']);
         Route::post('chat', [AIController::class, 'chat']);

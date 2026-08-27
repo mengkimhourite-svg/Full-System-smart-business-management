@@ -17,6 +17,8 @@ import {
 } from '../../services/aiApi.js';
 
 const SURFACES = [
+  { to: '/ai/sales-forecast', title: 'AI Sales Forecast', icon: 'ai', desc: 'Enterprise AI-powered sales forecasting with confidence scores.' },
+  { to: '/ai/inventory-forecast', title: 'AI Inventory Forecast', icon: 'ai', desc: 'Enterprise AI-powered inventory forecasting with risk analysis.' },
   { to: '/ai/sales', title: 'Sales Forecast', icon: 'sales', desc: 'Projected revenue from recent sales velocity.' },
   { to: '/ai/inventory', title: 'Inventory Forecast', icon: 'inventory', desc: 'Reorder timing and stock-out risk.' },
   { to: '/ai/customers', title: 'Customer Insights', icon: 'customers', desc: 'Segments and top-customer analysis.' },

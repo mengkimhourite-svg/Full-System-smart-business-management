@@ -42,9 +42,13 @@ export default function UserProfileMenu() {
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
-        <span className="profile-avatar" aria-hidden="true">
-          {(user?.name || 'U').charAt(0).toUpperCase()}
-        </span>
+        {user?.avatar_url ? (
+          <img src={user.avatar_url} alt={user?.name || 'User'} className="profile-avatar" />
+        ) : (
+          <span className="profile-avatar" aria-hidden="true">
+            {(user?.name || 'U').charAt(0).toUpperCase()}
+          </span>
+        )}
         <span className="profile-meta">
           <span className="profile-name">{user?.name || 'User'}</span>
           <span className="profile-role">{roleLabel}</span>

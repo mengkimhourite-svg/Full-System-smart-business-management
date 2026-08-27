@@ -51,6 +51,7 @@ const buildModuleRoutes = () => [
   <Route key="suppliers-detail" path="suppliers/:id" element={priv(['manage_suppliers', 'view_suppliers'], <SupplierDetail />)} />,
   <Route key="purchases" path="purchases" element={priv('manage_purchases', <Purchases />)} />,
   <Route key="purchases-create" path="purchases/create" element={priv('manage_purchases', <PurchaseCreate />)} />,
+  <Route key="purchases-edit" path="purchases/:id/edit" element={priv('manage_purchases', <PurchaseEdit />)} />,
   <Route key="purchases-detail" path="purchases/:id" element={priv('manage_purchases', <PurchaseDetail />)} />,
 
   <Route key="expenses" path="expenses" element={priv('manage_expenses', <Expenses />)} />,
@@ -71,7 +72,9 @@ const buildModuleRoutes = () => [
   <Route key="ai-insights" path="ai/insights" element={priv('view_reports', <AIInsights />)} />,
   <Route key="ai-sales" path="ai/sales" element={priv('view_reports', <SalesPrediction />)} />,
   <Route key="ai-sales-prediction" path="ai/sales-prediction" element={priv('view_reports', <SalesPrediction />)} />,
+  <Route key="ai-sales-forecast" path="ai/sales-forecast" element={priv('view_reports', <SalesForecast />)} />,
   <Route key="ai-inventory" path="ai/inventory" element={priv('view_reports', <InventoryPrediction />)} />,
+  <Route key="ai-inventory-forecast" path="ai/inventory-forecast" element={priv('view_reports', <InventoryForecast />)} />,
   <Route key="ai-customers" path="ai/customers" element={priv('view_reports', <CustomerInsights />)} />,
   <Route key="ai-recommendations" path="ai/recommendations" element={priv('view_reports', <Recommendations />)} />,
   <Route key="ai-chat" path="ai/chat" element={priv('view_reports', <AIChat />)} />,
@@ -106,6 +109,8 @@ import ReportsCenter from '../pages/reports/ReportsCenter.jsx';
 import AIDashboard from '../pages/ai/AIDashboard.jsx';
 import AIInsights from '../pages/ai/AIInsights.jsx';
 import SalesPrediction from '../pages/ai/SalesPrediction.jsx';
+import SalesForecast from '../pages/ai/SalesForecast.jsx';
+import InventoryForecast from '../pages/ai/InventoryForecast.jsx';
 import InventoryPrediction from '../pages/ai/InventoryPrediction.jsx';
 import CustomerInsights from '../pages/ai/CustomerInsights.jsx';
 import Recommendations from '../pages/ai/Recommendations.jsx';
@@ -136,6 +141,7 @@ import SupplierDetail from '../pages/suppliers/SupplierDetail.jsx';
 import Purchases from '../pages/purchases/Purchases.jsx';
 import PurchaseCreate from '../pages/purchases/PurchaseCreate.jsx';
 import PurchaseDetail from '../pages/purchases/PurchaseDetail.jsx';
+import PurchaseEdit from '../pages/purchases/PurchaseEdit.jsx';
 
 // Finance
 import Expenses from '../pages/expenses/Expenses.jsx';
@@ -174,6 +180,7 @@ import CustomerLogin from '../pages/customer/Login.jsx';
 // Manager & Staff workspaces
 import ManagerDashboard from '../pages/manager/ManagerDashboard.jsx';
 import StaffDashboard from '../pages/staff/StaffDashboard.jsx';
+import StaffInventory from '../pages/staff/StaffInventory.jsx';
 import POS from '../pages/staff/POS.jsx';
 
 export default function AppRoutes() {
@@ -259,8 +266,11 @@ export default function AppRoutes() {
         >
           <Route index element={<StaffDashboard />} />
           <Route path="pos" element={<ProtectedRoute permissions={['manage_sales']}><POS /></ProtectedRoute>} />
+          <Route path="staff-inventory" element={<ProtectedRoute permissions={['view_inventory']}><StaffInventory /></ProtectedRoute>} />
           {buildModuleRoutes()}
         </Route>
+
+        <Route path="staff-inventory" element={<Navigate to="/staff/staff-inventory" replace />} />
 
         <Route path="*" element={<NotFound />} />
       </Routes>

@@ -27,9 +27,12 @@ const LABELS = {
   edit: 'Edit',
 };
 
+function isNumericId(seg) {
+  return /^\d+$/.test(seg);
+}
+
 function labelFor(seg) {
   if (LABELS[seg]) return LABELS[seg];
-  if (/^\d+$/.test(seg)) return `#${seg}`;
   return seg.charAt(0).toUpperCase() + seg.slice(1).replace(/-/g, ' ');
 }
 
@@ -48,6 +51,7 @@ export default function Breadcrumbs() {
   let acc = '';
   segments.forEach((seg, i) => {
     acc += `/${seg}`;
+    if (isNumericId(seg)) return;
     crumbs.push({ to: acc, label: labelFor(seg), isLast: i === segments.length - 1 });
   });
 

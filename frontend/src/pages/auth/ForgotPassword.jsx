@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import Input from '../../components/common/Input.jsx';
 import Button from '../../components/common/Button.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import Typography from '../../components/common/Typography.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import AiParticles from '../../components/ai/AiParticles.jsx';
 import MouseGlow from '../../components/common/MouseGlow.jsx';
+import { checkEmail } from '../../services/authApi.js';
+import { ApiError } from '../../services/http.js';
 import { useTranslation } from 'react-i18next';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -20,7 +21,7 @@ const STEPS = [
   {
     num: '02',
     title: 'Verify Identity',
-    desc: 'Check your email and open the password reset link.',
+    desc: 'System checks if your email exists in our records.',
   },
   {
     num: '03',
@@ -31,7 +32,7 @@ const STEPS = [
 
 const TRUST = [
   'Enterprise-Grade Security',
-  'Secure Email Verification',
+  'Instant Email Verification',
   'Fast & Reliable Recovery',
 ];
 
@@ -40,16 +41,28 @@ export default function ForgotPassword() {
   const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
-  const [sent, setSent] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!EMAIL_RE.test(email.trim())) {
       setError(t('validation.email'));
       return;
     }
     setError('');
-    setSent(true);
+    setLoading(true);
+    try {
+      await checkEmail(email.trim());
+      navigate('/reset-password', { state: { email: email.trim() }, replace: true });
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message || t('auth.errorSomethingWrong'));
+      } else {
+        setError(t('auth.errorSomethingWrong'));
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -131,57 +144,38 @@ export default function ForgotPassword() {
               </p>
             </div>
 
-            {sent ? (
-              <>
-                <div className="forgot-success-icon">
-                  <Icon name="check" size={40} />
-                </div>
-                <Typography variant="body" color="muted" className="forgot-success-text">
-                  {t('auth.resetLinkSent', { email })}
-                </Typography>
-                <Button
-                  variant="primary"
-                  className="login-submit login-submit--glow"
-                  onClick={() => navigate('/login', { replace: true })}
-                >
-                  {t('auth.backToSignIn')}
-                </Button>
-              </>
-            ) : (
-              <>
-                {error && (
-                  <Alert variant="danger" className="login-alert" role="alert">
-                    {error}
-                  </Alert>
-                )}
-
-                <form className="login-form" onSubmit={handleSubmit} noValidate>
-                  <div className="login-input-group">
-                    <Icon name="search" size={16} className="login-input-icon" />
-                    <input
-                      type="email"
-                      placeholder="Enter your email"
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        if (error) setError('');
-                      }}
-                      className="login-input"
-                      autoComplete="email"
-                    />
-                  </div>
-                  <Button type="submit" className="login-submit login-submit--glow">
-                    {t('auth.sendResetLink')}
-                  </Button>
-                </form>
-
-                <div className="login-footer">
-                  <Link to="/login" className="login-link">
-                    {t('auth.backToSignIn')}
-                  </Link>
-                </div>
-              </>
+            {error && (
+              <Alert variant="danger" className="login-alert" role="alert">
+                {error}
+              </Alert>
             )}
+
+            <form className="login-form" onSubmit={handleSubmit} noValidate>
+              <div className="login-input-group">
+                <Icon name="search" size={16} className="login-input-icon" />
+                <input
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (error) setError('');
+                  }}
+                  className="login-input"
+                  autoComplete="email"
+                  disabled={loading}
+                />
+              </div>
+              <Button type="submit" className="login-submit login-submit--glow" loading={loading} disabled={loading}>
+                {t('auth.verifyEmail')}
+              </Button>
+            </form>
+
+            <div className="login-footer">
+              <Link to="/login" className="login-link">
+                {t('auth.backToSignIn')}
+              </Link>
+            </div>
           </div>
         </div>
       </div>

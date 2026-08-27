@@ -436,6 +436,7 @@
   font-weight: 700;
   font-size: 13px;
   box-shadow: 0 2px 8px rgba(45, 74, 158, 0.3);
+  object-fit: cover;
 }
 
 .sidebar-avatar-status {
@@ -522,6 +523,7 @@
   font-weight: 700;
   font-size: 15px;
   flex-shrink: 0;
+  object-fit: cover;
 }
 
 .sidebar-profile-name {
@@ -2755,6 +2757,7 @@
   color: var(--color-text-inverse);
   font-weight: var(--font-weight-semibold);
   flex-shrink: 0;
+  object-fit: cover;
 }
 
 .profile-meta {

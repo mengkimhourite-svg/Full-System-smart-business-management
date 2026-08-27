@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import Button from '../../components/common/Button.jsx';
+import Alert from '../../components/common/Alert.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import Loading from '../../components/common/Loading.jsx';
@@ -16,6 +17,8 @@ export default function CustomerEdit() {
   const navigate = useNavigate();
   const email = decodeURIComponent(id || '');
   const { t } = useTranslation();
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const { data: customer, loading } = useAsync(() => getCustomer(email), [email]);
 
@@ -42,8 +45,16 @@ export default function CustomerEdit() {
   };
 
   const handleSubmit = async (values) => {
-    await updateCustomer(email, values);
-    navigate(`/customers/${id}`);
+    setError('');
+    setSaving(true);
+    try {
+      await updateCustomer(email, values);
+      navigate(`/customers/${id}`);
+    } catch (err) {
+      setError(err.message || 'Failed to update customer. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -54,10 +65,12 @@ export default function CustomerEdit() {
         actions={<Button variant="outline" onClick={() => navigate(`/customers/${id}`)}>{t('common.back')}</Button>}
       />
       <Card>
+        {error && <Alert variant="danger" className="mb-4">{error}</Alert>}
         <CustomerForm
           initialValues={initialValues}
           onSubmit={handleSubmit}
           onCancel={() => navigate(`/customers/${id}`)}
+          loading={saving}
         />
       </Card>
     </div>

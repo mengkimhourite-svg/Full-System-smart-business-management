@@ -14,6 +14,7 @@ export default {
     sales: 'ការលក់',
     products: 'ផលិតផល',
     inventory: 'សារពើភ័ណ្ឌ',
+    staffInventory: 'សារពើភ័ណ្ឌបុគ្គលិក',
     customers: 'អតិថិជន',
     orders: 'ការបញ្ជាទិញ',
     reports: 'របាយការណ៍',

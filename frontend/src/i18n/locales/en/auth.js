@@ -49,4 +49,6 @@ export default {
   errorCodeRequired: "Please enter the 6-digit code.",
   digit: "Digit {{n}}",
   verify: "Verify",
+  verifyEmail: "Verify email",
+  passwordResetSuccess: "Your password has been reset successfully. You can now sign in with your new password.",
 };

@@ -7,6 +7,8 @@ import Icon from '../common/Icon.jsx';
 import { homePathFor } from '../../utils/rbac.js';
 import { useWorkspaceBase } from '../../utils/workspace.js';
 
+const STAFF_INVENTORY_ITEM = { to: '/staff-inventory', itemKey: 'staffInventory', icon: 'eye', permission: 'view_inventory' };
+
 const NAV_SECTIONS = [
   {
     sectionKey: 'overview',
@@ -14,7 +16,8 @@ const NAV_SECTIONS = [
       { to: '/dashboard', itemKey: 'dashboard', icon: 'dashboard', end: true, permission: 'view_reports' },
       { to: '/sales', itemKey: 'sales', icon: 'sales', permission: 'manage_sales', badge: null },
       { to: '/products', itemKey: 'products', icon: 'products', permission: ['manage_products', 'view_products'] },
-      { to: '/inventory', itemKey: 'inventory', icon: 'inventory', permission: ['manage_inventory', 'view_inventory'], badge: { count: 3, variant: 'warning' } },
+      { to: '/inventory', itemKey: 'inventory', icon: 'inventory', permission: ['manage_inventory'], badge: { count: 3, variant: 'warning' } },
+      STAFF_INVENTORY_ITEM,
       { to: '/customers', itemKey: 'customers', icon: 'customers', permission: ['manage_customers', 'view_customers'] },
       { to: '/orders', itemKey: 'orders', icon: 'cart', permission: ['manage_orders', 'view_orders'], badge: { count: 12, variant: 'info' } },
       { to: '/reports', itemKey: 'reports', icon: 'reports', permission: 'view_reports' },
@@ -47,7 +50,9 @@ const NAV_SECTIONS = [
     sectionKey: 'analytics',
     items: [
       { to: '/ai', itemKey: 'aiInsights', icon: 'ai', end: true, permission: 'view_reports', badge: { text: 'AI', variant: 'ai' } },
+      { to: '/ai/sales-forecast', itemKey: 'aiSalesForecast', icon: 'sparkles', permission: 'view_reports', badge: { text: 'New', variant: 'success' } },
       { to: '/ai/sales', itemKey: 'salesForecast', icon: 'sales', permission: 'view_reports' },
+      { to: '/ai/inventory-forecast', itemKey: 'aiInventoryForecast', icon: 'sparkles', permission: 'view_reports', badge: { text: 'New', variant: 'success' } },
       { to: '/ai/inventory', itemKey: 'inventoryForecast', icon: 'inventory', permission: 'view_reports' },
       { to: '/ai/customers', itemKey: 'customerInsights', icon: 'customers', permission: 'view_reports' },
       { to: '/ai/recommendations', itemKey: 'recommendations', icon: 'sparkles', permission: 'view_reports' },
@@ -283,9 +288,13 @@ const Sidebar = memo(function Sidebar({ open, onClose, collapsed, onToggleCollap
             onClick={() => setShowProfileMenu(!showProfileMenu)}
           >
             <div className="sidebar-avatar-wrapper">
-              <span className="sidebar-avatar" aria-hidden="true">
-                {(user?.name || 'U').charAt(0).toUpperCase()}
-              </span>
+              {user?.avatar_url ? (
+                <img src={user.avatar_url} alt={user?.name || 'User'} className="sidebar-avatar" />
+              ) : (
+                <span className="sidebar-avatar" aria-hidden="true">
+                  {(user?.name || 'U').charAt(0).toUpperCase()}
+                </span>
+              )}
               <span className="sidebar-avatar-status" />
             </div>
             {!collapsed && (
@@ -315,9 +324,13 @@ const Sidebar = memo(function Sidebar({ open, onClose, collapsed, onToggleCollap
                 transition={{ duration: 0.15 }}
               >
                 <div className="sidebar-profile-header">
-                  <span className="sidebar-profile-avatar">
-                    {(user?.name || 'U').charAt(0).toUpperCase()}
-                  </span>
+                  {user?.avatar_url ? (
+                    <img src={user.avatar_url} alt={user?.name || 'User'} className="sidebar-profile-avatar" />
+                  ) : (
+                    <span className="sidebar-profile-avatar">
+                      {(user?.name || 'U').charAt(0).toUpperCase()}
+                    </span>
+                  )}
                   <div>
                     <p className="sidebar-profile-name">{user?.name || 'User'}</p>
                     <p className="sidebar-profile-email">{user?.email || 'user@example.com'}</p>

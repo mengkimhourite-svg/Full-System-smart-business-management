@@ -65,10 +65,10 @@ export default function ProductForm({ initialValues, onSubmit, onCancel, submitt
     }
 
     const submitData = { ...values };
+    delete submitData.image_url;
     if (imageFile) {
       submitData.imageFile = imageFile;
     }
-    setMessage({ type: 'success', text: 'Product form validated successfully.' });
     onSubmit?.(submitData);
   };
 

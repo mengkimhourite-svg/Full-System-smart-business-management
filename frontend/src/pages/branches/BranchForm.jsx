@@ -4,6 +4,8 @@ import Select from '../../components/common/Select.jsx';
 import Button from '../../components/common/Button.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import { BRANCH_STATUSES } from '../../services/branchApi.js';
+import { validatePhone } from '../../utils/validation.js';
+import { normalizePhone, handlePhoneInput } from '../../utils/format.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -32,6 +34,10 @@ export default function BranchForm({ initialValues, onSubmit, submitting = false
     if (!values.email.trim()) next.email = 'Email is required.';
     else if (!EMAIL_RE.test(values.email)) next.email = 'Enter a valid email address.';
     if (!values.status) next.status = 'Select a status.';
+    if (values.phone) {
+      const phoneErr = validatePhone(values.phone);
+      if (phoneErr) next.phone = phoneErr;
+    }
     return next;
   };
 
@@ -44,7 +50,7 @@ export default function BranchForm({ initialValues, onSubmit, submitting = false
     const payload = {
       name: values.name.trim(),
       location: values.location.trim(),
-      phone: values.phone.trim(),
+      phone: normalizePhone(values.phone),
       contact_name: values.contact_name.trim(),
       email: values.email.trim(),
       status: values.status,
@@ -87,8 +93,11 @@ export default function BranchForm({ initialValues, onSubmit, submitting = false
       />
       <Input
         label="Phone"
+        type="tel"
         value={values.phone}
-        onChange={updateField('phone')}
+        onChange={(e) => { setValues((v) => ({ ...v, phone: handlePhoneInput(e) })); setErrors((er) => ({ ...er, phone: undefined })); }}
+        error={errors.phone}
+        placeholder="+855 12 345 678"
       />
       <Input
         label="Email"

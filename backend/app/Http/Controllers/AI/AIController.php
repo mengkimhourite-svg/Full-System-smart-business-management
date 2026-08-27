@@ -143,6 +143,28 @@ class AIController extends Controller
         ]);
     }
 
+    public function salesForecastFull(Request $request)
+    {
+        $months = $request->integer('months', 6);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Full sales forecast',
+            'data' => $this->service->fullSalesForecast($months),
+        ]);
+    }
+
+    public function inventoryForecastFull(Request $request)
+    {
+        $horizon = $request->integer('horizon', 30);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Full inventory forecast',
+            'data' => $this->service->fullInventoryForecast($horizon),
+        ]);
+    }
+
     public function chat(Request $request)
     {
         $data = $request->validate([

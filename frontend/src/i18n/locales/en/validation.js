@@ -12,7 +12,7 @@ export default {
   maxLength: '{{field}} must be at most {{max}} characters.',
   number: '{{field}} must be a number.',
   positive: '{{field}} must be greater than 0.',
-  phone: 'Invalid phone number.',
+  phone: 'Enter a valid Cambodia phone number (e.g., 012345678 or +85512345678).',
   url: 'Invalid URL.',
   selectOption: 'Please select a {{field}}.',
   invalidFormat: 'Invalid {{field}} format.',

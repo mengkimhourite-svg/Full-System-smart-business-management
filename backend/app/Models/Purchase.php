@@ -21,13 +21,16 @@ class Purchase extends Model
         'status',
         'subtotal',
         'tax',
+        'discount',
         'total',
+        'notes',
         'received_at',
     ];
 
     protected $casts = [
         'subtotal' => 'decimal:2',
         'tax' => 'decimal:2',
+        'discount' => 'decimal:2',
         'total' => 'decimal:2',
         'received_at' => 'datetime',
     ];

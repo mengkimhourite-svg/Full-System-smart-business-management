@@ -12,11 +12,17 @@ import * as mock from './mockBackend.js';
 export const getSalesForecast = (params) =>
   config.useMock ? mock.getSalesForecast(params) : apiRequest('/v1/ai/sales-forecast', { params });
 
+export const getSalesForecastFull = (params) =>
+  config.useMock ? mock.getSalesForecast(params) : apiRequest('/v1/ai/sales-forecast-full', { params });
+
 export const getSalesPrediction = (params) =>
   config.useMock ? mock.getSalesPrediction(params) : apiRequest('/v1/ai/sales-prediction', { params });
 
 export const getInventoryForecast = (params) =>
   config.useMock ? mock.getInventoryForecast(params) : apiRequest('/v1/ai/inventory-forecast', { params });
+
+export const getInventoryForecastFull = (params) =>
+  config.useMock ? mock.getInventoryForecast(params) : apiRequest('/v1/ai/inventory-forecast-full', { params });
 
 export const getInventoryPrediction = (params) =>
   config.useMock ? mock.getInventoryForecast(params) : apiRequest('/v1/ai/inventory-prediction', { params });

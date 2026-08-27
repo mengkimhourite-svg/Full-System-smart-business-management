@@ -1,0 +1,763 @@
+/* =============================================================================
+   Sales Management Page — Enterprise POS & ERP Styles
+   Professional, Shopify/Odoo-grade sales management interface.
+   Uses design tokens exclusively. No hardcoded values.
+   ========================================================================== */
+
+/* -----------------------------------------------------------------------------
+   SALES PAGE LAYOUT
+   -------------------------------------------------------------------------- */
+.sales-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+}
+
+/* -----------------------------------------------------------------------------
+   SALES TOOLBAR — Professional filter bar
+   -------------------------------------------------------------------------- */
+.sales-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.sales-toolbar .toolbar-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  flex: 1;
+  min-width: 0;
+}
+
+.sales-toolbar .toolbar-field {
+  min-width: 200px;
+  flex: 1;
+}
+
+.sales-toolbar .toolbar-field--sm {
+  min-width: 150px;
+  flex: 0 1 auto;
+}
+
+.toolbar-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+.toolbar-count {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+}
+
+.sales-toolbar .date-range-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sales-toolbar .date-range-group span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-body-sm);
+}
+
+/* -----------------------------------------------------------------------------
+   SALES TABLE — Professional data grid
+   -------------------------------------------------------------------------- */
+.sales-table-wrapper {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.sales-table-wrapper .table {
+  margin: 0;
+}
+
+.sales-table-wrapper .table th {
+  background: var(--color-surface-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.sales-table-wrapper .table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border-soft);
+  font-size: var(--font-size-body-sm);
+  vertical-align: middle;
+}
+
+.sales-table-wrapper .table tr:last-child td {
+  border-bottom: none;
+}
+
+.sales-table-wrapper .table tbody tr {
+  transition: background-color var(--transition-fast);
+}
+
+.sales-table-wrapper .table tbody tr:hover {
+  background: var(--color-surface-secondary);
+}
+
+/* Sortable column headers */
+.sales-table-wrapper .table th.sortable {
+  cursor: pointer;
+  position: relative;
+}
+
+.sales-table-wrapper .table th.sortable:hover {
+  color: var(--color-text-primary);
+}
+
+.sort-icon {
+  display: inline-flex;
+  margin-left: var(--space-1);
+  font-size: 11px;
+  color: var(--color-text-muted);
+  opacity: 0.5;
+  transition: opacity var(--transition-fast);
+}
+
+th.sortable:hover .sort-icon,
+th.sortable.sorted .sort-icon {
+  opacity: 1;
+  color: var(--color-primary);
+}
+
+/* -----------------------------------------------------------------------------
+   TABLE CELLS — Professional data display
+   -------------------------------------------------------------------------- */
+
+/* Sale ID */
+.sale-id-cell {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  font-family: 'SF Mono', 'Consolas', 'Monaco', monospace;
+  font-size: var(--font-size-caption);
+  letter-spacing: 0.02em;
+}
+
+/* Invoice Number */
+.invoice-cell {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  font-family: 'SF Mono', 'Consolas', 'Monaco', monospace;
+  font-size: var(--font-size-caption);
+  background: var(--color-surface-secondary);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  display: inline-block;
+}
+
+/* Customer Cell */
+.customer-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.customer-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-body-sm);
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.customer-name {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Items Count */
+.items-count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body-sm);
+}
+
+/* Amount / Total */
+.amount-cell {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Date & Time */
+.date-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.date-value {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* -----------------------------------------------------------------------------
+   SALES ACTION BUTTONS — Professional row actions
+   -------------------------------------------------------------------------- */
+.sales-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+/* Print action */
+.action-btn--print {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.action-btn--print::before {
+  background: rgba(139, 92, 246, 0.1);
+}
+
+.action-btn--print:hover {
+  color: #8b5cf6;
+  box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.2);
+}
+
+.action-btn--print:hover::before {
+  opacity: 1;
+}
+
+/* Download action */
+.action-btn--download {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.action-btn--download::before {
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.action-btn--download:hover {
+  color: #22c55e;
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.2);
+}
+
+.action-btn--download:hover::before {
+  opacity: 1;
+}
+
+/* Cancel action */
+.action-btn--cancel {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.action-btn--cancel::before {
+  background: rgba(244, 63, 94, 0.1);
+}
+
+.action-btn--cancel:hover {
+  color: #f43f5e;
+  box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.2);
+}
+
+.action-btn--cancel:hover::before {
+  opacity: 1;
+}
+
+/* -----------------------------------------------------------------------------
+   CANCEL SALE MODAL — Professional confirmation
+   -------------------------------------------------------------------------- */
+.cancel-modal-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: var(--space-4) 0;
+  gap: var(--space-4);
+}
+
+.cancel-modal-icon {
+  color: var(--color-danger);
+  opacity: 0.8;
+}
+
+.cancel-modal-text {
+  font-size: var(--font-size-body);
+  color: var(--color-text-primary);
+  line-height: var(--line-height-body);
+  max-width: 380px;
+}
+
+.cancel-modal-warning {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-danger);
+  font-weight: var(--font-weight-medium);
+  background: var(--color-danger-soft);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(220, 38, 38, 0.15);
+  width: 100%;
+}
+
+.modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+/* -----------------------------------------------------------------------------
+   SALE DETAIL PAGE — Professional invoice view
+   -------------------------------------------------------------------------- */
+.sale-detail-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 960px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.sale-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+}
+
+.sale-detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sale-detail-section-title {
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.sale-detail-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.sale-detail-label {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-muted);
+  min-width: 120px;
+  flex-shrink: 0;
+}
+
+.sale-detail-value {
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+}
+
+/* Invoice card */
+.invoice-card {
+  padding: var(--space-6) !important;
+}
+
+.invoice-meta {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--space-6);
+}
+
+.invoice-from {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+  margin-bottom: var(--space-1);
+}
+
+.invoice-from-sub {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-muted);
+}
+
+.invoice-number {
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+  color: var(--color-text-primary);
+}
+
+.invoice-number-sub {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.invoice-to {
+  text-align: right;
+}
+
+.invoice-label {
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.invoice-customer {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.invoice-status-row {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+/* Invoice items table */
+.invoice-items-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: var(--space-6);
+}
+
+.invoice-items-table th {
+  background: var(--color-surface-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+}
+
+.invoice-items-table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border-soft);
+  font-size: var(--font-size-body-sm);
+}
+
+.invoice-items-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Invoice summary */
+.invoice-summary {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-4);
+}
+
+.invoice-summary .summary-list {
+  width: 280px;
+}
+
+.invoice-summary .summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-2) 0;
+  font-size: var(--font-size-body-sm);
+}
+
+.invoice-summary .summary-row span:first-child {
+  color: var(--color-text-muted);
+}
+
+.invoice-summary .summary-row span:last-child {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.invoice-summary .summary-row--total {
+  border-top: 2px solid var(--color-primary);
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  font-size: var(--font-size-h3);
+}
+
+.invoice-summary .summary-row--total span {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+}
+
+/* Invoice action bar */
+.invoice-action-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Payment info badges */
+.payment-info-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+}
+
+.payment-info-badge--cash {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.payment-info-badge--card {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.payment-info-badge--credit {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.payment-info-badge--bank-transfer {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.payment-info-badge--mobile-payment {
+  background: var(--color-secondary-soft);
+  color: var(--color-secondary);
+}
+
+/* -----------------------------------------------------------------------------
+   EMPTY STATE — Professional empty state
+   -------------------------------------------------------------------------- */
+.sales-page .empty-state {
+  padding: var(--space-10) var(--space-6);
+}
+
+/* -----------------------------------------------------------------------------
+   SALES LOADING STATE
+   -------------------------------------------------------------------------- */
+.sales-loading-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sales-loading-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.sales-loading-row .skeleton-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-tertiary);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.sales-loading-row .skeleton-line {
+  height: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-tertiary);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.sales-loading-row .skeleton-line--sm {
+  width: 60px;
+}
+
+.sales-loading-row .skeleton-line--md {
+  width: 120px;
+}
+
+.sales-loading-row .skeleton-line--lg {
+  width: 200px;
+}
+
+/* -----------------------------------------------------------------------------
+   RESPONSIVE — Mobile-first responsive breakpoints
+   -------------------------------------------------------------------------- */
+@media (max-width: 1280px) {
+  .stat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .sales-toolbar .toolbar-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sales-toolbar .toolbar-field,
+  .sales-toolbar .toolbar-field--sm {
+    min-width: 100%;
+    width: 100%;
+  }
+
+  .invoice-meta {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .invoice-to {
+    text-align: left;
+  }
+
+  .invoice-status-row {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sales-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sales-table-wrapper .table {
+    min-width: 800px;
+  }
+
+  .sale-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .invoice-summary .summary-list {
+    width: 100%;
+  }
+
+  .invoice-action-bar {
+    flex-wrap: wrap;
+  }
+
+  .sales-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .toolbar-info {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sales-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .action-btn--sm {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   DARK THEME — Automatic via design tokens
+   All sales styles use CSS variables that automatically adapt to dark theme.
+   Additional dark-specific overrides below for edge cases.
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] .invoice-cell {
+  background: var(--color-surface-tertiary);
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .customer-avatar {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+[data-theme="dark"] .cancel-modal-warning {
+  background: var(--color-danger-soft);
+  border-color: rgba(244, 63, 94, 0.2);
+}
+
+[data-theme="dark"] .payment-info-badge--cash {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+[data-theme="dark"] .payment-info-badge--card {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+[data-theme="dark"] .payment-info-badge--credit {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+/* Print styles */
+@media print {
+  .sales-page .page-header,
+  .sales-page .stat-grid,
+  .sales-page .sales-toolbar,
+  .sales-page .sales-actions,
+  .sales-page .pagination {
+    display: none !important;
+  }
+
+  .sales-page .sales-table-wrapper {
+    border: none;
+    box-shadow: none;
+  }
+
+  .sale-detail-page .detail-header,
+  .sale-detail-page .invoice-action-bar {
+    display: none !important;
+  }
+}

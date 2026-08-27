@@ -1,32 +1,43 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import Button from '../../components/common/Button.jsx';
-import Input from '../../components/common/Input.jsx';
-import Select from '../../components/common/Select.jsx';
 import Icon from '../../components/common/Icon.jsx';
-import Alert from '../../components/common/Alert.jsx';
+import Loading from '../../components/common/Loading.jsx';
 import { formatCurrency } from '../../utils/format.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useMutation } from '../../hooks/useAsync.js';
 import { getSuppliers } from '../../services/supplierApi.js';
+import { getProducts } from '../../services/productApi.js';
 import { createPurchase } from '../../services/purchaseApi.js';
-
-const emptyItem = { product_name: '', sku: '', quantity: 1, unit_cost: 0 };
 
 export default function PurchaseCreate() {
   const navigate = useNavigate();
-  const { data: suppliers = [], loading: suppliersLoading } = useAsync(() => getSuppliers(), []);
+  const { data: suppliersResp, loading: suppliersLoading } = useAsync(() => getSuppliers(), []);
+  const { data: productsResp, loading: productsLoading } = useAsync(() => getProducts(), []);
+
+  const suppliers = useMemo(() => {
+    if (Array.isArray(suppliersResp)) return suppliersResp;
+    return suppliersResp?.data || [];
+  }, [suppliersResp]);
+
+  const products = useMemo(() => {
+    if (Array.isArray(productsResp)) return productsResp;
+    return productsResp?.data || [];
+  }, [productsResp]);
 
   const [supplierId, setSupplierId] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-  const [items, setItems] = useState([{ ...emptyItem }]);
+  const [notes, setNotes] = useState('');
+  const [tax, setTax] = useState(0);
+  const [discount, setDiscount] = useState(0);
+  const [items, setItems] = useState([{ product_id: '', quantity: 1, unit_price: 0 }]);
   const [errors, setErrors] = useState({});
   const [error, setError] = useState(null);
   const { mutate: create, loading } = useMutation(createPurchase);
 
-  const addItem = () => setItems((prev) => [...prev, { ...emptyItem }]);
+  const addItem = () => setItems((prev) => [...prev, { product_id: '', quantity: 1, unit_price: 0 }]);
   const removeItem = (idx) => setItems((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev));
 
   const updateItem = (idx, field, value) => {
@@ -34,9 +45,11 @@ export default function PurchaseCreate() {
       prev.map((it, i) => {
         if (i !== idx) return it;
         const next = { ...it, [field]: value };
-        if (field === 'quantity' || field === 'unit_cost') {
-          next.quantity = field === 'quantity' ? Number(value) || 0 : next.quantity;
-          next.unit_cost = field === 'unit_cost' ? Number(value) || 0 : next.unit_cost;
+        if (field === 'product_id') {
+          const product = products.find((p) => p.id === Number(value));
+          if (product) {
+            next.unit_price = Number(product.cost_price) || Number(product.unit_price) || 0;
+          }
         }
         return next;
       })
@@ -44,14 +57,14 @@ export default function PurchaseCreate() {
     setErrors((prev) => ({ ...prev, items: undefined }));
   };
 
-  const total = items.reduce((sum, it) => sum + (Number(it.quantity) || 0) * (Number(it.unit_cost) || 0), 0);
+  const subtotal = items.reduce((sum, it) => sum + (Number(it.quantity) || 0) * (Number(it.unit_price) || 0), 0);
+  const total = subtotal + (Number(tax) || 0) - (Number(discount) || 0);
 
   const validate = () => {
     const next = {};
-    if (!supplierId) next.supplierId = 'Select a supplier.';
-    if (!date) next.date = 'Date is required.';
-    const invalidLine = items.some((it) => !it.product_name.trim() || (Number(it.quantity) || 0) <= 0);
-    if (invalidLine) next.items = 'Each line needs a product name and a quantity greater than zero.';
+    if (!supplierId) next.supplierId = 'Please select a supplier.';
+    const hasInvalid = items.some((it) => !it.product_id || (Number(it.quantity) || 0) <= 0);
+    if (hasInvalid) next.items = 'Each line must have a product selected and quantity greater than zero.';
     return next;
   };
 
@@ -63,17 +76,16 @@ export default function PurchaseCreate() {
       setErrors(next);
       return;
     }
-    const supplier = suppliers.find((s) => s.id === Number(supplierId));
     try {
       await create({
         supplier_id: Number(supplierId),
-        supplier_name: supplier?.name || '',
-        date,
+        tax: Number(tax) || 0,
+        discount: Number(discount) || 0,
+        notes: notes || null,
         items: items.map((it) => ({
-          product_name: it.product_name,
-          sku: it.sku,
+          product_id: Number(it.product_id),
           quantity: Number(it.quantity) || 0,
-          unit_cost: Number(it.unit_cost) || 0,
+          unit_price: Number(it.unit_price) || 0,
         })),
       });
       navigate('/purchases');
@@ -82,122 +94,214 @@ export default function PurchaseCreate() {
     }
   };
 
-  const supplierOptions = suppliers.map((s) => ({ value: String(s.id), label: s.name }));
+  const isLoading = suppliersLoading || productsLoading;
 
   return (
-    <div>
+    <div className="purchase-form-page">
       <PageHeader
-        title="Create Purchase"
-        
-        actions={<Button variant="outline" onClick={() => navigate('/purchases')}>Back</Button>}
+        title="Create Purchase Order"
+        subtitle="Create a new purchase order with products from inventory"
+        actions={
+          <Button variant="outline" leftIcon={<Icon name="arrow-right" size={18} />} onClick={() => navigate('/purchases')}>
+            Back to Purchases
+          </Button>
+        }
       />
-      {error && (
-        <Alert variant="danger" className="login-alert">
-          {error}
-        </Alert>
-      )}
-      <Card>
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="form-grid">
-            <Select
-              label="Supplier"
-              required
-              placeholder={suppliersLoading ? 'Loading…' : 'Select supplier'}
-              options={supplierOptions}
-              value={supplierId}
-              onChange={(e) => {
-                setSupplierId(e.target.value);
-                setErrors((prev) => ({ ...prev, supplierId: undefined }));
-              }}
-              error={errors.supplierId}
-            />
-            <Input
-              label="Date"
-              type="date"
-              required
-              value={date}
-              onChange={(e) => {
-                setDate(e.target.value);
-                setErrors((prev) => ({ ...prev, date: undefined }));
-              }}
-              error={errors.date}
-            />
-          </div>
 
-          <div className="field-full" style={{ marginTop: 'var(--space-4)' }}>
-            <div className="order-items-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-2)' }}>
-              <span style={{ fontWeight: 'var(--font-weight-semibold)' }}>Line Items</span>
-              <Button type="button" size="sm" variant="outline" onClick={addItem} leftIcon={<Icon name="products" size={16} />}>
-                Add Item
-              </Button>
+      {error && (
+        <div className="purchase-form-error">
+          <Icon name="close" size={16} />
+          <span>{error}</span>
+          <button onClick={() => setError(null)}><Icon name="close" size={14} /></button>
+        </div>
+      )}
+
+      {isLoading ? (
+        <Loading variant="block" />
+      ) : (
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="purchase-form-grid">
+            {/* Left Column - Items */}
+            <div className="purchase-form-main">
+              <motion.div className="purchase-form-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+                <div className="purchase-form-card-header">
+                  <h3 className="purchase-form-card-title">
+                    <Icon name="inventory" size={18} /> Purchase Items
+                  </h3>
+                  <Button type="button" size="sm" variant="outline" onClick={addItem} leftIcon={<Icon name="products" size={16} />}>
+                    Add Item
+                  </Button>
+                </div>
+
+                {errors.items && (
+                  <div className="purchase-form-field-error">{errors.items}</div>
+                )}
+
+                <div className="purchase-form-items">
+                  {items.map((item, idx) => {
+                    const lineTotal = (Number(item.quantity) || 0) * (Number(item.unit_price) || 0);
+                    return (
+                      <motion.div
+                        key={idx}
+                        className="purchase-form-item"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.2, delay: idx * 0.05 }}
+                      >
+                        <div className="purchase-form-item-index">{idx + 1}</div>
+                        <div className="purchase-form-item-fields">
+                          <div className="purchase-form-field purchase-form-field--product">
+                            <label className="purchase-form-label">Product *</label>
+                            <select
+                              value={item.product_id}
+                              onChange={(e) => updateItem(idx, 'product_id', e.target.value)}
+                              className="purchase-form-select"
+                            >
+                              <option value="">Select product...</option>
+                              {products.map((p) => (
+                                <option key={p.id} value={p.id}>
+                                  {p.name} ({p.sku}) - {formatCurrency(p.cost_price || p.unit_price)}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="purchase-form-field purchase-form-field--qty">
+                            <label className="purchase-form-label">Quantity *</label>
+                            <input
+                              type="number"
+                              min="1"
+                              value={item.quantity}
+                              onChange={(e) => updateItem(idx, 'quantity', e.target.value)}
+                              className="purchase-form-input"
+                            />
+                          </div>
+                          <div className="purchase-form-field purchase-form-field--price">
+                            <label className="purchase-form-label">Unit Price *</label>
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={item.unit_price}
+                              onChange={(e) => updateItem(idx, 'unit_price', e.target.value)}
+                              className="purchase-form-input"
+                            />
+                          </div>
+                          <div className="purchase-form-field purchase-form-field--total">
+                            <label className="purchase-form-label">Line Total</label>
+                            <div className="purchase-form-line-total">{formatCurrency(lineTotal)}</div>
+                          </div>
+                          <button
+                            type="button"
+                            className="purchase-form-remove-btn"
+                            disabled={items.length <= 1}
+                            onClick={() => removeItem(idx)}
+                            title="Remove item"
+                          >
+                            <Icon name="close" size={16} />
+                          </button>
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              </motion.div>
             </div>
 
-            {errors.items && (
-              <Alert variant="danger" className="login-alert" style={{ marginBottom: 'var(--space-3)' }}>
-                {errors.items}
-              </Alert>
-            )}
+            {/* Right Column - Summary */}
+            <div className="purchase-form-sidebar">
+              <motion.div className="purchase-form-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+                <div className="purchase-form-card-header">
+                  <h3 className="purchase-form-card-title">
+                    <Icon name="reports" size={18} /> Order Summary
+                  </h3>
+                </div>
 
-            <div className="order-items">
-              {items.map((it, idx) => (
-                <div key={idx} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr auto', gap: 'var(--space-3)', alignItems: 'end' }}>
-                  <Input
-                    label="Product Name"
-                    value={it.product_name}
-                    onChange={(e) => updateItem(idx, 'product_name', e.target.value)}
-                  />
-                  <Input
-                    label="SKU"
-                    value={it.sku}
-                    onChange={(e) => updateItem(idx, 'sku', e.target.value)}
-                  />
-                  <Input
-                    label="Quantity"
-                    type="number"
-                    min="0"
-                    value={it.quantity}
-                    onChange={(e) => updateItem(idx, 'quantity', e.target.value)}
-                  />
-                  <Input
-                    label="Unit Cost"
+                <div className="purchase-form-field">
+                  <label className="purchase-form-label">Supplier *</label>
+                  <select
+                    value={supplierId}
+                    onChange={(e) => { setSupplierId(e.target.value); setErrors((prev) => ({ ...prev, supplierId: undefined })); }}
+                    className="purchase-form-select"
+                  >
+                    <option value="">{suppliersLoading ? 'Loading suppliers...' : 'Select supplier...'}</option>
+                    {suppliers.map((s) => (
+                      <option key={s.id} value={s.id}>{s.name}</option>
+                    ))}
+                  </select>
+                  {errors.supplierId && <span className="purchase-form-field-error">{errors.supplierId}</span>}
+                </div>
+
+                <div className="purchase-form-field">
+                  <label className="purchase-form-label">Tax</label>
+                  <input
                     type="number"
                     min="0"
                     step="0.01"
-                    value={it.unit_cost}
-                    onChange={(e) => updateItem(idx, 'unit_cost', e.target.value)}
+                    value={tax}
+                    onChange={(e) => setTax(e.target.value)}
+                    className="purchase-form-input"
+                    placeholder="0.00"
                   />
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    disabled={items.length <= 1}
-                    onClick={() => removeItem(idx)}
-                    aria-label="Remove item"
-                  >
-                    <Icon name="close" size={16} />
-                  </Button>
                 </div>
-              ))}
-            </div>
 
-            <div className="summary-list" style={{ marginTop: 'var(--space-4)', maxWidth: 320 }}>
-              <div className="summary-row summary-row--total">
-                <span>Total</span>
-                <span>{formatCurrency(total)}</span>
+                <div className="purchase-form-field">
+                  <label className="purchase-form-label">Discount</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={discount}
+                    onChange={(e) => setDiscount(e.target.value)}
+                    className="purchase-form-input"
+                    placeholder="0.00"
+                  />
+                </div>
+
+                <div className="purchase-form-field">
+                  <label className="purchase-form-label">Notes</label>
+                  <textarea
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    className="purchase-form-textarea"
+                    rows={3}
+                    placeholder="Order notes, delivery instructions..."
+                  />
+                </div>
+
+                <div className="purchase-form-totals">
+                  <div className="purchase-form-total-row">
+                    <span>Subtotal</span>
+                    <span>{formatCurrency(subtotal)}</span>
+                  </div>
+                  <div className="purchase-form-total-row">
+                    <span>Tax</span>
+                    <span>{formatCurrency(Number(tax) || 0)}</span>
+                  </div>
+                  {(Number(discount) || 0) > 0 && (
+                    <div className="purchase-form-total-row purchase-form-total-row--discount">
+                      <span>Discount</span>
+                      <span>-{formatCurrency(Number(discount) || 0)}</span>
+                    </div>
+                  )}
+                  <div className="purchase-form-total-row purchase-form-total-row--grand">
+                    <span>Total</span>
+                    <span>{formatCurrency(Math.max(0, total))}</span>
+                  </div>
+                </div>
+              </motion.div>
+
+              <div className="purchase-form-actions">
+                <Button type="submit" loading={loading} className="purchase-form-submit">
+                  Create Purchase Order
+                </Button>
+                <Button type="button" variant="outline" onClick={() => navigate('/purchases')} className="purchase-form-cancel">
+                  Cancel
+                </Button>
               </div>
             </div>
           </div>
-
-          <div className="form-actions">
-            <Button type="submit" loading={loading}>
-              Create Purchase
-            </Button>
-            <Button type="button" variant="outline" onClick={() => navigate('/purchases')}>
-              Cancel
-            </Button>
-          </div>
         </form>
-      </Card>
+      )}
     </div>
   );
 }

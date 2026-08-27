@@ -4,6 +4,7 @@ import Select from '../common/Select.jsx';
 import Button from '../common/Button.jsx';
 import Alert from '../common/Alert.jsx';
 import { validateRequired, validateEmail, validatePhone } from '../../utils/validation.js';
+import { normalizePhone, handlePhoneInput } from '../../utils/format.js';
 import { CUSTOMER_STATUSES } from '../../services/reference.js';
 import { useTranslation } from 'react-i18next';
 
@@ -43,7 +44,7 @@ export default function CustomerForm({ initialValues, onSubmit, onCancel, submit
       return;
     }
     setMessage({ type: 'success', text: t('customers.formValidated') });
-    onSubmit?.(values);
+    onSubmit?.({ ...values, phone: normalizePhone(values.phone) });
   };
 
   const handleReset = () => {
@@ -79,8 +80,9 @@ export default function CustomerForm({ initialValues, onSubmit, onCancel, submit
         />
         <Input
           label={t('common.field.phone')}
+          type="tel"
           value={values.phone}
-          onChange={(e) => setField('phone', e.target.value)}
+          onChange={(e) => setField('phone', handlePhoneInput(e))}
           error={errors.phone}
           placeholder="+855 12 345 678"
         />

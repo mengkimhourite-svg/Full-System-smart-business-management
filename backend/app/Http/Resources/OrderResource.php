@@ -33,6 +33,7 @@ class OrderResource extends JsonResource
                     return [
                         'id' => $item->id,
                         'product' => optional($item->product)->name,
+                        'image_url' => optional($item->product)->image_url,
                         'quantity' => (int) $item->quantity,
                         'unit_price' => (float) $item->unit_price,
                         'total' => (float) $item->total,

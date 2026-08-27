@@ -15,9 +15,10 @@ import Icon from '../../components/common/Icon.jsx';
 const PAGE_SIZE = 9;
 
 function ProductThumb({ product }) {
+  const src = product.image_url || product.image;
   return (
     <span className="store-thumb">
-      {product.image ? <img src={product.image} alt={product.name} loading="lazy" /> : <Icon name="products" size={34} />}
+      {src ? <img src={src} alt={product.name} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '0.5rem' }} /> : <Icon name="products" size={34} />}
     </span>
   );
 }

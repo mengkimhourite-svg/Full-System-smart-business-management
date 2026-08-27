@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
@@ -9,6 +9,7 @@ import Button from '../components/common/Button.jsx';
 import Badge from '../components/common/Badge.jsx';
 import Icon from '../components/common/Icon.jsx';
 import ConfirmModal from '../components/business/ConfirmModal.jsx';
+import { normalizePhone, handlePhoneInput } from '../utils/format.js';
 
 const fadeIn = {
   initial: { opacity: 0, y: 20 },
@@ -147,7 +148,7 @@ export default function Profile() {
       }
       
       // Update profile fields
-      await updateProfile(formValues);
+      await updateProfile({ ...formValues, phone: normalizePhone(formValues.phone) });
       await refreshUser();
       setFormSuccess(true);
       setIsEditing(false);
@@ -243,7 +244,18 @@ export default function Profile() {
     }
   });
 
-  const displayAvatar = avatarFile ? URL.createObjectURL(avatarFile) : user?.avatar_url || user?.avatar;
+  const avatarPreviewUrl = useMemo(() => {
+    if (avatarFile) return URL.createObjectURL(avatarFile);
+    return null;
+  }, [avatarFile]);
+
+  useEffect(() => {
+    return () => {
+      if (avatarPreviewUrl) URL.revokeObjectURL(avatarPreviewUrl);
+    };
+  }, [avatarPreviewUrl]);
+
+  const displayAvatar = avatarPreviewUrl || user?.avatar_url || user?.avatar;
 
   // Loading skeleton
   if (authLoading) {
@@ -435,10 +447,10 @@ export default function Profile() {
                   <input
                     type="tel"
                     value={formValues.phone}
-                    onChange={(e) => setFormValues({ ...formValues, phone: e.target.value })}
+                    onChange={(e) => setFormValues({ ...formValues, phone: handlePhoneInput(e) })}
                     className="profile-form-input"
                     disabled={!isEditing}
-                    placeholder="Enter phone number"
+                    placeholder="+855 12 345 678"
                   />
                 </div>
 

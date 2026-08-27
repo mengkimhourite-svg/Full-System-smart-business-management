@@ -7,10 +7,10 @@ import { config } from '../config.js';
 
 // --- Request deduplication & short-term cache --------------------------------
 // Prevents multiple identical in-flight GET requests and caches responses
-// for a short period to avoid refetching on rapid remounts (e.g. navigation).
+// to avoid refetching on rapid remounts (e.g. navigation).
 const inflight = new Map();
 const cache = new Map();
-const CACHE_TTL = 30_000; // 30 seconds
+const CACHE_TTL = 120_000; // 2 minutes — enough for rapid navigation
 
 function cacheKey(method, url) {
   return `${method}:${url}`;

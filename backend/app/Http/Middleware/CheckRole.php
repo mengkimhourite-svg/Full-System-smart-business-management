@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpFoundation\Response;
 
 class CheckRole
@@ -15,20 +16,26 @@ class CheckRole
     {
         $user = $request->user();
 
-        if (! $user || ! $user->role) {
+        if (! $user) {
             return response()->json([
                 'success' => false,
                 'message' => 'Forbidden',
             ], 403);
         }
 
-        if (in_array($user->role->slug, $roles, true)) {
-            return $next($request);
+        $roleSlug = Cache::remember(
+            "user:{$user->id}:role",
+            now()->addMinutes(30),
+            fn () => $user->role?->slug
+        );
+
+        if (! $roleSlug || ! in_array($roleSlug, $roles, true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Forbidden',
+            ], 403);
         }
 
-        return response()->json([
-            'success' => false,
-            'message' => 'Forbidden',
-        ], 403);
+        return $next($request);
     }
 }

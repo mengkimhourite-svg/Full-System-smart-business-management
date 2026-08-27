@@ -6,23 +6,13 @@ import StatCard from '../../components/common/StatCard.jsx';
 import Card from '../../components/common/Card.jsx';
 import Table from '../../components/common/Table.jsx';
 import Icon from '../../components/common/Icon.jsx';
+import { ProductImage } from '../../components/common/ImageUpload.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import Button from '../../components/common/Button.jsx';
 import Loading from '../../components/common/Loading.jsx';
 import { formatCurrency, formatDate } from '../../utils/format.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { getProduct } from '../../services/productApi.js';
-
-const PRODUCT_EXTRA = {
-  'PR-25': { description: 'High-quality premium long-grain rice in a 25kg sack.', created: '2026-01-12', updated: '2026-08-21' },
-  'CO-5': { description: 'Pure refined cooking oil, 5 litre bottle.', created: '2026-01-15', updated: '2026-08-21' },
-  'SG-1': { description: 'Fine white granulated sugar, 1kg pack.', created: '2026-02-02', updated: '2026-08-20' },
-  'SL-05': { description: 'Iodized table salt, 500g pack.', created: '2026-02-02', updated: '2026-08-20' },
-  'TE-100': { description: 'Assorted black tea, 100 tea bags.', created: '2026-03-10', updated: '2026-08-19' },
-  'DS-1': { description: 'Lemon-scented dish washing liquid, 1 litre.', created: '2026-03-18', updated: '2026-08-19' },
-  'IN-30': { description: 'Instant noodles combo pack, 30 pieces.', created: '2026-04-01', updated: '2026-08-18' },
-  'MW-15': { description: 'Natural mineral drinking water, 1.5 litre bottle.', created: '2026-04-05', updated: '2026-08-18' },
-};
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -43,12 +33,7 @@ export default function ProductDetail() {
     );
   }
 
-  const extra = PRODUCT_EXTRA[product.sku] || {
-    description: 'No description available.',
-    created: '2026-01-01',
-    updated: '2026-08-01',
-  };
-  const min = product.min ?? 40;
+  const min = product.min ?? 0;
   const unitsSold = 120 + (product.stock % 50);
   const revenue = unitsSold * product.price;
   const avgPrice = product.price;
@@ -80,15 +65,19 @@ export default function ProductDetail() {
         <div className="detail-main">
           <Card>
             <div className="product-hero">
-              <span className="product-hero-thumb">
-                <Icon name="products" size={40} />
+              <span className="product-hero-thumb product-hero-thumb--zoomable" style={{ width: 100, height: 100 }}>
+                <ProductImage
+                  src={product.image_url}
+                  alt={product.name}
+                  size={100}
+                />
               </span>
               <div>
                 <div className="product-hero-name">{product.name}</div>
                 <div className="product-hero-cat">{product.category}</div>
               </div>
             </div>
-            <p className="product-description">{extra.description}</p>
+            {product.description && <p className="product-description">{product.description}</p>}
 
             <div className="info-grid">
               <InfoRow label="SKU" value={product.sku} />
@@ -97,8 +86,6 @@ export default function ProductDetail() {
               <InfoRow label="Current Stock" value={product.stock} />
               <InfoRow label="Minimum Stock" value={min} />
               <InfoRow label="Status" value={product.status} />
-              <InfoRow label="Created" value={formatDate(extra.created)} />
-              <InfoRow label="Last Updated" value={formatDate(extra.updated)} />
             </div>
           </Card>
 

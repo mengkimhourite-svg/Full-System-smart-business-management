@@ -18,13 +18,16 @@ class SaleController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Sale::with(['customer:id,name,email', 'user:id,name', 'items.product:id,name,sku']);
+        $query = Sale::with(['customer:id,name,email', 'user:id,name', 'items.product:id,name,sku,image_url']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
         if ($request->filled('payment_status')) {
             $query->where('payment_status', $request->payment_status);
+        }
+        if ($request->filled('payment_method')) {
+            $query->where('payment_method', $request->payment_method);
         }
         if ($request->filled('customer_id')) {
             $query->where('customer_id', $request->customer_id);
@@ -39,10 +42,16 @@ class SaleController extends Controller
             $query->where('created_at', '<=', Carbon::parse($request->date_to)->endOfDay());
         }
         if ($request->filled('search')) {
-            $query->where('sale_number', 'like', '%' . $request->search . '%');
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('sale_number', 'like', '%' . $search . '%')
+                  ->orWhereHas('customer', function ($cq) use ($search) {
+                      $cq->where('name', 'like', '%' . $search . '%');
+                  });
+            });
         }
 
-        $sortBy = in_array($request->sort_by, ['created_at', 'id', 'total', 'sale_number'])
+        $sortBy = in_array($request->sort_by, ['created_at', 'id', 'total', 'sale_number', 'status'])
             ? $request->sort_by
             : 'created_at';
         $sortDir = $request->sort_dir === 'asc' ? 'asc' : 'desc';
@@ -60,6 +69,7 @@ class SaleController extends Controller
             'customer_id' => 'nullable|exists:customers,id',
             'status' => 'sometimes|in:completed,refunded,cancelled',
             'payment_status' => 'sometimes|in:paid,partial,unpaid',
+            'payment_method' => 'sometimes|in:cash,card,credit,bank_transfer,mobile_payment',
             'tax' => 'nullable|numeric|min:0',
             'discount' => 'nullable|numeric|min:0',
             'items' => 'required|array|min:1',
@@ -136,6 +146,7 @@ class SaleController extends Controller
                 'discount' => $discount,
                 'total' => $total,
                 'payment_status' => $data['payment_status'] ?? 'paid',
+                'payment_method' => $data['payment_method'] ?? 'cash',
             ]);
 
             foreach ($itemRows as $index => $row) {
@@ -167,14 +178,14 @@ class SaleController extends Controller
             ], 500);
         }
 
-        return (new SaleResource($sale->load(['customer:id,name,email', 'user:id,name', 'items.product:id,name,sku'])))
+        return (new SaleResource($sale->load(['customer:id,name,email', 'user:id,name', 'items.product:id,name,sku,image_url'])))
             ->response()
             ->setStatusCode(201);
     }
 
     public function show(Sale $sale)
     {
-        return new SaleResource($sale->load(['customer:id,name,email', 'user:id,name', 'items.product:id,name,sku']));
+        return new SaleResource($sale->load(['customer:id,name,email', 'user:id,name', 'items.product:id,name,sku,image_url']));
     }
 
     public function update(Request $request, Sale $sale)
@@ -219,7 +230,38 @@ class SaleController extends Controller
             ], 500);
         }
 
-        return new SaleResource($sale->load(['customer:id,name,email', 'user:id,name', 'items.product:id,name,sku']));
+        return new SaleResource($sale->load(['customer:id,name,email', 'user:id,name', 'items.product:id,name,sku,image_url']));
+    }
+
+    public function cancel(Sale $sale)
+    {
+        if ($sale->status === 'cancelled') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Sale is already cancelled.',
+            ], 422);
+        }
+
+        try {
+            DB::beginTransaction();
+
+            $this->reverseStock($sale, request()->user()->id, 'Sale cancelled');
+
+            $sale->status = 'cancelled';
+            $sale->payment_status = 'unpaid';
+            $sale->save();
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            report($e);
+            return response()->json([
+                'success' => false,
+                'message' => 'Sale cancellation failed. Please try again or contact support.',
+            ], 500);
+        }
+
+        return new SaleResource($sale->load(['customer:id,name,email', 'user:id,name', 'items.product:id,name,sku,image_url']));
     }
 
     public function destroy(Sale $sale)
@@ -338,12 +380,29 @@ class SaleController extends Controller
                 ->get()
                 ->keyBy(fn ($r) => $r->year . '-' . str_pad($r->month, 2, '0', STR_PAD_LEFT));
 
-            $data = $months->map(function ($m) use ($monthlyData) {
+            $chartData = $months->map(function ($m) use ($monthlyData) {
                 $key = $m->year . '-' . str_pad($m->month, 2, '0', STR_PAD_LEFT);
                 return (float) ($monthlyData[$key]->total ?? 0);
             })->all();
 
-            return ['labels' => $labels, 'data' => $data];
+            // Dashboard stats
+            $totalSales = Sale::where('status', 'completed')->sum('total');
+            $todayRevenue = Sale::where('status', 'completed')
+                ->whereDate('created_at', Carbon::today())
+                ->sum('total');
+            $totalOrders = Sale::count();
+            $avgOrderValue = $totalOrders > 0 ? $totalSales / $totalOrders : 0;
+
+            return [
+                'labels' => $labels,
+                'data' => $chartData,
+                'stats' => [
+                    'total_sales' => (float) $totalSales,
+                    'today_revenue' => (float) $todayRevenue,
+                    'total_orders' => $totalOrders,
+                    'avg_order_value' => (float) $avgOrderValue,
+                ],
+            ];
         });
 
         return response()->json([

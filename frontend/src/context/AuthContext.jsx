@@ -145,9 +145,11 @@ export function AuthProvider({ children }) {
 
   const updateProfile = useCallback(
     async (payload) => {
-      const updated = await apiUpdateProfile(payload);
-      persistUser(updated);
-      return updated;
+      const response = await apiUpdateProfile(payload);
+      // Backend returns { success, data: { user } }; apiRequest unwraps to { user }
+      const updatedUser = response?.data?.user ?? response?.user ?? response;
+      persistUser(updatedUser);
+      return updatedUser;
     },
     [persistUser]
   );
@@ -162,11 +164,12 @@ export function AuthProvider({ children }) {
   const uploadAvatar = useCallback(
     async (file) => {
       const result = await apiUploadAvatar(file);
-      // Backend returns { avatar, user } - use the updated user if available
-      if (result.user) {
-        persistUser(result.user);
-      } else if (result.avatar) {
-        persistUser({ ...user, avatar: result.avatar });
+      // Backend returns { data: { avatar, user } }; apiRequest unwraps to { avatar, user }
+      const updatedUser = result?.data?.user ?? result?.user ?? null;
+      if (updatedUser) {
+        persistUser(updatedUser);
+      } else if (result?.data?.avatar || result?.avatar) {
+        persistUser({ ...user, avatar: result.data?.avatar ?? result.avatar });
       }
       return result;
     },
@@ -176,9 +179,10 @@ export function AuthProvider({ children }) {
   const removeAvatar = useCallback(
     async () => {
       const result = await apiRemoveAvatar();
-      // Backend returns { user } - use the updated user if available
-      if (result.user) {
-        persistUser(result.user);
+      // Backend returns { data: { user } }; apiRequest unwraps to { user }
+      const updatedUser = result?.data?.user ?? result?.user ?? null;
+      if (updatedUser) {
+        persistUser(updatedUser);
       } else {
         persistUser({ ...user, avatar: null });
       }

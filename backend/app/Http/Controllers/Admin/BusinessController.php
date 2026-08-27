@@ -8,6 +8,18 @@ use Illuminate\Http\Request;
 
 class BusinessController extends Controller
 {
+    /**
+     * Normalize a phone number to Cambodia format: +855XXXXXXXXX.
+     */
+    protected function normalizePhone(?string $phone): ?string
+    {
+        if (empty($phone)) return null;
+        $digits = preg_replace('/\D/', '', $phone);
+        if (str_starts_with($digits, '0')) $digits = substr($digits, 1);
+        if (str_starts_with($digits, '855')) $digits = substr($digits, 3);
+        if (strlen($digits) < 8 || strlen($digits) > 9) return $phone;
+        return '+855' . $digits;
+    }
     public function index(Request $request)
     {
         $query = Business::query();
@@ -44,6 +56,8 @@ class BusinessController extends Controller
             'address' => 'nullable|string',
             'is_active' => 'boolean',
         ]);
+
+        $data['phone'] = $this->normalizePhone($data['phone'] ?? null);
 
         $business = Business::create($data);
 
@@ -85,6 +99,10 @@ class BusinessController extends Controller
             'address' => 'nullable|string',
             'is_active' => 'boolean',
         ]);
+
+        if (array_key_exists('phone', $data)) {
+            $data['phone'] = $this->normalizePhone($data['phone']);
+        }
 
         $business->update($data);
 

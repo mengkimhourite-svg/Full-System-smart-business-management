@@ -46,8 +46,8 @@ export default function ProductDetail() {
 
       <div className="store-detail">
         <div className="store-detail-media">
-          {product.image ? (
-            <img src={product.image} alt={product.name} />
+          {(product.image_url || product.image) ? (
+            <img src={product.image_url || product.image} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '0.75rem' }} />
           ) : (
             <span className="store-detail-thumb">
               <Icon name="products" size={64} />

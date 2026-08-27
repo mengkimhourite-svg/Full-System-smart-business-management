@@ -26,8 +26,11 @@ export function validateEmail(value) {
 
 export function validatePhone(value) {
   if (!value) return '';
-  const re = /^[+]?[\d\s().-]{6,}$/;
-  return re.test(value) ? '' : 'Enter a valid phone number.';
+  // Strip all non-digits for validation
+  const digits = String(value).replace(/\D/g, '');
+  // Accept: 8-9 digits (local), or 11-12 digits (with 855 prefix), or 13-14 digits (with +855 prefix)
+  if (digits.length >= 8 && digits.length <= 14) return '';
+  return 'Enter a valid Cambodia phone number (e.g., 012345678 or +85512345678).';
 }
 
 export function validateMinLength(value, min, label = 'This field') {

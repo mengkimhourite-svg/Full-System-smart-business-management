@@ -8,6 +8,8 @@ import Select from '../../components/common/Select.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import { useMutation } from '../../hooks/useAsync.js';
 import { createSupplier } from '../../services/supplierApi.js';
+import { validatePhone } from '../../utils/validation.js';
+import { normalizePhone, handlePhoneInput } from '../../utils/format.js';
 
 const EMPTY = {
   name: '',
@@ -40,6 +42,10 @@ export default function SupplierCreate() {
     if (!values.name.trim()) next.name = 'Name is required.';
     if (values.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email))
       next.email = 'Enter a valid email address.';
+    if (values.phone) {
+      const phoneErr = validatePhone(values.phone);
+      if (phoneErr) next.phone = phoneErr;
+    }
     return next;
   };
 
@@ -52,7 +58,7 @@ export default function SupplierCreate() {
       return;
     }
     try {
-      await create(values);
+      await create({ ...values, phone: normalizePhone(values.phone) });
       navigate('/suppliers');
     } catch (err) {
       setError(err.message || 'Could not create supplier.');
@@ -77,7 +83,7 @@ export default function SupplierCreate() {
             <Input label="Name" required value={values.name} onChange={update('name')} error={errors.name} />
             <Input label="Contact Name" value={values.contact_name} onChange={update('contact_name')} />
             <Input label="Email" type="email" value={values.email} onChange={update('email')} error={errors.email} />
-            <Input label="Phone" value={values.phone} onChange={update('phone')} />
+            <Input label="Phone" type="tel" value={values.phone} onChange={(e) => { setValues((v) => ({ ...v, phone: handlePhoneInput(e) })); setErrors((prev) => ({ ...prev, phone: undefined })); }} error={errors.phone} placeholder="+855 12 345 678" />
             <div className="field-full">
               <Input label="Address" value={values.address} onChange={update('address')} />
             </div>

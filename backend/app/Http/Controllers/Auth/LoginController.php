@@ -16,7 +16,7 @@ class LoginController extends Controller
             'password' => 'required|string',
         ]);
 
-        $user = User::where('email', $request->email)->first();
+        $user = User::with('role.permissions')->where('email', $request->email)->first();
 
         if (! $user || ! Hash::check($request->password, $user->password)) {
             return response()->json([
@@ -59,7 +59,7 @@ class LoginController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Authenticated user',
-                'data' => [
+            'data' => [
                 'user' => $request->user()->load('role.permissions'),
             ],
         ]);

@@ -5,6 +5,7 @@ import InfoRow from '../../components/business/InfoRow.jsx';
 import Card from '../../components/common/Card.jsx';
 import Table from '../../components/common/Table.jsx';
 import Icon from '../../components/common/Icon.jsx';
+import { ProductImage } from '../../components/common/ImageUpload.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import Button from '../../components/common/Button.jsx';
 import Loading from '../../components/common/Loading.jsx';
@@ -39,6 +40,17 @@ export default function OrderDetail() {
   const grandTotal = order.total ?? subtotal + tax - discount;
 
   const itemColumns = [
+    {
+      key: 'image',
+      header: '',
+      render: (_, row) => (
+        <ProductImage
+          src={row.image_url || row.image}
+          alt={row.name || ''}
+          size={36}
+        />
+      ),
+    },
     { key: 'name', header: 'Item' },
     { key: 'quantity', header: 'Quantity', render: (v) => v },
     { key: 'unit_price', header: 'Unit Price', render: (v) => formatCurrency(v) },

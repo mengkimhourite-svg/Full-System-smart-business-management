@@ -6,6 +6,7 @@ import Button from '../../components/common/Button.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import Icon from '../../components/common/Icon.jsx';
+import { ProductImage } from '../../components/common/ImageUpload.jsx';
 import Pagination from '../../components/business/Pagination.jsx';
 import InventoryAdjustmentModal from '../../components/business/InventoryAdjustmentModal.jsx';
 import { formatNumber, formatDate } from '../../utils/format.js';
@@ -241,13 +242,11 @@ export default function Inventory() {
           </div>
         </td>
         <td className="inv-td inv-td-image">
-          <div className="inv-image-thumb">
-            {row.image_url ? (
-              <img src={row.image_url} alt={row.product || row.name || ''} />
-            ) : (
-              <Icon name="products" size={18} />
-            )}
-          </div>
+          <ProductImage
+            src={row.image_url || row.image}
+            alt={row.product || row.name || ''}
+            size={40}
+          />
         </td>
         <td className="inv-td inv-td-sku">
           {row.sku ? (

@@ -76,6 +76,8 @@ class ProductController extends Controller
             'sku' => 'nullable|string|unique:products,sku',
             'description' => 'nullable|string',
             'category' => 'nullable|string',
+            'brand' => 'nullable|string',
+            'supplier' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'cost' => 'nullable|numeric|min:0',
             'stock' => 'nullable|integer|min:0',
@@ -120,6 +122,8 @@ class ProductController extends Controller
             'sku' => 'nullable|string|unique:products,sku,' . $product->id,
             'description' => 'nullable|string',
             'category' => 'nullable|string',
+            'brand' => 'nullable|string',
+            'supplier' => 'nullable|string',
             'price' => 'sometimes|required|numeric|min:0',
             'cost' => 'nullable|numeric|min:0',
             'stock' => 'nullable|integer|min:0',
@@ -155,6 +159,14 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
+        // Clean up associated image file
+        if ($product->image_url) {
+            $this->deleteProductImage($product->image_url);
+        }
+
+        // Clean up associated inventory record
+        Inventory::where('product_id', $product->id)->delete();
+
         $product->delete();
 
         return response()->json([
@@ -182,6 +194,18 @@ class ProductController extends Controller
                 return optional(Category::where('name', $data['category'])->first())->id;
             });
             $mapped['category_id'] = $categoryId;
+        }
+        if (! empty($data['brand'])) {
+            $brandId = Cache::remember("brands:name:{$data['brand']}", now()->addMinutes(10), function () use ($data) {
+                return optional(\App\Models\Brand::where('name', $data['brand'])->first())->id;
+            });
+            $mapped['brand_id'] = $brandId;
+        }
+        if (! empty($data['supplier'])) {
+            $supplierId = Cache::remember("suppliers:name:{$data['supplier']}", now()->addMinutes(10), function () use ($data) {
+                return optional(\App\Models\Supplier::where('name', $data['supplier'])->first())->id;
+            });
+            $mapped['supplier_id'] = $supplierId;
         }
         if (isset($data['price'])) {
             $mapped['unit_price'] = $data['price'];

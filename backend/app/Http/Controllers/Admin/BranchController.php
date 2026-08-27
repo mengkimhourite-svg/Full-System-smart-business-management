@@ -8,6 +8,18 @@ use Illuminate\Http\Request;
 
 class BranchController extends Controller
 {
+    /**
+     * Normalize a phone number to Cambodia format: +855XXXXXXXXX.
+     */
+    protected function normalizePhone(?string $phone): ?string
+    {
+        if (empty($phone)) return null;
+        $digits = preg_replace('/\D/', '', $phone);
+        if (str_starts_with($digits, '0')) $digits = substr($digits, 1);
+        if (str_starts_with($digits, '855')) $digits = substr($digits, 3);
+        if (strlen($digits) < 8 || strlen($digits) > 9) return $phone;
+        return '+855' . $digits;
+    }
     public function index(Request $request)
     {
         $query = Branch::with('business');
@@ -49,6 +61,8 @@ class BranchController extends Controller
             'is_active' => 'boolean',
         ]);
 
+        $data['phone'] = $this->normalizePhone($data['phone'] ?? null);
+
         $branch = Branch::create($data);
 
         return response()->json([
@@ -89,6 +103,10 @@ class BranchController extends Controller
             'phone' => 'nullable|string|max:50',
             'is_active' => 'boolean',
         ]);
+
+        if (array_key_exists('phone', $data)) {
+            $data['phone'] = $this->normalizePhone($data['phone']);
+        }
 
         $branch->update($data);
 

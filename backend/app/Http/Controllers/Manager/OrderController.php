@@ -17,7 +17,7 @@ class OrderController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Order::with(['customer:id,name', 'user:id,name', 'items.product:id,name,sku']);
+        $query = Order::with(['customer:id,name', 'user:id,name', 'items.product:id,name,sku,image_url']);
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -159,14 +159,14 @@ class OrderController extends Controller
             ], $code);
         }
 
-        return (new OrderResource($order->load(['customer:id,name', 'user:id,name', 'items.product:id,name,sku'])))
+        return (new OrderResource($order->load(['customer:id,name', 'user:id,name', 'items.product:id,name,sku,image_url'])))
             ->response()
             ->setStatusCode(201);
     }
 
     public function show($id)
     {
-        $order = Order::with(['customer:id,name', 'user:id,name', 'items.product:id,name,sku'])->find($id);
+        $order = Order::with(['customer:id,name', 'user:id,name', 'items.product:id,name,sku,image_url'])->find($id);
 
         if (! $order) {
             return response()->json(['success' => false, 'message' => 'Resource not found'], 404);
@@ -225,7 +225,7 @@ class OrderController extends Controller
             ], $code);
         }
 
-        return new OrderResource($order->load(['customer:id,name', 'user:id,name', 'items.product:id,name,sku']));
+        return new OrderResource($order->load(['customer:id,name', 'user:id,name', 'items.product:id,name,sku,image_url']));
     }
 
     public function destroy($id)

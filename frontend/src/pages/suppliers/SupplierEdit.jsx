@@ -11,6 +11,8 @@ import Loading from '../../components/common/Loading.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { getSupplier, updateSupplier } from '../../services/supplierApi.js';
+import { validatePhone } from '../../utils/validation.js';
+import { normalizePhone, handlePhoneInput } from '../../utils/format.js';
 
 const STATUS_OPTIONS = [
   { value: 'active', label: 'Active' },
@@ -64,6 +66,10 @@ export default function SupplierEdit() {
     if (!v.name.trim()) next.name = 'Name is required.';
     if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email))
       next.email = 'Enter a valid email address.';
+    if (v.phone) {
+      const phoneErr = validatePhone(v.phone);
+      if (phoneErr) next.phone = phoneErr;
+    }
     return next;
   };
 
@@ -78,7 +84,7 @@ export default function SupplierEdit() {
     setError(null);
     setSubmitting(true);
     try {
-      await updateSupplier(id, v);
+      await updateSupplier(id, { ...v, phone: normalizePhone(v.phone) });
       navigate(`/suppliers/${id}`);
     } catch (err) {
       setError(err.message || 'Could not update supplier.');
@@ -105,7 +111,7 @@ export default function SupplierEdit() {
             <Input label="Name" required value={current.name} onChange={update('name')} error={errors.name} />
             <Input label="Contact Name" value={current.contact_name} onChange={update('contact_name')} />
             <Input label="Email" type="email" value={current.email} onChange={update('email')} error={errors.email} />
-            <Input label="Phone" value={current.phone} onChange={update('phone')} />
+            <Input label="Phone" type="tel" value={current.phone} onChange={(e) => { const val = handlePhoneInput(e); if (!values) setValues(initial); setValues((v) => ({ ...(v || initial), phone: val })); setErrors((prev) => ({ ...prev, phone: undefined })); }} error={errors.phone} placeholder="+855 12 345 678" />
             <div className="field-full">
               <Input label="Address" value={current.address} onChange={update('address')} />
             </div>

@@ -11,10 +11,11 @@ import EmptyState from '../../components/common/EmptyState.jsx';
 import Icon from '../../components/common/Icon.jsx';
 
 function ProductThumb({ product }) {
+  const src = product.image_url || product.image;
   return (
     <span className="store-thumb">
-      {product.image ? (
-        <img src={product.image} alt={product.name} loading="lazy" />
+      {src ? (
+        <img src={src} alt={product.name} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '0.5rem' }} />
       ) : (
         <Icon name="products" size={34} />
       )}

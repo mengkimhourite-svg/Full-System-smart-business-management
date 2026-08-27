@@ -65,7 +65,7 @@ class UserController extends Controller
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
-            'password' => Hash::make($data['password']),
+            'password' => $data['password'],
             'role_id' => $roleId,
             'is_active' => $data['is_active'] ?? true,
             'business_id' => $businessId,
@@ -114,7 +114,7 @@ class UserController extends Controller
         ]);
 
         if (! empty($data['password'])) {
-            $data['password'] = Hash::make($data['password']);
+            // Password will be auto-hashed by the User model's 'hashed' cast.
         } else {
             unset($data['password']);
         }

@@ -47,16 +47,112 @@ function matchesAll(item, filters) {
 
 // --- Sales ------------------------------------------------------------------
 export async function getSales(params) {
-  const filtered = sales.filter((s) => matchesAll(s, params));
+  const enriched = sales.map((s, idx) => ({
+    ...s,
+    id: s.id || idx + 1,
+    customer_id: s.customer_id || idx + 1,
+    customer_email: s.customer_email || `${s.customer?.toLowerCase().replace(/\s/g, '.')}@example.com`,
+    user_name: s.user_name || 'Admin User',
+    payment_method: s.payment_method || 'Cash',
+    datetime: s.datetime || `${s.date}T${String(8 + (idx % 12)).padStart(2, '0')}:${String(idx * 7 % 60).padStart(2, '0')}:00`,
+    created_at: s.created_at || `${s.date}T${String(8 + (idx % 12)).padStart(2, '0')}:${String(idx * 7 % 60).padStart(2, '0')}:00`,
+    items_count: s.items_count || s.items || 0,
+    lineItems: s.lineItems || [],
+  }));
+
+  let filtered = enriched.filter((s) => {
+    const matchesSearch =
+      !params?.search ||
+      s.customer?.toLowerCase().includes(params.search.toLowerCase()) ||
+      s.invoice?.toLowerCase().includes(params.search.toLowerCase()) ||
+      s.id?.toString().includes(params.search);
+    const matchesStatus = !params?.status || s.status === params.status;
+    const matchesCustomer = !params?.customer || s.customer === params.customer;
+    const matchesPaymentMethod = !params?.payment_method || s.payment_method === params.payment_method;
+    const matchesDate = !params?.dateRange || matchesDateRange(s.date || s.datetime, params.dateRange);
+    return matchesSearch && matchesStatus && matchesCustomer && matchesPaymentMethod && matchesDate;
+  });
+
   return delay(filtered);
 }
 
 export async function getSale(invoice) {
-  return delay(sales.find((s) => s.invoice === invoice) || null);
+  const sale = sales.find((s) => s.invoice === invoice) || null;
+  if (sale) {
+    return delay({
+      ...sale,
+      id: sale.id || 1,
+      customer_id: sale.customer_id || 1,
+      customer_email: sale.customer_email || `${sale.customer?.toLowerCase().replace(/\s/g, '.')}@example.com`,
+      user_name: sale.user_name || 'Admin User',
+      payment_method: sale.payment_method || 'Cash',
+      datetime: sale.datetime || `${sale.date}T08:00:00`,
+      created_at: sale.created_at || `${sale.date}T08:00:00`,
+      items_count: sale.items_count || sale.items || 0,
+      lineItems: sale.lineItems || [],
+    });
+  }
+  return delay(null);
 }
 
 export async function getSalesOverview() {
-  return delay(salesOverview);
+  const totalSales = sales.filter(s => s.status === 'Completed').reduce((sum, s) => sum + s.total, 0);
+  const today = new Date().toISOString().slice(0, 10);
+  const todayRevenue = sales.filter(s => s.status === 'Completed' && s.date === today).reduce((sum, s) => sum + s.total, 0);
+  const totalOrders = sales.length;
+  const avgOrderValue = totalOrders > 0 ? totalSales / totalOrders : 0;
+
+  return delay({
+    ...salesOverview,
+    stats: {
+      total_sales: totalSales,
+      today_revenue: todayRevenue,
+      total_orders: totalOrders,
+      avg_order_value: avgOrderValue,
+    },
+  });
+}
+
+export async function createSale(payload) {
+  const idx = sales.length;
+  const newSale = {
+    id: idx + 1,
+    invoice: `INV-${2041 + idx}`,
+    customer: payload.customer || 'Walk-in',
+    customer_id: payload.customer_id || null,
+    customer_email: payload.customer_email || '',
+    user_name: 'Admin User',
+    date: new Date().toISOString().slice(0, 10),
+    datetime: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    items: payload.items?.length || 0,
+    items_count: payload.items?.length || 0,
+    total: payload.items?.reduce((sum, i) => sum + (i.quantity * i.unit_price), 0) || 0,
+    subtotal: payload.items?.reduce((sum, i) => sum + (i.quantity * i.unit_price), 0) || 0,
+    discount: payload.discount || 0,
+    tax: payload.tax || 0,
+    payment: payload.payment_status || 'Paid',
+    payment_method: payload.payment_method || 'Cash',
+    status: payload.status || 'Completed',
+    lineItems: payload.items || [],
+  };
+  sales = [newSale, ...sales];
+  return delay(newSale);
+}
+
+export async function updateSale(invoice, payload) {
+  sales = sales.map((s) => (s.invoice === invoice ? { ...s, ...payload, invoice } : s));
+  return delay(sales.find((s) => s.invoice === invoice));
+}
+
+export async function cancelSale(invoice) {
+  sales = sales.map((s) => (s.invoice === invoice ? { ...s, status: 'Cancelled', payment: 'Refunded' } : s));
+  return delay(sales.find((s) => s.invoice === invoice));
+}
+
+export async function deleteSale(invoice) {
+  sales = sales.filter((s) => s.invoice !== invoice);
+  return delay(true);
 }
 
 // --- Orders -----------------------------------------------------------------
@@ -161,20 +257,30 @@ export async function getProduct(sku) {
 }
 
 export async function createProduct(payload) {
+  const { imageFile, ...rest } = payload;
   const newProduct = {
-    name: payload.name,
-    sku: payload.sku,
-    category: payload.category,
-    price: Number(payload.price) || 0,
-    stock: Number(payload.stock) || 0,
-    status: payload.status || 'In Stock',
+    name: rest.name,
+    sku: rest.sku,
+    category: rest.category,
+    description: rest.description || '',
+    price: Number(rest.price) || 0,
+    cost: Number(rest.cost) || 0,
+    stock: Number(rest.stock) || 0,
+    min: Number(rest.min) || 0,
+    status: rest.status || 'In Stock',
+    image_url: (imageFile && imageFile instanceof File) ? URL.createObjectURL(imageFile) : (rest.image_url || ''),
   };
   products = [newProduct, ...products];
   return delay(newProduct);
 }
 
 export async function updateProduct(sku, payload) {
-  products = products.map((p) => (p.sku === sku ? { ...p, ...payload, sku } : p));
+  const { imageFile, ...rest } = payload;
+  const updateData = { ...rest };
+  if (imageFile && imageFile instanceof File) {
+    updateData.image_url = URL.createObjectURL(imageFile);
+  }
+  products = products.map((p) => (p.sku === sku ? { ...p, ...updateData, sku } : p));
   return delay(products.find((p) => p.sku === sku));
 }
 

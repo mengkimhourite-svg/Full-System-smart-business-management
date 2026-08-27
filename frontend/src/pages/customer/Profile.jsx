@@ -27,9 +27,13 @@ export default function Profile() {
 
       <Card>
         <div className="store-profile-head">
-          <span className="store-profile-avatar">
-            <Icon name="customers" size={28} />
-          </span>
+          {user?.avatar_url ? (
+            <img src={user.avatar_url} alt={user?.name || 'User'} className="store-profile-avatar" />
+          ) : (
+            <span className="store-profile-avatar">
+              <Icon name="customers" size={28} />
+            </span>
+          )}
           <div>
             <div className="store-profile-name">{user?.name}</div>
             <div className="store-profile-role">{user?.email}</div>

@@ -24,6 +24,7 @@ class Sale extends Model
         'discount',
         'total',
         'payment_status',
+        'payment_method',
     ];
 
     protected $casts = [

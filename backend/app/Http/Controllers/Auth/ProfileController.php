@@ -11,6 +11,18 @@ use Illuminate\Validation\Rules\Password;
 class ProfileController extends Controller
 {
     /**
+     * Normalize a phone number to Cambodia format: +855XXXXXXXXX.
+     */
+    protected function normalizePhone(?string $phone): ?string
+    {
+        if (empty($phone)) return null;
+        $digits = preg_replace('/\D/', '', $phone);
+        if (str_starts_with($digits, '0')) $digits = substr($digits, 1);
+        if (str_starts_with($digits, '855')) $digits = substr($digits, 3);
+        if (strlen($digits) < 8 || strlen($digits) > 9) return $phone;
+        return '+855' . $digits;
+    }
+    /**
      * Get the authenticated user's profile.
      */
     public function show(Request $request)
@@ -38,6 +50,10 @@ class ProfileController extends Controller
             'username' => 'sometimes|string|max:255|unique:users,username,' . $user->id,
             'phone' => 'nullable|string|max:50',
         ]);
+
+        if (array_key_exists('phone', $validated)) {
+            $validated['phone'] = $this->normalizePhone($validated['phone']);
+        }
 
         $user->update($validated);
 

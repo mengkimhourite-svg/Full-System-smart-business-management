@@ -74,6 +74,28 @@ export async function register(payload) {
   return data;
 }
 
+export async function checkEmail(email) {
+  if (config.useMock) {
+    await new Promise((r) => setTimeout(r, config.mockLatency));
+    return { message: 'Email verified. You can now reset your password.' };
+  }
+  return apiRequest('/v1/auth/forgot-password', {
+    method: 'POST',
+    body: { email },
+  });
+}
+
+export async function resetPassword({ email, password, password_confirmation }) {
+  if (config.useMock) {
+    await new Promise((r) => setTimeout(r, config.mockLatency));
+    return { message: 'Password reset successfully.' };
+  }
+  return apiRequest('/v1/auth/reset-password', {
+    method: 'POST',
+    body: { email, password, password_confirmation },
+  });
+}
+
 export async function me() {
   if (config.useMock) {
     try {

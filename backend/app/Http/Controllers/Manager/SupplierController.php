@@ -9,6 +9,18 @@ use Illuminate\Support\Facades\Cache;
 
 class SupplierController extends Controller
 {
+    /**
+     * Normalize a phone number to Cambodia format: +855XXXXXXXXX.
+     */
+    protected function normalizePhone(?string $phone): ?string
+    {
+        if (empty($phone)) return null;
+        $digits = preg_replace('/\D/', '', $phone);
+        if (str_starts_with($digits, '0')) $digits = substr($digits, 1);
+        if (str_starts_with($digits, '855')) $digits = substr($digits, 3);
+        if (strlen($digits) < 8 || strlen($digits) > 9) return $phone;
+        return '+855' . $digits;
+    }
     public function index(Request $request)
     {
         $query = Supplier::query();
@@ -48,6 +60,8 @@ class SupplierController extends Controller
             'address' => 'nullable|string',
             'is_active' => 'boolean',
         ]);
+
+        $data['phone'] = $this->normalizePhone($data['phone'] ?? null);
 
         $supplier = Supplier::create($data);
 
@@ -91,6 +105,10 @@ class SupplierController extends Controller
             'address' => 'nullable|string',
             'is_active' => 'boolean',
         ]);
+
+        if (array_key_exists('phone', $data)) {
+            $data['phone'] = $this->normalizePhone($data['phone']);
+        }
 
         $supplier->update($data);
         Cache::forget("suppliers:{$id}");

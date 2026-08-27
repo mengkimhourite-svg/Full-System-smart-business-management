@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import Input from './Input.jsx';
 import Button from './Button.jsx';
 import Icon from './Icon.jsx';
-import { validateRequired, validateEmail } from '../../utils/validation.js';
+import { validateRequired, validateEmail, validatePhone } from '../../utils/validation.js';
+import { normalizePhone, handlePhoneInput } from '../../utils/format.js';
 
 export default function ProfileForm({ user, onSubmit, onCancel }) {
   const [values, setValues] = useState({
@@ -37,7 +38,7 @@ export default function ProfileForm({ user, onSubmit, onCancel }) {
     e.name = validateRequired(values.name, 'Full name');
     e.username = validateRequired(values.username, 'Username');
     e.email = validateRequired(values.email, 'Email') || validateEmail(values.email);
-    e.phone = values.phone ? null : null;
+    e.phone = validatePhone(values.phone);
     return Object.fromEntries(Object.entries(e).filter(([, v]) => v));
   };
 
@@ -49,7 +50,7 @@ export default function ProfileForm({ user, onSubmit, onCancel }) {
 
     setSubmitting(true);
     try {
-      await onSubmit?.(values);
+      await onSubmit?.({ ...values, phone: normalizePhone(values.phone) });
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
@@ -105,9 +106,9 @@ export default function ProfileForm({ user, onSubmit, onCancel }) {
           label="Phone Number"
           type="tel"
           value={values.phone}
-          onChange={(e) => setField('phone', e.target.value)}
+          onChange={(e) => setField('phone', handlePhoneInput(e))}
           error={errors.phone}
-          placeholder="Enter phone number"
+          placeholder="+855 12 345 678"
         />
       </div>
 

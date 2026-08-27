@@ -44,6 +44,9 @@ export default function Products() {
   const [deleteError, setDeleteError] = useState(null);
   const [sortKey, setSortKey] = useState('id');
   const [sortDir, setSortDir] = useState('asc');
+  const [viewMode, setViewMode] = useState(() => {
+    try { return localStorage.getItem('products-view-mode') || 'table'; } catch { return 'table'; }
+  });
 
   const { data: products = [], loading, refetch } = useAsync(() => getProducts(), []);
 
@@ -65,6 +68,11 @@ export default function Products() {
     }
     setPage(1);
   }, [sortKey]);
+
+  const handleViewMode = useCallback((mode) => {
+    setViewMode(mode);
+    try { localStorage.setItem('products-view-mode', mode); } catch {}
+  }, []);
 
   const getStatus = useCallback((product) => {
     if (product.stock === 0) return 'out_of_stock';
@@ -236,9 +244,29 @@ export default function Products() {
             Reset
           </button>
         </div>
+
+        <div className="products-view-toggle">
+          <button
+            type="button"
+            className={`products-view-btn ${viewMode === 'table' ? 'products-view-btn--active' : ''}`}
+            onClick={() => handleViewMode('table')}
+            title="Table View"
+          >
+            <Icon name="list" size={16} />
+          </button>
+          <button
+            type="button"
+            className={`products-view-btn ${viewMode === 'grid' ? 'products-view-btn--active' : ''}`}
+            onClick={() => handleViewMode('grid')}
+            title="Grid View"
+          >
+            <Icon name="grid" size={16} />
+          </button>
+        </div>
       </div>
 
-      {/* Table */}
+      {/* Table View */}
+      {viewMode === 'table' && (
       <div className="products-table-wrapper">
         <table className="products-table">
           <thead>
@@ -379,6 +407,108 @@ export default function Products() {
           </tbody>
         </table>
       </div>
+      )}
+
+      {/* Grid View */}
+      {viewMode === 'grid' && (
+      <div className="products-grid">
+        {loading ? (
+          <div className="products-grid-loading">
+            <div className="products-loading-spinner" />
+            <span>Loading products...</span>
+          </div>
+        ) : pageRows.length === 0 ? (
+          <div className="products-grid-empty">
+            <EmptyState
+              icon={<Icon name="products" size={32} />}
+              title={t('products.noProducts')}
+              description={t('products.noProductsDesc')}
+              action={
+                <Button onClick={() => navigate('/products/create')} leftIcon={<Icon name="plus" size={16} />}>
+                  {t('products.addProduct')}
+                </Button>
+              }
+            />
+          </div>
+        ) : (
+          pageRows.map((product, i) => {
+            const statusConfig = getStatusConfig(product);
+            return (
+              <motion.div
+                key={product.id || product.sku}
+                className="product-card"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, delay: i * 0.03 }}
+              >
+                <div className="product-card-image">
+                  <ProductImage
+                    src={product.image_url || product.image}
+                    alt={product.name}
+                    size={120}
+                  />
+                  <span className={`product-card-status product-card-status--${getStatus(product)}`}>
+                    {statusConfig.label}
+                  </span>
+                </div>
+                <div className="product-card-body">
+                  <div className="product-card-header">
+                    <h3 className="product-card-name">{product.name}</h3>
+                    <span className="product-card-sku">{product.sku}</span>
+                  </div>
+                  <div className="product-card-meta">
+                    <span className="product-card-category">{product.category || '—'}</span>
+                    <span className="product-card-price">{formatCurrency(product.price)}</span>
+                  </div>
+                  <div className="product-card-stock">
+                    <span className={`product-card-stock-value ${getStockColor(product.stock)}`}>
+                      {product.stock} in stock
+                    </span>
+                    <div className="product-stock-bar">
+                      <div
+                        className="product-stock-fill"
+                        style={{
+                          width: `${Math.min((product.stock / 100) * 100, 100)}%`,
+                          backgroundColor: product.stock === 0 ? '#f43f5e' :
+                            product.stock <= 10 ? '#f59e0b' :
+                            product.stock <= 25 ? '#3b82f6' : '#22c55e'
+                        }}
+                      />
+                    </div>
+                  </div>
+                  <div className="product-card-actions">
+                    <button
+                      type="button"
+                      className="product-card-btn product-card-btn--view"
+                      onClick={() => navigate(`/products/${product.sku}`)}
+                      title="View"
+                    >
+                      <Icon name="eye" size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      className="product-card-btn product-card-btn--edit"
+                      onClick={() => navigate(`/products/${product.sku}/edit`)}
+                      title="Edit"
+                    >
+                      <Icon name="pencil" size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      className="product-card-btn product-card-btn--delete"
+                      onClick={() => setDeleteTarget(product)}
+                      title="Delete"
+                    >
+                      <Icon name="trash" size={15} />
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })
+        )}
+      </div>
+      )}
 
       {/* Pagination */}
       <div className="products-pagination">

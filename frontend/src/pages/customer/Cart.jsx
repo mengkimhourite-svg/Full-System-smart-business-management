@@ -38,7 +38,11 @@ export default function Cart() {
           {items.map((item) => (
             <li key={item.sku} className="store-cart-row">
               <span className="store-cart-thumb">
-                {item.image ? <img src={item.image} alt={item.name} /> : <Icon name="products" size={22} />}
+                {item.image_url || item.image ? (
+                  <img src={item.image_url || item.image} alt={item.name} />
+                ) : (
+                  <Icon name="products" size={22} />
+                )}
               </span>
               <div className="store-cart-meta">
                 <div className="store-cart-name">{item.name}</div>
