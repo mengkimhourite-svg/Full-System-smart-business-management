@@ -12,9 +12,11 @@ import InventoryAdjustmentModal from '../../components/business/InventoryAdjustm
 import { statusVariant } from '../../utils/format.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { getInventory, adjustStock } from '../../services/inventoryApi.js';
+import { useTranslation } from 'react-i18next';
 
 export default function InventoryAdjust() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [adjustTarget, setAdjustTarget] = useState(null);
   const [adjustError, setAdjustError] = useState(null);
 
@@ -54,9 +56,9 @@ export default function InventoryAdjust() {
   return (
     <div>
       <PageHeader
-        title="Inventory Adjustment"
+        title={t('inventory.adjustStock')}
         
-        actions={<Button variant="outline" onClick={() => navigate('/inventory')}>Back to Inventory</Button>}
+        actions={<Button variant="outline" onClick={() => navigate('/inventory')}>{t('inventory.back')}</Button>}
       />
 
       {adjustError && (

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import {
   LineChart, Line, BarChart, Bar, AreaChart, Area, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, ComposedChart,
@@ -132,6 +133,7 @@ function AIInsightCard({ icon, title, text, color }) {
 }
 
 export default function InventoryForecast() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
   const [horizon, setHorizon] = useState(30);
@@ -306,8 +308,8 @@ export default function InventoryForecast() {
   return (
     <div className="if-page">
       <PageHeader
-        title="AI Inventory Forecast"
-        subtitle="Enterprise AI-powered inventory forecasting with risk analysis and safety stock optimization"
+        title={t('ai.invForecast.title')}
+        subtitle={t('ai.invForecast.subtitle')}
         actions={
           <div className="if-header-actions">
             <select
@@ -344,7 +346,7 @@ export default function InventoryForecast() {
       {loading ? (
         <div className="if-loading">
           <Loading variant="block" />
-          <p className="if-loading-text">Analyzing inventory data and generating forecasts...</p>
+          <p className="if-loading-text">{t('ai.loading')}</p>
         </div>
       ) : (
         <>
@@ -353,47 +355,47 @@ export default function InventoryForecast() {
             <>
               <div className="if-kpis">
                 <KPICard
-                  title="Total Inventory"
+                  title={t('ai.invForecast.totalInventory')}
                   value={kpis.totalInventory || 0}
                   icon="inventory"
                   color="#6366f1"
                   subtitle={`${kpis.totalProducts || 0} products tracked`}
                 />
                 <KPICard
-                  title="Inventory Value"
+                  title={t('ai.invForecast.inventoryValue')}
                   value={kpis.totalValue || 0}
                   icon="reports"
                   color="#22c55e"
                   isCurrency
-                  subtitle="At cost price"
+                  subtitle={t('ai.invForecast.atCostPrice')}
                 />
                 <KPICard
-                  title="Low Stock Items"
+                  title={t('ai.invForecast.lowStockItems')}
                   value={kpis.lowStockItems || 0}
                   icon="refresh"
                   color={kpis.lowStockItems > 0 ? '#f59e0b' : '#22c55e'}
-                  subtitle="Need attention"
+                  subtitle={t('ai.invForecast.needAttention')}
                 />
                 <KPICard
-                  title="Predicted Stock Outs"
+                  title={t('ai.invForecast.predictedStockOuts')}
                   value={kpis.predictedStockOuts || 0}
                   icon="sales"
                   color={kpis.predictedStockOuts > 0 ? '#ef4444' : '#22c55e'}
                   subtitle={`${horizon}-day horizon`}
                 />
                 <KPICard
-                  title="Reorder Recommendations"
+                  title={t('ai.invForecast.reorderRecommendations')}
                   value={kpis.reorderRecommendations || 0}
                   icon="ai"
                   color="#a855f7"
-                  subtitle="Action items"
+                  subtitle={t('ai.invForecast.actionItems')}
                 />
                 <KPICard
-                  title="Forecast Accuracy"
+                  title={t('ai.invForecast.forecastAccuracy')}
                   value={`${kpis.forecastAccuracy || 0}%`}
                   icon="ai"
                   color="#06b6d4"
-                  subtitle="Confidence level"
+                  subtitle={t('ai.invForecast.confidenceLevel')}
                 />
               </div>
 
@@ -402,7 +404,7 @@ export default function InventoryForecast() {
                 {/* Inventory Levels Trend */}
                 <motion.div className="if-chart-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }}>
                   <div className="if-chart-header">
-                    <h3 className="if-chart-title">Inventory Levels Trend</h3>
+                    <h3 className="if-chart-title">{t('ai.invForecast.invTabForecast')}</h3>
                     <span className="if-chart-subtitle">Stock in vs stock out over 6 months</span>
                   </div>
                   <div className="if-chart-container">
@@ -519,37 +521,37 @@ export default function InventoryForecast() {
               <div className="if-ai-features">
                 <AIInsightCard
                   icon="inventory"
-                  title="Inventory Forecast"
+                  title={t('ai.invForecast.invTabForecast')}
                   text={`${kpis.totalProducts || 0} products analyzed over ${horizon}-day horizon with ${kpis.forecastAccuracy || 0}% accuracy`}
                   color="#6366f1"
                 />
                 <AIInsightCard
                   icon="sales"
-                  title="Demand Prediction"
+                  title={t('ai.invForecast.invTabDemand')}
                   text={`${kpis.predictedStockOuts || 0} products predicted to stock out, ${kpis.lowStockItems || 0} below reorder level`}
                   color="#ef4444"
                 />
                 <AIInsightCard
                   icon="refresh"
-                  title="Stock-Out Prediction"
+                  title={t('ai.invForecast.invTabStockOut')}
                   text={`Critical: ${riskDistribution.find(r => r.name === 'Critical')?.value || 0} items, High risk: ${riskDistribution.find(r => r.name === 'High')?.value || 0} items`}
                   color="#f59e0b"
                 />
                 <AIInsightCard
                   icon="ai"
-                  title="Reorder Suggestions"
+                  title={t('ai.invForecast.invTabReorder')}
                   text={`${kpis.reorderRecommendations || 0} products recommended for reorder to maintain safety stock levels`}
                   color="#22c55e"
                 />
                 <AIInsightCard
                   icon="reports"
-                  title="Safety Stock Analysis"
+                  title={t('ai.invForecast.invTabSafety')}
                   text={`${safetyStock.filter((s) => s.isBelowSafety).length} products below 7-day safety stock threshold`}
                   color="#a855f7"
                 />
                 <AIInsightCard
                   icon="arrow-right"
-                  title="Seasonal Demand"
+                  title={t('ai.invForecast.invTabSeasonal')}
                   text={`Consumption trend shows ${consumption[0]?.product || 'N/A'} as highest demand product`}
                   color="#06b6d4"
                 />
@@ -561,10 +563,10 @@ export default function InventoryForecast() {
           {activeTab === 'forecast' && (
             <>
               <div className="if-kpis">
-                <KPICard title="Total Stock" value={kpis.totalInventory || 0} icon="inventory" color="#6366f1" subtitle="Current levels" />
-                <KPICard title="Stock Outs" value={kpis.predictedStockOuts || 0} icon="sales" color="#ef4444" subtitle="Predicted" />
-                <KPICard title="Below Reorder" value={kpis.lowStockItems || 0} icon="refresh" color="#f59e0b" subtitle="Need reorder" />
-                <KPICard title="Healthy Items" value={(kpis.totalProducts || 0) - (kpis.lowStockItems || 0)} icon="ai" color="#22c55e" subtitle="Above reorder" />
+                <KPICard title={t('ai.invForecast.invKpiTotalStock')} value={kpis.totalInventory || 0} icon="inventory" color="#6366f1" subtitle={t('ai.invForecast.invKpiCurrentLevels')} />
+                <KPICard title={t('ai.invForecast.invKpiStockOuts')} value={kpis.predictedStockOuts || 0} icon="sales" color="#ef4444" subtitle={t('ai.invForecast.invKpiPredicted')} />
+                <KPICard title={t('ai.invForecast.invKpiBelowReorder')} value={kpis.lowStockItems || 0} icon="refresh" color="#f59e0b" subtitle={t('ai.invForecast.invKpiNeedReorder')} />
+                <KPICard title={t('ai.invForecast.invKpiHealthy')} value={(kpis.totalProducts || 0) - (kpis.lowStockItems || 0)} icon="ai" color="#22c55e" subtitle={t('ai.invForecast.invKpiAboveReorder')} />
               </div>
 
               {/* Risk Trend by Category */}
@@ -777,7 +779,7 @@ export default function InventoryForecast() {
                   <Icon name="search" size={16} className="if-search-icon" />
                   <input
                     type="text"
-                    placeholder="Search by product, SKU, or category..."
+                    placeholder={t('ai.invForecast.invSearch')}
                     value={search}
                     onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                     className="if-search-input"
@@ -825,7 +827,7 @@ export default function InventoryForecast() {
                     {pageRows.length === 0 ? (
                       <div className="if-empty">
                         <Icon name="inventory" size={48} className="if-empty-icon" />
-                        <h3>No inventory items found</h3>
+                        <h3>{t('ai.invForecast.noForecastData')}</h3>
                         <p>Try adjusting your search or filter criteria.</p>
                       </div>
                     ) : (

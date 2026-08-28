@@ -266,11 +266,9 @@ export default function AppRoutes() {
         >
           <Route index element={<StaffDashboard />} />
           <Route path="pos" element={<ProtectedRoute permissions={['manage_sales']}><POS /></ProtectedRoute>} />
-          <Route path="staff-inventory" element={<ProtectedRoute permissions={['view_inventory']}><StaffInventory /></ProtectedRoute>} />
+          <Route path="inventory" element={<ProtectedRoute permissions={['view_inventory']}><StaffInventory /></ProtectedRoute>} />
           {buildModuleRoutes()}
         </Route>
-
-        <Route path="staff-inventory" element={<Navigate to="/staff/staff-inventory" replace />} />
 
         <Route path="*" element={<NotFound />} />
       </Routes>

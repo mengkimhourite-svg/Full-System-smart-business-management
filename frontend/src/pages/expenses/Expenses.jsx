@@ -133,7 +133,7 @@ export default function Expenses() {
   };
 
   return (
-    <div>
+    <div className="page-stack">
       <PageHeader
         title={t('title')}
         

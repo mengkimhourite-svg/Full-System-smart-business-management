@@ -212,8 +212,8 @@ export default function Customers() {
   return (
     <div className="customers-page">
       <PageHeader
-        title="Customers"
-        subtitle="Manage your customer database and relationships"
+        title={t('customers.title')}
+        subtitle={t('customers.subtitleManage')}
         actions={
           <Button leftIcon={<Icon name="customers" size={18} />} onClick={() => navigate('/customers/create')}>
             Add Customer
@@ -234,7 +234,7 @@ export default function Customers() {
           </div>
           <div className="customer-stat-content">
             <span className="customer-stat-value">{stats.total}</span>
-            <span className="customer-stat-label">Total Customers</span>
+            <span className="customer-stat-label">{t('customers.totalCustomers')}</span>
           </div>
         </div>
         <div className="customer-stat-card">
@@ -243,7 +243,7 @@ export default function Customers() {
           </div>
           <div className="customer-stat-content">
             <span className="customer-stat-value">{stats.active}</span>
-            <span className="customer-stat-label">Active Customers</span>
+            <span className="customer-stat-label">{t('customers.activeCustomers')}</span>
           </div>
         </div>
         <div className="customer-stat-card">
@@ -252,7 +252,7 @@ export default function Customers() {
           </div>
           <div className="customer-stat-content">
             <span className="customer-stat-value">{formatCurrency(stats.totalSpent)}</span>
-            <span className="customer-stat-label">Total Revenue</span>
+            <span className="customer-stat-label">{t('customers.totalRevenue')}</span>
           </div>
         </div>
       </motion.div>
@@ -268,7 +268,7 @@ export default function Customers() {
           <Icon name="search" size={16} className="customers-search-icon" />
           <input
             type="text"
-            placeholder="Search by name, email, phone, or ID..."
+            placeholder={t('customers.searchPlaceholder2')}
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             className="customers-search-input"
@@ -288,10 +288,10 @@ export default function Customers() {
             onChange={(e) => { setStatus(e.target.value); setPage(1); }}
             className="customers-status-select"
           >
-            <option value="">All Status</option>
-            <option value="Active">Active</option>
-            <option value="New">New</option>
-            <option value="Inactive">Inactive</option>
+            <option value="">{t('customers.allStatus')}</option>
+            <option value="Active">{t('customers.active')}</option>
+            <option value="New">{t('customers.new')}</option>
+            <option value="Inactive">{t('customers.inactive')}</option>
           </select>
           <Button variant="ghost" onClick={resetFilters} className="customers-reset-btn">
             <Icon name="refresh" size={14} />
@@ -349,8 +349,8 @@ export default function Customers() {
             ) : pageRows.length === 0 ? (
               <div className="customers-empty">
                 <Icon name="customers" size={48} className="customers-empty-icon" />
-                <h3>No customers found</h3>
-                <p>Try adjusting your search or filter criteria</p>
+                <h3>{t('customers.noCustomersFound')}</h3>
+                <p>{t('customers.noCustomersHintSearch')}</p>
               </div>
             ) : (
               pageRows.map((row, idx) => (
@@ -384,7 +384,7 @@ export default function Customers() {
 
       <ConfirmModal
         open={!!deleteTarget}
-        title="Delete Customer"
+        title={t('customers.deleteCustomerTitle')}
         message={deleteTarget ? `Are you sure you want to delete ${deleteTarget.name}? This action cannot be undone.` : ''}
         confirmLabel="Delete"
         onCancel={() => setDeleteTarget(null)}

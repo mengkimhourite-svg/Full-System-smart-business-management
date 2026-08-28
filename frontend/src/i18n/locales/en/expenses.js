@@ -30,4 +30,11 @@
     date: 'Date',
     actions: 'Actions',
   },
+  addTitle: 'Add Expense',
+  form: {
+    titlePlaceholder: 'e.g. Office rent',
+    categoryPlaceholder: 'Select category',
+    notesPlaceholder: 'Optional details...',
+  },
+  notFoundDesc: 'This expense may have been removed or the link is invalid.',
 };

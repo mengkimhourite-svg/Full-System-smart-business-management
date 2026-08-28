@@ -1,5 +1,6 @@
 import React, { memo, useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Brush } from 'recharts';
 import Icon from '../common/Icon.jsx';
 
@@ -45,6 +46,7 @@ function CustomTooltip({ active, payload, label }) {
 }
 
 const RevenueChart = memo(function RevenueChart({ data = [], height = 380 }) {
+  const { t } = useTranslation();
   const [timeRange, setTimeRange] = useState('1y');
   const [showBrush, setShowBrush] = useState(false);
 
@@ -84,8 +86,8 @@ const RevenueChart = memo(function RevenueChart({ data = [], height = 380 }) {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-[15px] font-semibold text-white mb-0.5">Revenue Overview</h3>
-            <p className="text-[12px] text-slate-400">Monthly revenue vs forecast</p>
+            <h3 className="text-[15px] font-semibold text-white mb-0.5">{t('dashboard.revenueOverview')}</h3>
+            <p className="text-[12px] text-slate-400">{t('dashboard.revenueDescription')}</p>
           </div>
 
           <div className="flex items-center gap-4">
@@ -112,11 +114,11 @@ const RevenueChart = memo(function RevenueChart({ data = [], height = 380 }) {
             <div className="flex items-center gap-4 text-[12px]">
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
-                <span className="text-slate-400">Revenue</span>
+                <span className="text-slate-400">{t('common.revenue')}</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 opacity-60" />
-                <span className="text-slate-400">Forecast</span>
+                <span className="text-slate-400">{t('common.forecast')}</span>
               </span>
             </div>
           </div>
@@ -125,19 +127,19 @@ const RevenueChart = memo(function RevenueChart({ data = [], height = 380 }) {
         {/* Stats row */}
         <div className="grid grid-cols-4 gap-4 mb-6">
           <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.04]">
-            <p className="text-[11px] text-slate-400 mb-1">Total Revenue</p>
+            <p className="text-[11px] text-slate-400 mb-1">{t('dashboard.totalRevenue')}</p>
             <p className="text-[16px] font-bold text-white">${stats.total.toLocaleString()}</p>
           </div>
           <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.04]">
-            <p className="text-[11px] text-slate-400 mb-1">Monthly Average</p>
+            <p className="text-[11px] text-slate-400 mb-1">{t('dashboard.monthlyAverage')}</p>
             <p className="text-[16px] font-bold text-white">${Math.round(stats.avg).toLocaleString()}</p>
           </div>
           <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.04]">
-            <p className="text-[11px] text-slate-400 mb-1">Peak Revenue</p>
+            <p className="text-[11px] text-slate-400 mb-1">{t('dashboard.peakRevenue')}</p>
             <p className="text-[16px] font-bold text-white">${stats.max.toLocaleString()}</p>
           </div>
           <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.04]">
-            <p className="text-[11px] text-slate-400 mb-1">Growth</p>
+            <p className="text-[11px] text-slate-400 mb-1">{t('common.growth')}</p>
             <p className={`text-[16px] font-bold ${stats.growth >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
               {stats.growth >= 0 ? '+' : ''}{stats.growth.toFixed(1)}%
             </p>

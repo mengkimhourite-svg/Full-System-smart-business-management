@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import Icon from '../common/Icon.jsx';
 
 const TYPE_CONFIG = {
@@ -11,6 +12,7 @@ const TYPE_CONFIG = {
 };
 
 const ActivityTimeline = memo(function ActivityTimeline({ activities = [] }) {
+  const { t } = useTranslation();
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -25,8 +27,8 @@ const ActivityTimeline = memo(function ActivityTimeline({ activities = [] }) {
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h3 className="text-[15px] font-semibold text-white mb-0.5">Activity Timeline</h3>
-            <p className="text-[12px] text-slate-400">Recent business activity</p>
+            <h3 className="text-[15px] font-semibold text-white mb-0.5">{t('dashboard.activityTimeline')}</h3>
+            <p className="text-[12px] text-slate-400">{t('dashboard.recentActivity')}</p>
           </div>
           <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center">
             <Icon name="dashboard" size={16} className="text-blue-400" />
@@ -38,8 +40,8 @@ const ActivityTimeline = memo(function ActivityTimeline({ activities = [] }) {
             <div className="w-12 h-12 rounded-xl bg-white/[0.05] flex items-center justify-center mb-3">
               <Icon name="dashboard" size={24} className="text-slate-500" />
             </div>
-            <p className="text-[13px] text-slate-400">No activity yet</p>
-            <p className="text-[11px] text-slate-500 mt-1">Activity will appear here</p>
+            <p className="text-[13px] text-slate-400">{t('dashboard.noActivity')}</p>
+            <p className="text-[11px] text-slate-500 mt-1">{t('dashboard.activityAppears')}</p>
           </div>
         ) : (
           <div className="relative">

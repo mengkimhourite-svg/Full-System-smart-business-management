@@ -35,6 +35,8 @@
   reorderLevel: 'កម្រិតបញ្ជាទិញឡើងវិញ',
   view: 'មើល',
   edit: 'កែសម្រួល',
+  delete: 'លុប',
+  deleteConfirm: 'តើអ្នកប្រាកដជាចង់លុបទំនិញនេះទេ?',
   adjustment: 'ការកែសម្រួលស្តុក',
   confirmAdjustment: 'បញ្ជាក់ការកែសម្រួល',
   adjustmentType: 'ប្រភេទការកែសម្រួល',

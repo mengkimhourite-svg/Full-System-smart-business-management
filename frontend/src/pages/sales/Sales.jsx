@@ -524,6 +524,14 @@ Thank you for your business!
               icon={<Icon name="sales" size={36} />}
               title={t('sales.noSales')}
               description={t('sales.noSalesDesc')}
+              action={
+                <Button
+                  variant="primary"
+                  leftIcon={<Icon name="add" size={16} />}
+                >
+                  {t('sales.createSale', 'Create Sale')}
+                </Button>
+              }
             />
           }
         />

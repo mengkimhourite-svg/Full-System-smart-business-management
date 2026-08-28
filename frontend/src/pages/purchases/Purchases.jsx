@@ -13,6 +13,7 @@ import { formatCurrency, formatDate } from '../../utils/format.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { getPurchases, receivePurchase, cancelPurchase, deletePurchase } from '../../services/purchaseApi.js';
 import { getSuppliers } from '../../services/supplierApi.js';
+import { useTranslation } from 'react-i18next';
 
 const PAGE_SIZE = 10;
 
@@ -25,6 +26,7 @@ const statusConfig = {
 
 export default function Purchases() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [supplierFilter, setSupplierFilter] = useState('');
@@ -199,11 +201,11 @@ export default function Purchases() {
   return (
     <div className="purchases-page">
       <PageHeader
-        title="Purchase Management"
-        subtitle="Manage purchase orders, receive stock, and track supplier orders"
+        title={t('purchases.title')}
+        subtitle={t('purchases.subtitleManage')}
         actions={
           <Button leftIcon={<Icon name="sales" size={18} />} onClick={() => navigate('/purchases/create')}>
-            Create Purchase
+            {t('purchases.createPurchase')}
           </Button>
         }
       />
@@ -224,7 +226,7 @@ export default function Purchases() {
           </div>
           <div className="purchases-kpi-content">
             <span className="purchases-kpi-value">{totalPurchases}</span>
-            <span className="purchases-kpi-label">Total Orders</span>
+            <span className="purchases-kpi-label">{t('purchases.totalOrders')}</span>
           </div>
         </motion.div>
         <motion.div className="purchases-kpi-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
@@ -233,7 +235,7 @@ export default function Purchases() {
           </div>
           <div className="purchases-kpi-content">
             <span className="purchases-kpi-value">{orderedCount + pendingCount}</span>
-            <span className="purchases-kpi-label">Pending Orders</span>
+            <span className="purchases-kpi-label">{t('purchases.pending')}</span>
           </div>
         </motion.div>
         <motion.div className="purchases-kpi-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
@@ -242,7 +244,7 @@ export default function Purchases() {
           </div>
           <div className="purchases-kpi-content">
             <span className="purchases-kpi-value">{receivedCount}</span>
-            <span className="purchases-kpi-label">Received</span>
+            <span className="purchases-kpi-label">{t('purchases.received')}</span>
           </div>
         </motion.div>
         <motion.div className="purchases-kpi-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
@@ -251,7 +253,7 @@ export default function Purchases() {
           </div>
           <div className="purchases-kpi-content">
             <span className="purchases-kpi-value">{cancelledCount}</span>
-            <span className="purchases-kpi-label">Cancelled</span>
+            <span className="purchases-kpi-label">{t('purchases.cancelled')}</span>
           </div>
         </motion.div>
         <motion.div className="purchases-kpi-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
@@ -260,7 +262,7 @@ export default function Purchases() {
           </div>
           <div className="purchases-kpi-content">
             <span className="purchases-kpi-value">{formatCurrency(totalSpend)}</span>
-            <span className="purchases-kpi-label">Total Spend</span>
+            <span className="purchases-kpi-label">{t('purchases.totalSpend')}</span>
           </div>
         </motion.div>
         <motion.div className="purchases-kpi-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
@@ -269,7 +271,7 @@ export default function Purchases() {
           </div>
           <div className="purchases-kpi-content">
             <span className="purchases-kpi-value">{formatCurrency(pendingValue)}</span>
-            <span className="purchases-kpi-label">Pending Value</span>
+            <span className="purchases-kpi-label">{t('purchases.pendingValue')}</span>
           </div>
         </motion.div>
       </div>
@@ -280,7 +282,7 @@ export default function Purchases() {
           <Icon name="search" size={16} className="purchases-search-icon" />
           <input
             type="text"
-            placeholder="Search by purchase number or supplier..."
+            placeholder={t('purchases.searchPlaceholder')}
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             className="purchases-search-input"
@@ -293,7 +295,7 @@ export default function Purchases() {
         </div>
         <div className="purchases-filters-right">
           <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="purchases-select">
-            <option value="">All Statuses</option>
+            <option value="">{t('purchases.status')}</option>
             <option value="ordered">Ordered</option>
             <option value="pending">Pending</option>
             <option value="received">Received</option>
@@ -334,8 +336,8 @@ export default function Purchases() {
               {pageRows.length === 0 ? (
                 <div className="purchases-empty">
                   <Icon name="sales" size={48} className="purchases-empty-icon" />
-                  <h3>No purchases found</h3>
-                  <p>Create your first purchase order to get started.</p>
+                  <h3>{t('purchases.noPurchases')}</h3>
+                  <p>{t('purchases.noPurchasesDesc')}</p>
                 </div>
               ) : (
                 pageRows.map((purchase, idx) => (

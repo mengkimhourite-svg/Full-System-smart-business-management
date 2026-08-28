@@ -189,8 +189,8 @@ export default function Categories() {
   return (
     <div className="categories-page">
       <PageHeader
-        title="Categories"
-        subtitle="Organize your products with categories"
+        title={t('categories.title')}
+        subtitle={t('categories.subtitleManage')}
         actions={
           <Button leftIcon={<Icon name="products" size={18} />} onClick={() => navigate('/categories/create')}>
             Add Category
@@ -211,7 +211,7 @@ export default function Categories() {
           </div>
           <div className="category-stat-content">
             <span className="category-stat-value">{stats.total}</span>
-            <span className="category-stat-label">Total Categories</span>
+            <span className="category-stat-label">{t('categories.totalCategories')}</span>
           </div>
         </div>
         <div className="category-stat-card">
@@ -220,7 +220,7 @@ export default function Categories() {
           </div>
           <div className="category-stat-content">
             <span className="category-stat-value">{stats.active}</span>
-            <span className="category-stat-label">Active Categories</span>
+            <span className="category-stat-label">{t('categories.activeCategories')}</span>
           </div>
         </div>
         <div className="category-stat-card">
@@ -229,7 +229,7 @@ export default function Categories() {
           </div>
           <div className="category-stat-content">
             <span className="category-stat-value">{stats.totalProducts}</span>
-            <span className="category-stat-label">Total Products</span>
+            <span className="category-stat-label">{t('categories.totalProducts')}</span>
           </div>
         </div>
       </motion.div>
@@ -245,7 +245,7 @@ export default function Categories() {
           <Icon name="search" size={16} className="categories-search-icon" />
           <input
             type="text"
-            placeholder="Search by name, description, or ID..."
+            placeholder={t('categories.searchPlaceholder')}
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             className="categories-search-input"
@@ -265,9 +265,9 @@ export default function Categories() {
             onChange={(e) => { setStatus(e.target.value); setPage(1); }}
             className="categories-status-select"
           >
-            <option value="">All Status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
+            <option value="">{t('categories.allStatus')}</option>
+            <option value="active">{t('categories.active')}</option>
+            <option value="inactive">{t('categories.inactive')}</option>
           </select>
           <Button variant="ghost" onClick={resetFilters} className="categories-reset-btn">
             <Icon name="refresh" size={14} />
@@ -325,8 +325,8 @@ export default function Categories() {
             ) : pageRows.length === 0 ? (
               <div className="categories-empty">
                 <Icon name="products" size={48} className="categories-empty-icon" />
-                <h3>No categories found</h3>
-                <p>Try adjusting your search criteria or create a new category</p>
+                <h3>{t('categories.noCategoriesFound')}</h3>
+                <p>{t('categories.noCategoriesHint')}</p>
               </div>
             ) : (
               pageRows.map((row, idx) => (
@@ -360,7 +360,7 @@ export default function Categories() {
 
       <ConfirmModal
         open={!!deleteTarget}
-        title="Delete Category"
+        title={t('categories.deleteCategoryTitle')}
         message={deleteTarget ? `Are you sure you want to delete ${deleteTarget.name}? This action cannot be undone.` : ''}
         confirmLabel="Delete"
         onCancel={() => setDeleteTarget(null)}

@@ -7,7 +7,7 @@ import Icon from '../common/Icon.jsx';
 import { homePathFor } from '../../utils/rbac.js';
 import { useWorkspaceBase } from '../../utils/workspace.js';
 
-const STAFF_INVENTORY_ITEM = { to: '/staff-inventory', itemKey: 'staffInventory', icon: 'eye', permission: 'view_inventory' };
+const STAFF_INVENTORY_ITEM = { to: '/inventory', itemKey: 'staffInventory', icon: 'eye', permission: 'view_inventory' };
 
 const NAV_SECTIONS = [
   {
@@ -90,7 +90,6 @@ const Badge = memo(function Badge({ count, text, variant = 'info' }) {
 const SidebarNavLink = memo(function SidebarNavLink({ item, dashboardPath, base, collapsed, onClose, t }) {
   const location = useLocation();
   const linkRef = useRef(null);
-  const [isHovered, setIsHovered] = useState(false);
 
   const resolvedTo = item.to === '/dashboard' ? dashboardPath : `${base}${item.to}`;
   const isActive = item.end
@@ -102,11 +101,8 @@ const SidebarNavLink = memo(function SidebarNavLink({ item, dashboardPath, base,
       ref={linkRef}
       to={resolvedTo}
       end={item.end}
-      title={collapsed ? t(`nav.items.${item.itemKey}`) : undefined}
       className={({ isActive: active }) => `sidebar-link${active ? ' active' : ''}`}
       onClick={onClose}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
     >
       {/* Active indicator pill */}
       {isActive && (
@@ -117,46 +113,21 @@ const SidebarNavLink = memo(function SidebarNavLink({ item, dashboardPath, base,
         />
       )}
 
-      {/* Hover glow effect */}
-      <AnimatePresence>
-        {isHovered && !isActive && (
-          <motion.div
-            className="sidebar-hover-glow"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={{ duration: 0.15 }}
-          />
-        )}
-      </AnimatePresence>
-
       {/* Icon */}
       <span className="sidebar-link-icon">
-        <Icon name={item.icon} size={18} />
+        <Icon name={item.icon} size={collapsed ? 20 : 18} />
       </span>
 
-      {/* Label */}
+      {/* Label (expanded only) */}
       {!collapsed && (
         <span className="sidebar-link-label">{t(`nav.items.${item.itemKey}`)}</span>
       )}
 
-      {/* Badge */}
+      {/* Badge (expanded only) */}
       {!collapsed && item.badge && (
         <span className="sidebar-link-badge">
           <Badge {...item.badge} />
         </span>
-      )}
-
-      {/* Tooltip for collapsed state */}
-      {collapsed && isHovered && (
-        <motion.div
-          className="sidebar-tooltip"
-          initial={{ opacity: 0, x: -4 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -4 }}
-        >
-          {t(`nav.items.${item.itemKey}`)}
-        </motion.div>
       )}
     </NavLink>
   );
@@ -177,6 +148,13 @@ const Sidebar = memo(function Sidebar({ open, onClose, collapsed, onToggleCollap
   }, [logout, navigate]);
 
   const roleLabel = user?.role?.name || user?.role?.slug || 'Member';
+
+  const displayName = (() => {
+    const n = (user?.name || '').trim();
+    if (!n) return user?.email?.split('@')[0] || 'User';
+    if (n.includes('@')) return n.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    return n;
+  })();
 
   const visibleItems = useCallback((items) =>
     items.filter((item) => {
@@ -304,8 +282,8 @@ const Sidebar = memo(function Sidebar({ open, onClose, collapsed, onToggleCollap
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.2 }}
               >
-                <span className="sidebar-user-name">{user?.name || 'User'}</span>
-                <span className="sidebar-user-role">{roleLabel}</span>
+                <span className="sidebar-user-name">{displayName}</span>
+                <span className="sidebar-user-role">{user?.email || 'user@example.com'}</span>
               </motion.div>
             )}
             {!collapsed && (
@@ -332,7 +310,7 @@ const Sidebar = memo(function Sidebar({ open, onClose, collapsed, onToggleCollap
                     </span>
                   )}
                   <div>
-                    <p className="sidebar-profile-name">{user?.name || 'User'}</p>
+                    <p className="sidebar-profile-name">{displayName}</p>
                     <p className="sidebar-profile-email">{user?.email || 'user@example.com'}</p>
                   </div>
                 </div>
@@ -361,9 +339,8 @@ const Sidebar = memo(function Sidebar({ open, onClose, collapsed, onToggleCollap
             type="button"
             className="sidebar-action-btn"
             onClick={handleLogout}
-            title={t('nav.signOut')}
           >
-            <Icon name="logout" size={16} />
+            <Icon name="logout" size={18} />
             {!collapsed && <span>{t('nav.signOut')}</span>}
           </button>
           <button
@@ -376,7 +353,7 @@ const Sidebar = memo(function Sidebar({ open, onClose, collapsed, onToggleCollap
               animate={{ rotate: collapsed ? 180 : 0 }}
               transition={{ duration: 0.2 }}
             >
-              <Icon name="arrow-left" size={16} />
+              <Icon name="arrow-left" size={18} />
             </motion.div>
           </button>
         </div>

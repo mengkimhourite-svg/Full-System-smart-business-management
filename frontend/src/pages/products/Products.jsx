@@ -146,7 +146,7 @@ export default function Products() {
     <div className="products-page">
       <PageHeader
         title={t('products.title')}
-        subtitle="Manage your product inventory"
+        subtitle={t('products.subtitleManage')}
         actions={
           <Button leftIcon={<Icon name="plus" size={16} />} onClick={() => navigate('/products/create')}>
             {t('products.addProduct')}
@@ -162,7 +162,7 @@ export default function Products() {
           </div>
           <div className="product-stat-content">
             <span className="product-stat-value">{stats.total}</span>
-            <span className="product-stat-label">Total Products</span>
+            <span className="product-stat-label">{t('products.title')}</span>
           </div>
         </div>
         <div className="product-stat-card">
@@ -171,7 +171,7 @@ export default function Products() {
           </div>
           <div className="product-stat-content">
             <span className="product-stat-value">{stats.active}</span>
-            <span className="product-stat-label">Active</span>
+            <span className="product-stat-label">{t('products.active')}</span>
           </div>
         </div>
         <div className="product-stat-card">
@@ -180,7 +180,7 @@ export default function Products() {
           </div>
           <div className="product-stat-content">
             <span className="product-stat-value">{stats.lowStock}</span>
-            <span className="product-stat-label">Low Stock</span>
+            <span className="product-stat-label">{t('products.lowStock')}</span>
           </div>
         </div>
         <div className="product-stat-card">
@@ -189,7 +189,7 @@ export default function Products() {
           </div>
           <div className="product-stat-content">
             <span className="product-stat-value">{stats.outOfStock}</span>
-            <span className="product-stat-label">Out of Stock</span>
+            <span className="product-stat-label">{t('products.outOfStock')}</span>
           </div>
         </div>
       </div>
@@ -204,7 +204,7 @@ export default function Products() {
           <Icon name="search" size={16} className="products-search-icon" />
           <input
             type="text"
-            placeholder="Search products by name or SKU..."
+            placeholder={t('products.searchPlaceholder')}
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             className="products-search-input"

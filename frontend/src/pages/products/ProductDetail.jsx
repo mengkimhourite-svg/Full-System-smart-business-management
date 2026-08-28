@@ -13,10 +13,12 @@ import Loading from '../../components/common/Loading.jsx';
 import { formatCurrency, formatDate } from '../../utils/format.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { getProduct } from '../../services/productApi.js';
+import { useTranslation } from 'react-i18next';
 
 export default function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const { data: product, loading } = useAsync(() => getProduct(id), [id]);
 
@@ -26,9 +28,9 @@ export default function ProductDetail() {
     return (
       <EmptyState
         icon={<Icon name="products" size={36} />}
-        title="Product not found"
-        description="This product may have been removed or the link is invalid."
-        action={<Button onClick={() => navigate('/products')}>Back to Products</Button>}
+        title={t('products.productNotFound')}
+        description={t('products.productNotFoundDesc')}
+        action={<Button onClick={() => navigate('/products')}>{t('common.back')}</Button>}
       />
     );
   }
@@ -67,7 +69,7 @@ export default function ProductDetail() {
             <div className="product-hero">
               <span className="product-hero-thumb product-hero-thumb--zoomable" style={{ width: 100, height: 100 }}>
                 <ProductImage
-                  src={product.image_url}
+                  src={product.image_url || product.image}
                   alt={product.name}
                   size={100}
                 />

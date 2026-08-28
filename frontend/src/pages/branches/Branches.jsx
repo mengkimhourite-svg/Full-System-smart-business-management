@@ -120,7 +120,7 @@ export default function Branches() {
   };
 
   return (
-    <div>
+    <div className="page-stack">
       <PageHeader
         title={t('branches.title')}
         

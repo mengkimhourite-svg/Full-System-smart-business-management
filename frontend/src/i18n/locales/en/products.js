@@ -17,6 +17,12 @@
   all: 'All',
   active: 'Active',
   inactive: 'Inactive',
+  subtitleManage: 'Manage your product inventory',
+  searchPlaceholder: 'Search products by name or SKU...',
+  productNotFound: 'Product not found',
+  productNotFoundDesc: 'This product may have been removed or the link is invalid.',
+  recentSales: 'Recent Sales',
+  recentSalesDesc: 'Latest transactions for this product',
   columns: {
     id: 'ID',
     name: 'Product',

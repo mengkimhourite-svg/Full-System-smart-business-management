@@ -44,7 +44,7 @@ export default function StaffInventory() {
   const [sortKey, setSortKey] = useState('id');
   const [sortDir, setSortDir] = useState('asc');
 
-  const { data: rawInventory, loading } = useAsync(() => getInventory(), []);
+  const { data: rawInventory, loading, error } = useAsync(() => getInventory(), []);
 
   const inventory = useMemo(() => {
     const items = Array.isArray(rawInventory) ? rawInventory : [];
@@ -135,8 +135,8 @@ export default function StaffInventory() {
   return (
     <div className="si-page">
       <PageHeader
-        title="Staff Inventory"
-        subtitle="View-only inventory monitoring"
+        title={t('staff.inventory.title')}
+        subtitle={t('staff.inventory.subtitle')}
         icon="inventory"
         actions={
           <Button
@@ -145,21 +145,21 @@ export default function StaffInventory() {
             leftIcon={<Icon name="refresh" size={16} />}
             onClick={() => window.location.reload()}
           >
-            Refresh
+            {t('staff.inventory.refreshBtn')}
           </Button>
         }
       />
 
       <div className="si-info-banner">
         <Icon name="eye" size={16} />
-        <span>Read-only view. Contact your manager for stock adjustments.</span>
+        <span>{t('staff.inventory.readOnlyNotice')}</span>
       </div>
 
       <div className="si-kpis">
-        <StatCard label="Total Products" value={totalProducts} icon="products" cardId="si-total" />
-        <StatCard label="In Stock" value={inStockCount} icon="check" cardId="si-instock" />
-        <StatCard label="Low Stock" value={lowStockCount} icon="bell" cardId="si-low" />
-        <StatCard label="Out of Stock" value={outOfStockCount} icon="inventory" cardId="si-out" />
+        <StatCard label={t('staff.inventory.totalProducts')} value={totalProducts} icon="products" cardId="si-total" />
+        <StatCard label={t('staff.inventory.inStock')} value={inStockCount} icon="check" cardId="si-instock" />
+        <StatCard label={t('staff.inventory.lowStock')} value={lowStockCount} icon="bell" cardId="si-low" />
+        <StatCard label={t('staff.inventory.outOfStock')} value={outOfStockCount} icon="inventory" cardId="si-out" />
       </div>
 
       <div className="si-toolbar">
@@ -168,7 +168,7 @@ export default function StaffInventory() {
           <input
             type="text"
             className="si-search-input"
-            placeholder="Search by name, SKU, category..."
+            placeholder={t('staff.inventory.searchPlaceholder')}
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
           />
@@ -185,7 +185,7 @@ export default function StaffInventory() {
             value={category}
             onChange={(e) => { setCategory(e.target.value); setPage(1); }}
           >
-            <option value="">All Categories</option>
+            <option value="">{t('staff.inventory.allCategories')}</option>
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
@@ -196,7 +196,7 @@ export default function StaffInventory() {
             value={stockStatus}
             onChange={(e) => { setStockStatus(e.target.value); setPage(1); }}
           >
-            <option value="">All Statuses</option>
+            <option value="">{t('staff.inventory.allStatuses')}</option>
             {STOCK_STATUSES.map((s) => (
               <option key={s} value={s}>{s}</option>
             ))}
@@ -205,7 +205,7 @@ export default function StaffInventory() {
           {(search || category || stockStatus) && (
             <button type="button" className="si-reset-btn" onClick={resetFilters}>
               <Icon name="close" size={14} />
-              Reset
+              {t('staff.inventory.resetBtn')}
             </button>
           )}
         </div>
@@ -247,6 +247,21 @@ export default function StaffInventory() {
                   </div>
                 </td>
               </tr>
+            ) : error ? (
+              <tr>
+                <td colSpan={9}>
+                  <div className="si-empty">
+                    <div className="si-empty-icon">
+                      <Icon name="alert-triangle" size={48} />
+                    </div>
+                    <h3>{t('staff.inventory.loadError', 'Failed to load inventory')}</h3>
+                    <p>{error.message || t('staff.inventory.loadErrorDesc', 'An error occurred while fetching inventory data.')}</p>
+                    <Button variant="outline" size="sm" onClick={() => window.location.reload()}>
+                      {t('staff.inventory.retry', 'Retry')}
+                    </Button>
+                  </div>
+                </td>
+              </tr>
             ) : pageRows.length === 0 ? (
               <tr>
                 <td colSpan={9}>
@@ -254,14 +269,14 @@ export default function StaffInventory() {
                     <div className="si-empty-icon">
                       <Icon name="inventory" size={48} />
                     </div>
-                    <h3>No Inventory Data Found</h3>
+                    <h3>{t('staff.inventory.noDataFound')}</h3>
                     <p>
                       {search || category || stockStatus
-                        ? 'No records match your current filters. Try adjusting your search or filters.'
-                        : 'No inventory records available.'}
+                        ? t('staff.inventory.noDataDesc')
+                        : t('staff.inventory.noDataAvailable')}
                     </p>
                     {(search || category || stockStatus) && (
-                      <Button variant="outline" size="sm" onClick={resetFilters}>Reset Filters</Button>
+                      <Button variant="outline" size="sm" onClick={resetFilters}>{t('staff.inventory.resetFilters')}</Button>
                     )}
                   </div>
                 </td>

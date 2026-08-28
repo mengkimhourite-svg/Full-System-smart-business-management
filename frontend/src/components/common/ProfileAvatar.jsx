@@ -124,9 +124,6 @@ export default function ProfileAvatar({
         </div>
       )}
 
-      <div className="profile-avatar-hint">
-        JPG, PNG, or WEBP. Max {MAX_SIZE_MB}MB.
-      </div>
     </div>
   );
 }

@@ -40,13 +40,6 @@ export default function DashboardLayout() {
 
   return (
     <div className={`app-shell${collapsed ? ' app-shell--collapsed' : ''}`}>
-      <div className="mesh-gradient-bg" aria-hidden="true">
-        <div className="mesh-orb mesh-orb-1" />
-        <div className="mesh-orb mesh-orb-2" />
-        <div className="mesh-orb mesh-orb-3" />
-        <div className="mesh-grid-overlay" />
-      </div>
-
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}

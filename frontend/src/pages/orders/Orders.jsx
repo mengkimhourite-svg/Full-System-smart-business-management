@@ -240,12 +240,12 @@ export default function Orders() {
   return (
     <div className="orders-page">
       <PageHeader
-        title="Orders"
-        subtitle="Manage and track all customer orders"
+        title={t('orders.title')}
+        subtitle={t('orders.subtitleManage')}
         actions={
           <div className="orders-header-actions">
-            <Button variant="ghost" leftIcon={<Icon name="download" size={16} />}>Export</Button>
-            <Button leftIcon={<Icon name="plus" size={18} />} onClick={() => navigate('/orders/create')}>Create Order</Button>
+            <Button variant="ghost" leftIcon={<Icon name="download" size={16} />}>{t('orders.exportBtn')}</Button>
+            <Button leftIcon={<Icon name="plus" size={18} />} onClick={() => navigate('/orders/create')}>{t('orders.createOrder')}</Button>
           </div>
         }
       />
@@ -263,7 +263,7 @@ export default function Orders() {
           </div>
           <div className="orders-stat-content">
             <span className="orders-stat-value">{totalOrders}</span>
-            <span className="orders-stat-label">Total Orders</span>
+            <span className="orders-stat-label">{t('orders.totalOrders')}</span>
           </div>
         </div>
         <div className="orders-stat-card">
@@ -272,7 +272,7 @@ export default function Orders() {
           </div>
           <div className="orders-stat-content">
             <span className="orders-stat-value">{pendingOrders}</span>
-            <span className="orders-stat-label">Pending</span>
+            <span className="orders-stat-label">{t('orders.pending')}</span>
           </div>
         </div>
         <div className="orders-stat-card">
@@ -281,7 +281,7 @@ export default function Orders() {
           </div>
           <div className="orders-stat-content">
             <span className="orders-stat-value">{completedOrders}</span>
-            <span className="orders-stat-label">Completed</span>
+            <span className="orders-stat-label">{t('orders.completed')}</span>
           </div>
         </div>
         <div className="orders-stat-card">
@@ -290,7 +290,7 @@ export default function Orders() {
           </div>
           <div className="orders-stat-content">
             <span className="orders-stat-value">{formatCurrency(totalRevenue)}</span>
-            <span className="orders-stat-label">Total Revenue</span>
+            <span className="orders-stat-label">{t('orders.totalRevenue')}</span>
           </div>
         </div>
       </motion.div>
@@ -306,7 +306,7 @@ export default function Orders() {
           <Icon name="search" size={16} className="orders-search-icon" />
           <input
             type="text"
-            placeholder="Search orders..."
+            placeholder={t('orders.searchPlaceholder')}
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             className="orders-search-input"
@@ -323,31 +323,31 @@ export default function Orders() {
             onChange={(e) => { setStatus(e.target.value); setPage(1); }}
             className="orders-select"
           >
-            <option value="">All Status</option>
-            <option value="Pending">Pending</option>
-            <option value="Processing">Processing</option>
-            <option value="Completed">Completed</option>
-            <option value="Cancelled">Cancelled</option>
-            <option value="Refunded">Refunded</option>
+            <option value="">{t('orders.allStatus')}</option>
+            <option value="Pending">{t('orders.pending')}</option>
+            <option value="Processing">{t('orders.processing')}</option>
+            <option value="Completed">{t('orders.completed')}</option>
+            <option value="Cancelled">{t('orders.cancelled')}</option>
+            <option value="Refunded">{t('orders.refunded')}</option>
           </select>
           <select
             value={dateRange}
             onChange={(e) => { setDateRange(e.target.value); setPage(1); }}
             className="orders-select"
           >
-            <option value="">All Dates</option>
-            <option value="today">Today</option>
-            <option value="yesterday">Yesterday</option>
-            <option value="thisWeek">This Week</option>
-            <option value="thisMonth">This Month</option>
-            <option value="lastMonth">Last Month</option>
+            <option value="">{t('orders.allDates')}</option>
+            <option value="today">{t('orders.today')}</option>
+            <option value="yesterday">{t('orders.yesterday')}</option>
+            <option value="thisWeek">{t('orders.thisWeek')}</option>
+            <option value="thisMonth">{t('orders.thisMonth')}</option>
+            <option value="lastMonth">{t('orders.lastMonth')}</option>
           </select>
           <select
             value={customer}
             onChange={(e) => { setCustomer(e.target.value); setPage(1); }}
             className="orders-select"
           >
-            <option value="">All Customers</option>
+            <option value="">{t('orders.allCustomers')}</option>
             {uniqueCustomers.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
@@ -400,10 +400,10 @@ export default function Orders() {
             ) : pageRows.length === 0 ? (
               <div className="orders-empty">
                 <Icon name="sales" size={48} className="orders-empty-icon" />
-                <h3>No orders found</h3>
-                <p>Try adjusting your search criteria or create a new order</p>
+                <h3>{t('orders.noOrdersFound')}</h3>
+                <p>{t('orders.noOrdersHint')}</p>
                 <Button leftIcon={<Icon name="plus" size={16} />} onClick={() => navigate('/orders/create')}>
-                  Create Order
+                  {t('orders.createOrder')}
                 </Button>
               </div>
             ) : (
@@ -439,9 +439,9 @@ export default function Orders() {
       {/* Cancel Modal */}
       <ConfirmModal
         open={!!cancelTarget}
-        title="Cancel Order"
+        title={t('orders.cancelOrderTitle')}
         message={cancelTarget ? `Are you sure you want to cancel order ${cancelTarget.order_number || cancelTarget.id}? This action cannot be undone.` : ''}
-        confirmLabel="Cancel Order"
+        confirmLabel={t('orders.cancelLabel')}
         onCancel={() => setCancelTarget(null)}
         onConfirm={handleCancel}
       />

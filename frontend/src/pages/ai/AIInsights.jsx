@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { LineChart, Line, BarChart, Bar, AreaChart, Area, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Button from '../../components/common/Button.jsx';
@@ -120,6 +121,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 };
 
 export default function AIInsights() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
@@ -213,34 +215,34 @@ export default function AIInsights() {
   return (
     <div className="ai-insights-page">
       <PageHeader
-        title="AI Business Intelligence"
-        subtitle="Power BI style AI-powered analytics and insights dashboard"
+        title={t('ai.businessIntel')}
+        subtitle={t('ai.businessIntelSub')}
         actions={
           <div className="ai-insights-header-actions">
-            <Button variant="ghost" leftIcon={<Icon name="refresh" size={16} />}>Refresh</Button>
-            <Button variant="outline" leftIcon={<Icon name="download" size={16} />}>Export</Button>
-            <Button variant="outline" leftIcon={<Icon name="sparkles" size={18} />} onClick={() => navigate('/ai')}>AI Hub</Button>
+            <Button variant="ghost" leftIcon={<Icon name="refresh" size={16} />}>{t('ai.refreshBtn')}</Button>
+            <Button variant="outline" leftIcon={<Icon name="download" size={16} />}>{t('ai.exportBtn')}</Button>
+            <Button variant="outline" leftIcon={<Icon name="sparkles" size={18} />} onClick={() => navigate('/ai')}>{t('ai.aiHub')}</Button>
           </div>
         }
       />
 
       {/* Tabs */}
       <div className="ai-insights-tabs">
-        <button className={`ai-insights-tab ${activeTab === 'overview' ? 'active' : ''}`} onClick={() => setActiveTab('overview')}>Overview</button>
-        <button className={`ai-insights-tab ${activeTab === 'predictions' ? 'active' : ''}`} onClick={() => setActiveTab('predictions')}>Predictions</button>
-        <button className={`ai-insights-tab ${activeTab === 'insights' ? 'active' : ''}`} onClick={() => setActiveTab('insights')}>Insights Table</button>
+        <button className={`ai-insights-tab ${activeTab === 'overview' ? 'active' : ''}`} onClick={() => setActiveTab('overview')}>{t('ai.tabs.overview')}</button>
+        <button className={`ai-insights-tab ${activeTab === 'predictions' ? 'active' : ''}`} onClick={() => setActiveTab('predictions')}>{t('ai.tabs.predictions')}</button>
+        <button className={`ai-insights-tab ${activeTab === 'insights' ? 'active' : ''}`} onClick={() => setActiveTab('insights')}>{t('ai.tabs.insightsTable')}</button>
       </div>
 
       {activeTab === 'overview' && (
         <>
           {/* KPI Cards */}
           <div className="ai-insights-kpis">
-            <KPICard title="Total Revenue" value={kpis.totalRevenue?.value || 0} change={kpis.totalRevenue?.change || 0} trend={kpis.totalRevenue?.trend || 'up'} target={kpis.totalRevenue?.target} period={kpis.totalRevenue?.period} icon="sales" color="#6366f1" isCurrency />
-            <KPICard title="Total Sales" value={kpis.totalSales?.value || 0} change={kpis.totalSales?.change || 0} trend={kpis.totalSales?.trend || 'up'} target={kpis.totalSales?.target} period={kpis.totalSales?.period} icon="reports" color="#22c55e" />
-            <KPICard title="Net Profit" value={kpis.netProfit?.value || 0} change={kpis.netProfit?.change || 0} trend={kpis.netProfit?.trend || 'up'} target={kpis.netProfit?.target} period={kpis.netProfit?.period} icon="sales" color="#06b6d4" isCurrency />
-            <KPICard title="Business Health" value={kpis.businessHealth?.value || 0} change={kpis.businessHealth?.change || 0} trend={kpis.businessHealth?.trend || 'up'} target={kpis.businessHealth?.target} period={kpis.businessHealth?.period} icon="ai" color="#a855f7" />
-            <KPICard title="Customer Growth" value={kpis.customerGrowth?.value || 0} change={kpis.customerGrowth?.change || 0} trend={kpis.customerGrowth?.trend || 'up'} target={kpis.customerGrowth?.target} period={kpis.customerGrowth?.period} icon="customers" color="#f59e0b" />
-            <KPICard title="Inventory Health" value={kpis.inventoryHealth?.value || 0} change={kpis.inventoryHealth?.change || 0} trend={kpis.inventoryHealth?.trend || 'up'} target={kpis.inventoryHealth?.target} period={kpis.inventoryHealth?.period} icon="inventory" color="#f97316" />
+            <KPICard title={t('ai.kpiTotalRevenue')} value={kpis.totalRevenue?.value || 0} change={kpis.totalRevenue?.change || 0} trend={kpis.totalRevenue?.trend || 'up'} target={kpis.totalRevenue?.target} period={kpis.totalRevenue?.period} icon="sales" color="#6366f1" isCurrency />
+            <KPICard title={t('ai.kpiTotalSales')} value={kpis.totalSales?.value || 0} change={kpis.totalSales?.change || 0} trend={kpis.totalSales?.trend || 'up'} target={kpis.totalSales?.target} period={kpis.totalSales?.period} icon="reports" color="#22c55e" />
+            <KPICard title={t('ai.kpiNetProfit')} value={kpis.netProfit?.value || 0} change={kpis.netProfit?.change || 0} trend={kpis.netProfit?.trend || 'up'} target={kpis.netProfit?.target} period={kpis.netProfit?.period} icon="sales" color="#06b6d4" isCurrency />
+            <KPICard title={t('ai.kpiBusinessHealth')} value={kpis.businessHealth?.value || 0} change={kpis.businessHealth?.change || 0} trend={kpis.businessHealth?.trend || 'up'} target={kpis.businessHealth?.target} period={kpis.businessHealth?.period} icon="ai" color="#a855f7" />
+            <KPICard title={t('ai.kpiCustomerGrowth')} value={kpis.customerGrowth?.value || 0} change={kpis.customerGrowth?.change || 0} trend={kpis.customerGrowth?.trend || 'up'} target={kpis.customerGrowth?.target} period={kpis.customerGrowth?.period} icon="customers" color="#f59e0b" />
+            <KPICard title={t('ai.kpiInventoryHealth')} value={kpis.inventoryHealth?.value || 0} change={kpis.inventoryHealth?.change || 0} trend={kpis.inventoryHealth?.trend || 'up'} target={kpis.inventoryHealth?.target} period={kpis.inventoryHealth?.period} icon="inventory" color="#f97316" />
           </div>
 
           {/* Charts Grid */}
@@ -248,7 +250,7 @@ export default function AIInsights() {
             {/* Revenue Trend */}
             <motion.div className="ai-insights-chart-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }}>
               <div className="ai-insights-chart-header">
-                <h3 className="ai-insights-chart-title">Revenue Trend</h3>
+                <h3 className="ai-insights-chart-title">{t('ai.revenueTrend')}</h3>
                 <span className="ai-insights-chart-insight">{revenueTrend.insight}</span>
               </div>
               <div className="ai-insights-chart-container">
@@ -279,7 +281,7 @@ export default function AIInsights() {
             {/* Sales Forecast */}
             <motion.div className="ai-insights-chart-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.2 }}>
               <div className="ai-insights-chart-header">
-                <h3 className="ai-insights-chart-title">Sales Forecast</h3>
+                <h3 className="ai-insights-chart-title">{t('ai.salesForecast')}</h3>
                 <span className="ai-insights-chart-insight">{salesForecast.insight}</span>
               </div>
               <div className="ai-insights-chart-container">
@@ -299,7 +301,7 @@ export default function AIInsights() {
             {/* Customer Growth */}
             <motion.div className="ai-insights-chart-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.3 }}>
               <div className="ai-insights-chart-header">
-                <h3 className="ai-insights-chart-title">Customer Growth</h3>
+                <h3 className="ai-insights-chart-title">{t('ai.customerGrowth')}</h3>
                 <span className="ai-insights-chart-insight">{customerGrowth.insight}</span>
               </div>
               <div className="ai-insights-chart-container">
@@ -320,7 +322,7 @@ export default function AIInsights() {
             {/* Product Performance */}
             <motion.div className="ai-insights-chart-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.4 }}>
               <div className="ai-insights-chart-header">
-                <h3 className="ai-insights-chart-title">Product Performance</h3>
+                <h3 className="ai-insights-chart-title">{t('ai.productPerformance')}</h3>
                 <span className="ai-insights-chart-insight">Top 5 products by revenue</span>
               </div>
               <div className="ai-insights-chart-container">
@@ -339,7 +341,7 @@ export default function AIInsights() {
             {/* Inventory Health Pie */}
             <motion.div className="ai-insights-chart-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.5 }}>
               <div className="ai-insights-chart-header">
-                <h3 className="ai-insights-chart-title">Inventory Health</h3>
+                <h3 className="ai-insights-chart-title">{t('ai.inventoryHealth')}</h3>
                 <span className="ai-insights-chart-insight">{inventoryHealth.insight}</span>
               </div>
               <div className="ai-insights-chart-container ai-insights-chart-container--pie">
@@ -369,11 +371,11 @@ export default function AIInsights() {
                 <div className="ai-insights-inventory-stats">
                   <div className="ai-insights-inventory-stat">
                     <span className="ai-insights-inventory-stat-value">{inventoryHealth.turnoverRate || 0}x</span>
-                    <span className="ai-insights-inventory-stat-label">Turnover Rate</span>
+                    <span className="ai-insights-inventory-stat-label">{t('ai.turnoverRate')}</span>
                   </div>
                   <div className="ai-insights-inventory-stat">
                     <span className="ai-insights-inventory-stat-value">{inventoryHealth.daysOfSupply || 0}</span>
-                    <span className="ai-insights-inventory-stat-label">Days of Supply</span>
+                    <span className="ai-insights-inventory-stat-label">{t('ai.daysOfSupply')}</span>
                   </div>
                 </div>
               </div>
@@ -382,7 +384,7 @@ export default function AIInsights() {
             {/* Category Distribution */}
             <motion.div className="ai-insights-chart-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.6 }}>
               <div className="ai-insights-chart-header">
-                <h3 className="ai-insights-chart-title">Insights by Category</h3>
+                <h3 className="ai-insights-chart-title">{t('ai.insightsByCategory')}</h3>
                 <span className="ai-insights-chart-insight">{insights.length} total insights</span>
               </div>
               <div className="ai-insights-chart-container">
@@ -415,21 +417,21 @@ export default function AIInsights() {
       {activeTab === 'predictions' && (
         <>
           <div className="ai-insights-predictions-grid">
-            <PredictionCard title="Sales Forecast (Next Month)" value={predictions.sales?.nextMonth || 0} confidence={predictions.sales?.confidence || 0} growth={predictions.sales?.growth || 0} icon="sales" color="#6366f1" isCurrency />
-            <PredictionCard title="Revenue Forecast (Next Month)" value={predictions.revenue?.nextMonth || 0} confidence={predictions.revenue?.confidence || 0} growth={predictions.revenue?.growth || 0} icon="reports" color="#22c55e" isCurrency />
-            <PredictionCard title="Items to Reorder" value={predictions.inventory?.reorderItems || 0} confidence={95} icon="inventory" color="#f59e0b" />
-            <PredictionCard title="Projected New Customers" value={predictions.customers?.projectedGrowth || 0} confidence={predictions.customers?.retentionRate || 0} growth={5.7} icon="customers" color="#a855f7" />
+            <PredictionCard title={t('ai.salesForecastNext')} value={predictions.sales?.nextMonth || 0} confidence={predictions.sales?.confidence || 0} growth={predictions.sales?.growth || 0} icon="sales" color="#6366f1" isCurrency />
+            <PredictionCard title={t('ai.revenueForecastNext')} value={predictions.revenue?.nextMonth || 0} confidence={predictions.revenue?.confidence || 0} growth={predictions.revenue?.growth || 0} icon="reports" color="#22c55e" isCurrency />
+            <PredictionCard title={t('ai.itemsToReorder')} value={predictions.inventory?.reorderItems || 0} confidence={95} icon="inventory" color="#f59e0b" />
+            <PredictionCard title={t('ai.projectedNewCustomers')} value={predictions.customers?.projectedGrowth || 0} confidence={predictions.customers?.retentionRate || 0} growth={5.7} icon="customers" color="#a855f7" />
           </div>
 
           <motion.div className="ai-insights-prediction-details" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.3 }}>
-            <h3 className="ai-insights-section-title">AI Analysis Summary</h3>
+            <h3 className="ai-insights-section-title">{t('ai.aiAnalysisSummary')}</h3>
             <div className="ai-insights-analysis-grid">
               <div className="ai-insights-analysis-card">
                 <div className="ai-insights-analysis-icon" style={{ backgroundColor: 'rgba(99, 102, 241, 0.1)', color: '#6366f1' }}>
                   <Icon name="sales" size={20} />
                 </div>
                 <div className="ai-insights-analysis-content">
-                  <span className="ai-insights-analysis-title">Revenue Analysis</span>
+                  <span className="ai-insights-analysis-title">{t('ai.revenueAnalysis')}</span>
                   <span className="ai-insights-analysis-text">Revenue shows 12.5% growth. Q3 projected to exceed targets by 8%. December peak expected at $215,000.</span>
                 </div>
               </div>
@@ -473,7 +475,7 @@ export default function AIInsights() {
               <Icon name="search" size={16} className="ai-insights-search-icon" />
               <input
                 type="text"
-                placeholder="Search insights..."
+                placeholder={t('ai.searchInsights')}
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                 className="ai-insights-search-input"

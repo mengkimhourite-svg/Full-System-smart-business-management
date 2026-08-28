@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import Input from './Input.jsx';
 import Button from './Button.jsx';
 import Icon from './Icon.jsx';
@@ -6,6 +7,7 @@ import { validateRequired, validateEmail, validatePhone } from '../../utils/vali
 import { normalizePhone, handlePhoneInput } from '../../utils/format.js';
 
 export default function ProfileForm({ user, onSubmit, onCancel }) {
+  const { t } = useTranslation();
   const [values, setValues] = useState({
     name: '',
     username: '',
@@ -54,7 +56,7 @@ export default function ProfileForm({ user, onSubmit, onCancel }) {
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
-      setErrors({ submit: err.message || 'Failed to update profile' });
+      setErrors({ submit: err.message || t('components.changePassword.profileUpdateFailed') });
     } finally {
       setSubmitting(false);
     }
@@ -65,7 +67,7 @@ export default function ProfileForm({ user, onSubmit, onCancel }) {
       {success && (
         <div className="profile-form-success">
           <Icon name="check" size={16} />
-          <span>Profile updated successfully!</span>
+          <span>{t('components.profileForm.profileUpdated')}</span>
         </div>
       )}
 
@@ -78,20 +80,20 @@ export default function ProfileForm({ user, onSubmit, onCancel }) {
 
       <div className="profile-form-grid">
         <Input
-          label="Full Name"
+          label={t('components.profileForm.fullName')}
           required
           value={values.name}
           onChange={(e) => setField('name', e.target.value)}
           error={errors.name}
-          placeholder="Enter your full name"
+          placeholder={t('components.profileForm.fullNamePlaceholder')}
         />
         <Input
-          label="Username"
+          label={t('components.profileForm.username')}
           required
           value={values.username}
           onChange={(e) => setField('username', e.target.value)}
           error={errors.username}
-          placeholder="Enter username"
+          placeholder={t('components.profileForm.usernamePlaceholder')}
         />
         <Input
           label="Email Address"

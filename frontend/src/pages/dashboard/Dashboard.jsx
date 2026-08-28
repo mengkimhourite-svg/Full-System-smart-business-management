@@ -208,7 +208,7 @@ export default function Dashboard() {
     })), [lowStock]);
 
   return (
-    <div className="relative min-h-full">
+    <div className="relative min-h-full page-stack">
       <AnimatedBackground />
 
       <div className="relative z-10">

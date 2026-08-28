@@ -1,5 +1,6 @@
 import React, { memo, useMemo } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import Icon from '../common/Icon.jsx';
 
 const RANK_STYLES = [
@@ -9,6 +10,7 @@ const RANK_STYLES = [
 ];
 
 const TopProductsList = memo(function TopProductsList({ products = [] }) {
+  const { t } = useTranslation();
   const maxRevenue = useMemo(() => Math.max(1, ...products.map((p) => p.revenue || 0)), [products]);
 
   return (
@@ -25,8 +27,8 @@ const TopProductsList = memo(function TopProductsList({ products = [] }) {
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h3 className="text-[15px] font-semibold text-white mb-0.5">Top Products</h3>
-            <p className="text-[12px] text-slate-400">Best performing items</p>
+            <h3 className="text-[15px] font-semibold text-white mb-0.5">{t('dashboard.topProducts.title')}</h3>
+            <p className="text-[12px] text-slate-400">{t('dashboard.topProducts.description')}</p>
           </div>
           <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center">
             <Icon name="products" size={16} className="text-amber-400" />
@@ -38,8 +40,8 @@ const TopProductsList = memo(function TopProductsList({ products = [] }) {
             <div className="w-12 h-12 rounded-xl bg-white/[0.05] flex items-center justify-center mb-3">
               <Icon name="products" size={24} className="text-slate-500" />
             </div>
-            <p className="text-[13px] text-slate-400">No products yet</p>
-            <p className="text-[11px] text-slate-500 mt-1">Products will appear here</p>
+            <p className="text-[13px] text-slate-400">{t('dashboard.topProducts.emptyTitle')}</p>
+            <p className="text-[11px] text-slate-500 mt-1">{t('dashboard.topProducts.emptyDesc')}</p>
           </div>
         ) : (
           <div className="space-y-1">

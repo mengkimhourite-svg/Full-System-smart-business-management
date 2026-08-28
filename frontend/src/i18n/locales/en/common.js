@@ -1,6 +1,21 @@
 ﻿// Shared, application-wide UI strings. Used by common components and every page.
 export default {
   appName: 'Smart Business',
+  goBack: 'Go back',
+  backTo: 'Back to {{page}}',
+  notFound: 'Not Found',
+  notFoundDesc: 'The page you\'re looking for doesn\'t exist or has been moved.',
+  serverError: 'Server Error',
+  serverErrorDesc: 'We encountered an unexpected error. Please try again in a moment.',
+  itemNotFound: '{{type}} not found',
+  itemNotFoundDesc: 'This {{type}} may have been removed or the link is invalid.',
+  enterYourEmail: 'Enter your email',
+  enterYourPassword: 'Enter your password',
+  forgotPassword: 'Forgot password?',
+  rememberMe: 'Remember me',
+  needAccess: 'Need access?',
+  contactAdministrator: 'Contact your administrator',
+  pageNotFound: 'Page not found',
 
   // Actions / buttons
   save: 'Save',
@@ -75,6 +90,15 @@ export default {
   total: 'Total',
   new: 'New',
   open: 'Open',
+  average: 'Average',
+  peak: 'Peak',
+  revenue: 'Revenue',
+  forecast: 'Forecast',
+  growth: 'Growth',
+  profit: 'Profit',
+  margin: 'Margin',
+  sales: 'Sales',
+  trend: 'Trend',
 
   // Status badges (kept consistent across the whole app)
   status: {

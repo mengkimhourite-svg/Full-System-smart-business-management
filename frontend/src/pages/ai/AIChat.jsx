@@ -1,10 +1,12 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Button from '../../components/common/Button.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import { chat as sendChat } from '../../services/aiApi.js';
+import { ApiError } from '../../services/http.js';
 
 const QUICK_SUGGESTIONS = [
   { label: "Show today's sales", icon: 'sales', category: 'Sales' },
@@ -59,7 +61,7 @@ function parseMarkdown(text) {
   return html;
 }
 
-function MessageBubble({ message, isUser, timestamp }) {
+function MessageBubble({ message, isUser, timestamp, isError, t }) {
   const [copied, setCopied] = useState(false);
   
   const handleCopy = () => {
@@ -70,13 +72,13 @@ function MessageBubble({ message, isUser, timestamp }) {
   
   return (
     <motion.div
-      className={`chat-message ${isUser ? 'chat-message-user' : 'chat-message-ai'}`}
+      className={`chat-message ${isUser ? 'chat-message-user' : 'chat-message-ai'} ${isError ? 'chat-message-error' : ''}`}
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
     >
       <div className={`chat-avatar ${isUser ? 'chat-avatar-user' : 'chat-avatar-ai'}`}>
-        <Icon name={isUser ? 'customers' : 'ai'} size={18} />
+        <Icon name={isUser ? 'customers' : 'ai'} size={16} />
       </div>
       
       <div className="chat-message-content">
@@ -97,9 +99,9 @@ function MessageBubble({ message, isUser, timestamp }) {
             <button
               className="chat-copy-btn"
               onClick={handleCopy}
-              title="Copy message"
+              title={t('ai.copyMessage')}
             >
-              <Icon name={copied ? 'check' : 'copy'} size={14} />
+              <Icon name={copied ? 'check' : 'copy'} size={12} />
               {copied && <span>Copied!</span>}
             </button>
           )}
@@ -118,7 +120,7 @@ function TypingIndicator() {
       exit={{ opacity: 0, y: -10 }}
     >
       <div className="chat-avatar chat-avatar-ai">
-        <Icon name="ai" size={18} />
+        <Icon name="ai" size={16} />
       </div>
       <div className="chat-bubble chat-bubble-ai chat-typing">
         <div className="chat-typing-dots">
@@ -132,7 +134,7 @@ function TypingIndicator() {
   );
 }
 
-function WelcomeScreen({ onSuggestionClick }) {
+function WelcomeScreen({ onSuggestionClick, t }) {
   return (
     <motion.div
       className="chat-welcome"
@@ -141,11 +143,11 @@ function WelcomeScreen({ onSuggestionClick }) {
       transition={{ duration: 0.5 }}
     >
       <div className="chat-welcome-icon">
-        <Icon name="ai" size={48} />
+        <Icon name="ai" size={40} />
       </div>
-      <h2 className="chat-welcome-title">AI Business Assistant</h2>
+      <h2 className="chat-welcome-title">{t('ai.chatTitle')}</h2>
       <p className="chat-welcome-subtitle">
-        Ask me anything about your business data. I can analyze sales, inventory, customers, and more.
+        {t('ai.chatSubtitle')}
       </p>
       
       <div className="chat-suggestions-grid">
@@ -158,7 +160,7 @@ function WelcomeScreen({ onSuggestionClick }) {
             whileTap={{ scale: 0.98 }}
           >
             <div className="chat-suggestion-icon">
-              <Icon name={suggestion.icon} size={18} />
+              <Icon name={suggestion.icon} size={16} />
             </div>
             <div className="chat-suggestion-content">
               <span className="chat-suggestion-label">{suggestion.label}</span>
@@ -172,6 +174,7 @@ function WelcomeScreen({ onSuggestionClick }) {
 }
 
 export default function AIChat() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
@@ -225,10 +228,31 @@ export default function AIChat() {
       
       setMessages([...nextMessages, aiMessage]);
     } catch (error) {
+      let errorContent = 'Sorry, I encountered an error processing your request. Please try again.';
+      
+      if (error instanceof ApiError) {
+        if (error.status === 401) {
+          errorContent = 'Your session has expired. Please log in again.';
+        } else if (error.status === 403) {
+          errorContent = 'You do not have permission to use the AI assistant.';
+        } else if (error.status === 422) {
+          errorContent = 'Invalid message. Please try rephrasing your question.';
+        } else if (error.status === 0 || error.message?.includes('Network error')) {
+          errorContent = 'Unable to reach the server. Please check your connection and try again.';
+        } else if (error.status >= 500) {
+          errorContent = 'The server encountered an error. Please try again in a moment.';
+        } else {
+          errorContent = error.message || errorContent;
+        }
+      } else if (error.message?.includes('fetch')) {
+        errorContent = 'Unable to reach the server. Please make sure the backend is running.';
+      }
+
       const errorMessage = {
         role: 'assistant',
-        content: 'Sorry, I encountered an error processing your request. Please try again.',
+        content: errorContent,
         timestamp: new Date().toISOString(),
+        isError: true,
       };
       setMessages([...nextMessages, errorMessage]);
     } finally {
@@ -251,8 +275,8 @@ export default function AIChat() {
   return (
     <div className="chat-page">
       <PageHeader
-        title="AI Business Assistant"
-        subtitle="Ask questions and get AI-powered insights from your business data"
+        title={t('ai.chatTitle')}
+        subtitle={t('ai.chatSubtitle')}
         actions={
           <div className="chat-header-actions">
             {messages.length > 0 && (
@@ -278,7 +302,7 @@ export default function AIChat() {
       <div className="chat-container">
         <div className="chat-sidebar">
           <div className="chat-sidebar-header">
-            <Icon name="ai" size={20} />
+            <Icon name="ai" size={16} />
             <span>Quick Actions</span>
           </div>
           
@@ -290,7 +314,7 @@ export default function AIChat() {
                 onClick={() => sendMessage(suggestion.label)}
                 disabled={sending}
               >
-                <Icon name={suggestion.icon} size={16} />
+                <Icon name={suggestion.icon} size={14} />
                 <span>{suggestion.label}</span>
               </button>
             ))}
@@ -298,7 +322,7 @@ export default function AIChat() {
           
           <div className="chat-sidebar-footer">
             <div className="chat-sidebar-info">
-              <Icon name="ai" size={14} />
+              <Icon name="ai" size={12} />
               <span>Powered by AI</span>
             </div>
             <p className="chat-sidebar-disclaimer">
@@ -310,7 +334,7 @@ export default function AIChat() {
         <div className="chat-main">
           <div className="chat-messages" ref={scrollRef}>
             {showWelcome ? (
-              <WelcomeScreen onSuggestionClick={sendMessage} />
+              <WelcomeScreen onSuggestionClick={sendMessage} t={t} />
             ) : (
               <>
                 {messages.map((msg, i) => (
@@ -319,6 +343,8 @@ export default function AIChat() {
                     message={msg.content}
                     isUser={msg.role === 'user'}
                     timestamp={msg.timestamp}
+                    isError={msg.isError}
+                    t={t}
                   />
                 ))}
                 <AnimatePresence>
@@ -333,7 +359,7 @@ export default function AIChat() {
               <textarea
                 ref={inputRef}
                 className="chat-input"
-                placeholder="Ask about sales, inventory, customers, reports..."
+                placeholder={t('ai.chatPlaceholder')}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -346,7 +372,7 @@ export default function AIChat() {
                 disabled={!input.trim() || sending}
                 loading={sending}
               >
-                <Icon name="send" size={18} />
+                <Icon name="send" size={16} />
               </Button>
             </div>
             
@@ -359,7 +385,7 @@ export default function AIChat() {
                     onClick={() => sendMessage(suggestion.label)}
                     disabled={sending}
                   >
-                    <Icon name={suggestion.icon} size={14} />
+                    <Icon name={suggestion.icon} size={12} />
                     <span>{suggestion.label}</span>
                   </button>
                 ))}

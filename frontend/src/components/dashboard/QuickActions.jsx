@@ -1,5 +1,6 @@
 import React, { memo, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import Icon from '../common/Icon.jsx';
 
 const VARIANT_STYLES = {
@@ -42,6 +43,7 @@ const VARIANT_STYLES = {
 };
 
 const QuickActions = memo(function QuickActions({ actions = [] }) {
+  const { t } = useTranslation();
   // Keyboard shortcuts
   const handleKeyDown = useCallback((e) => {
     if (e.metaKey || e.ctrlKey) {
@@ -71,8 +73,8 @@ const QuickActions = memo(function QuickActions({ actions = [] }) {
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h3 className="text-[15px] font-semibold text-white mb-0.5">Quick Actions</h3>
-            <p className="text-[12px] text-slate-400">Frequently used actions</p>
+            <h3 className="text-[15px] font-semibold text-white mb-0.5">{t('dashboard.quickActions')}</h3>
+            <p className="text-[12px] text-slate-400">{t('dashboard.frequentlyUsed')}</p>
           </div>
           <div className="flex items-center gap-1 px-2 py-1 rounded-md bg-white/[0.03] border border-white/[0.06]">
             <span className="text-[10px] text-slate-500">⌘ +</span>
@@ -117,7 +119,7 @@ const QuickActions = memo(function QuickActions({ actions = [] }) {
         {/* Recent actions hint */}
         <div className="mt-4 pt-3 border-t border-white/[0.04]">
           <p className="text-[11px] text-slate-500 text-center">
-            Press <span className="px-1.5 py-0.5 rounded bg-white/[0.05] text-slate-400 font-medium">⌘K</span> for command palette
+            {t('dashboard.pressForCommand', { key: 'Ctrl+K' })}
           </p>
         </div>
       </div>

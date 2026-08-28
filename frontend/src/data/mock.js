@@ -154,8 +154,8 @@ export const inventory = [
   { id: 'INV-006', product_id: 6, product: 'Dish Soap 1L', image_url: 'https://picsum.photos/seed/soap/400/400', sku: 'DS-1', category: 'Household', current: 3, min: 25, status: 'Low Stock', updated: '2026-08-19' },
   { id: 'INV-007', product_id: 7, product: 'Mineral Water 1.5L', image_url: 'https://picsum.photos/seed/water/400/400', sku: 'MW-15', category: 'Beverage', current: 340, min: 100, status: 'In Stock', updated: '2026-08-18' },
   { id: 'INV-008', product_id: 8, product: 'Instant Noodles 30pk', image_url: 'https://picsum.photos/seed/noodles/400/400', sku: 'IN-30', category: 'Food', current: 130, min: 40, status: 'In Stock', updated: '2026-08-18' },
-  { id: 'INV-009', product_id: 9, product: 'Fish Sauce 700ml', image_url: '', sku: 'FS-7', category: 'Food', current: 45, min: 20, status: 'In Stock', updated: '2026-08-17' },
-  { id: 'INV-010', product_id: 10, product: 'Soy Sauce 500ml', image_url: '', sku: 'SS-5', category: 'Food', current: 12, min: 15, status: 'Low Stock', updated: '2026-08-17' },
+  { id: 'INV-009', product_id: 9, product: 'Fish Sauce 700ml', image_url: 'https://picsum.photos/seed/fishsauce/400/400', sku: 'FS-7', category: 'Food', current: 45, min: 20, status: 'In Stock', updated: '2026-08-17' },
+  { id: 'INV-010', product_id: 10, product: 'Soy Sauce 500ml', image_url: 'https://picsum.photos/seed/soysauce/400/400', sku: 'SS-5', category: 'Food', current: 12, min: 15, status: 'Low Stock', updated: '2026-08-17' },
 ];
 
 export const customers = [

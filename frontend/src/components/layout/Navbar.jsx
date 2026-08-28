@@ -15,19 +15,10 @@ export default function Navbar({ onToggleSidebar, onToggleCollapse }) {
       <button
         type="button"
         className="navbar-hamburger"
-        aria-label={t('nav.openMenu')}
-        onClick={onToggleSidebar}
-      >
-        <Icon name="menu" size={22} />
-      </button>
-
-      <button
-        type="button"
-        className="navbar-collapse"
-        aria-label={t('nav.expandSidebar')}
+        aria-label={t('nav.toggleSidebar')}
         onClick={onToggleCollapse}
       >
-        <Icon name="menu" size={20} />
+        <Icon name="menu" size={22} />
       </button>
 
       <div className="navbar-title">{t('nav.brand')}</div>

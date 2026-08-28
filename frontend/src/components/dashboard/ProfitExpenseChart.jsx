@@ -1,5 +1,6 @@
 import React, { memo, useMemo } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { ComposedChart, Bar, Line, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
 function CustomTooltip({ active, payload, label }) {
@@ -64,6 +65,7 @@ function CustomLegend({ payload }) {
 }
 
 const ProfitExpenseChart = memo(function ProfitExpenseChart({ data = [], height = 350 }) {
+  const { t } = useTranslation();
   const stats = useMemo(() => {
     if (!data.length) return { totalProfit: 0, totalExpenses: 0, avgMargin: 0, netIncome: 0 };
     const totalProfit = data.reduce((a, b) => a + (b.profit || 0), 0);
@@ -87,21 +89,21 @@ const ProfitExpenseChart = memo(function ProfitExpenseChart({ data = [], height 
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-[15px] font-semibold text-white mb-0.5">Profit & Expenses</h3>
-            <p className="text-[12px] text-slate-400">Revenue breakdown and margin analysis</p>
+            <h3 className="text-[15px] font-semibold text-white mb-0.5">{t('dashboard.profitExpenses')}</h3>
+            <p className="text-[12px] text-slate-400">{t('dashboard.profitExpensesDesc')}</p>
           </div>
           <div className="flex items-center gap-4 text-[12px]">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-              <span className="text-slate-400">Profit</span>
+              <span className="text-slate-400">{t('reports.profitLoss.profit')}</span>
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-              <span className="text-slate-400">Expenses</span>
+              <span className="text-slate-400">{t('reports.profitLoss.expenses')}</span>
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-              <span className="text-slate-400">Margin</span>
+              <span className="text-slate-400">{t('reports.profitLoss.margin')}</span>
             </span>
           </div>
         </div>
@@ -109,19 +111,19 @@ const ProfitExpenseChart = memo(function ProfitExpenseChart({ data = [], height 
         {/* Stats */}
         <div className="grid grid-cols-4 gap-3 mb-6">
           <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-            <p className="text-[10px] text-slate-400 mb-0.5">Total Profit</p>
+            <p className="text-[10px] text-slate-400 mb-0.5">{t('dashboard.totalProfit')}</p>
             <p className="text-[14px] font-bold text-emerald-400">${stats.totalProfit.toLocaleString()}</p>
           </div>
           <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-            <p className="text-[10px] text-slate-400 mb-0.5">Total Expenses</p>
+            <p className="text-[10px] text-slate-400 mb-0.5">{t('reports.overview.totalExpenses')}</p>
             <p className="text-[14px] font-bold text-rose-400">${stats.totalExpenses.toLocaleString()}</p>
           </div>
           <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-            <p className="text-[10px] text-slate-400 mb-0.5">Avg Margin</p>
+            <p className="text-[10px] text-slate-400 mb-0.5">{t('dashboard.avgMargin')}</p>
             <p className="text-[14px] font-bold text-amber-400">{stats.avgMargin.toFixed(1)}%</p>
           </div>
           <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-            <p className="text-[10px] text-slate-400 mb-0.5">Net Income</p>
+            <p className="text-[10px] text-slate-400 mb-0.5">{t('reports.overview.netProfit')}</p>
             <p className={`text-[14px] font-bold ${stats.netIncome >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
               ${stats.netIncome.toLocaleString()}
             </p>

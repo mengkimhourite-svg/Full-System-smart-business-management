@@ -13,6 +13,14 @@ import { formatNumber, formatDate } from '../../utils/format.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import { getInventory, adjustStock } from '../../services/inventoryApi.js';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../context/AuthContext.jsx';
+
+const SPARKLINE_DATA = {
+  'inv-total': [12, 14, 13, 15, 14, 16, 15, 17, 16, 18],
+  'inv-units': [800, 820, 790, 850, 870, 860, 900, 880, 920, 950],
+  'inv-low': [5, 4, 6, 3, 5, 4, 3, 4, 5, 4],
+  'inv-out': [2, 1, 2, 1, 1, 2, 1, 1, 2, 1],
+};
 
 const PAGE_SIZE = 8;
 const CATEGORIES = ['Food', 'Beverage', 'Household', 'Electronics'];
@@ -54,6 +62,16 @@ export default function Inventory() {
   const [adjustError, setAdjustError] = useState(null);
 
   const { data: rawInventory, loading, refetch } = useAsync(() => getInventory(), []);
+
+  const { user } = useAuth();
+  const userRole = user?.role?.toLowerCase() || '';
+
+  const canView = true;
+  const canEdit = ['admin', 'super-admin', 'manager'].includes(userRole);
+  const canStockIn = ['admin', 'super-admin', 'manager'].includes(userRole);
+  const canStockOut = ['admin', 'super-admin', 'manager'].includes(userRole);
+  const canDelete = ['admin', 'super-admin'].includes(userRole);
+  const hasAnyAction = canView && (canEdit || canStockIn || canStockOut || canDelete);
 
   useEffect(() => {
     if (rawInventory) {
@@ -170,7 +188,7 @@ export default function Inventory() {
 
   const renderEmptyState = () => (
     <tr>
-      <td colSpan={10}>
+      <td colSpan={hasAnyAction ? 9 : 8}>
         <div className="inv-empty">
           <div className="inv-empty-icon">
             <Icon name="inventory" size={48} />
@@ -199,7 +217,7 @@ export default function Inventory() {
 
   const renderLoadingState = () => (
     <tr>
-      <td colSpan={10} className="inv-loading-cell">
+      <td colSpan={hasAnyAction ? 9 : 8} className="inv-loading-cell">
         <div className="inv-skeleton">
           {[...Array(6)].map((_, i) => (
             <div key={i} className="inv-skeleton-row">
@@ -212,7 +230,7 @@ export default function Inventory() {
               <div className="inv-skeleton-cell" style={{ width: '80px' }} />
               <div className="inv-skeleton-cell" style={{ width: '100px' }} />
               <div className="inv-skeleton-cell" style={{ width: '100px' }} />
-              <div className="inv-skeleton-cell" style={{ width: '120px' }} />
+              {hasAnyAction && <div className="inv-skeleton-cell" style={{ width: '120px' }} />}
             </div>
           ))}
         </div>
@@ -237,16 +255,18 @@ export default function Inventory() {
         <td className="inv-td inv-td-id">{row.id || '—'}</td>
         <td className="inv-td inv-td-product">
           <div className="inv-product-cell">
-            <span className="inv-product-name">{row.product || row.name || '—'}</span>
-            {row.sku && <span className="inv-product-sku-sub">{row.sku}</span>}
+            <div className="inv-product-thumb">
+              <ProductImage
+                src={row.image_url || row.image}
+                alt={row.product || row.name || ''}
+                size={36}
+              />
+            </div>
+            <div className="inv-product-info">
+              <span className="inv-product-name">{row.product || row.name || '—'}</span>
+              {row.sku && <span className="inv-product-sku-sub">{row.sku}</span>}
+            </div>
           </div>
-        </td>
-        <td className="inv-td inv-td-image">
-          <ProductImage
-            src={row.image_url || row.image}
-            alt={row.product || row.name || ''}
-            size={40}
-          />
         </td>
         <td className="inv-td inv-td-sku">
           {row.sku ? (
@@ -288,46 +308,60 @@ export default function Inventory() {
         <td className="inv-td inv-td-date">{formatDate(updatedDate)}</td>
         <td className="inv-td inv-td-actions">
           <div className="inv-actions">
-            <button
-              type="button"
-              className="inv-action-btn inv-action-btn--view"
-              title={t('inventory.view')}
-              onClick={() => row.sku && navigate(`/inventory/${row.sku}`)}
-            >
-              <Icon name="eye" size={15} />
-            </button>
-            <button
-              type="button"
-              className="inv-action-btn inv-action-btn--edit"
-              title={t('inventory.edit')}
-              onClick={() => navigate(row.sku ? `/products?edit=${row.sku}` : '/products')}
-            >
-              <Icon name="pencil" size={15} />
-            </button>
-            <button
-              type="button"
-              className="inv-action-btn inv-action-btn--stockin"
-              title={t('inventory.stockIn')}
-              onClick={() => openAdjust(row, 'Stock In')}
-            >
-              <Icon name="plus" size={15} />
-            </button>
-            <button
-              type="button"
-              className="inv-action-btn inv-action-btn--stockout"
-              title={t('inventory.stockOut')}
-              onClick={() => openAdjust(row, 'Stock Out')}
-            >
-              <Icon name="minus" size={15} />
-            </button>
-            <button
-              type="button"
-              className="inv-action-btn inv-action-btn--adjust"
-              title={t('inventory.adjustment')}
-              onClick={() => openAdjust(row, 'Adjustment')}
-            >
-              <Icon name="refresh" size={15} />
-            </button>
+            {canView && (
+              <button
+                type="button"
+                className="inv-action-btn inv-action-btn--view"
+                title={t('inventory.view')}
+                onClick={() => row.sku && navigate(`/inventory/${row.sku}`)}
+              >
+                <Icon name="eye" size={15} />
+              </button>
+            )}
+            {canEdit && (
+              <button
+                type="button"
+                className="inv-action-btn inv-action-btn--edit"
+                title={t('inventory.edit')}
+                onClick={() => navigate(row.sku ? `/products?edit=${row.sku}` : '/products')}
+              >
+                <Icon name="pencil" size={15} />
+              </button>
+            )}
+            {canStockIn && (
+              <button
+                type="button"
+                className="inv-action-btn inv-action-btn--stockin"
+                title={t('inventory.stockIn')}
+                onClick={() => openAdjust(row, 'Stock In')}
+              >
+                <Icon name="plus" size={15} />
+              </button>
+            )}
+            {canStockOut && (
+              <button
+                type="button"
+                className="inv-action-btn inv-action-btn--stockout"
+                title={t('inventory.stockOut')}
+                onClick={() => openAdjust(row, 'Stock Out')}
+              >
+                <Icon name="minus" size={15} />
+              </button>
+            )}
+            {canDelete && (
+              <button
+                type="button"
+                className="inv-action-btn inv-action-btn--delete"
+                title={t('inventory.delete')}
+                onClick={() => {
+                  if (window.confirm(t('inventory.deleteConfirm'))) {
+                    console.log('Delete', row.sku);
+                  }
+                }}
+              >
+                <Icon name="trash" size={15} />
+              </button>
+            )}
           </div>
         </td>
       </tr>
@@ -338,44 +372,57 @@ export default function Inventory() {
     <div className="inv-page">
       <PageHeader title={t('inventory.title')} subtitle={t('inventory.subtitle')} />
 
-      <div className="stat-grid inv-stats">
-        <StatCard
-          label={t('inventory.totalProducts')}
-          value={totalProducts}
-          icon="products"
-          cardId="inv-total"
-        />
-        <StatCard
-          label={t('inventory.totalStockUnits')}
-          value={formatNumber(totalStockUnits)}
-          icon="inventory"
-          cardId="inv-units"
-        />
-        <StatCard
-          label={t('inventory.lowStockProducts')}
-          value={lowStockCount}
-          icon="bell"
-          trend={lowStockCount > 0 ? t('inventory.reorderSoon') : undefined}
-          trendVariant="warning"
-          cardId="inv-low"
-        />
-        <StatCard
-          label={t('inventory.outOfStockProducts')}
-          value={outOfStockCount}
-          icon="inventory"
-          trend={outOfStockCount > 0 ? t('inventory.urgent') : undefined}
-          trendVariant="danger"
-          cardId="inv-out"
-        />
+      <div className="inv-stats-row">
+        <div className="stat-grid inv-stats">
+          <StatCard
+            label={t('inventory.totalProducts')}
+            value={totalProducts}
+            icon="products"
+            cardId="inv-total"
+            sparkline={SPARKLINE_DATA['inv-total']}
+            trend="+2"
+            trendVariant="success"
+          />
+          <StatCard
+            label={t('inventory.totalStockUnits')}
+            value={formatNumber(totalStockUnits)}
+            icon="inventory"
+            cardId="inv-units"
+            sparkline={SPARKLINE_DATA['inv-units']}
+            trend="+8.2%"
+            trendVariant="success"
+          />
+          <StatCard
+            label={t('inventory.lowStockProducts')}
+            value={lowStockCount}
+            icon="bell"
+            sparkline={SPARKLINE_DATA['inv-low']}
+            trend={lowStockCount > 0 ? `${lowStockCount} items` : undefined}
+            trendVariant="warning"
+            cardId="inv-low"
+          />
+          <StatCard
+            label={t('inventory.outOfStockProducts')}
+            value={outOfStockCount}
+            icon="inventory"
+            sparkline={SPARKLINE_DATA['inv-out']}
+            trend={outOfStockCount > 0 ? `${outOfStockCount} items` : undefined}
+            trendVariant="danger"
+            cardId="inv-out"
+          />
+        </div>
       </div>
 
       {needsAttention.length > 0 && (
-        <Alert variant="warning" title={t('inventory.lowStockWarning')} className="inv-alert">
-          {t('inventory.lowStockWarningDesc', {
-            count: needsAttention.length,
-            low: lowStockCount,
-            out: outOfStockCount,
-          })}
+        <Alert variant="warning" className="inv-alert inv-alert--compact" title={t('inventory.lowStockWarning')}>
+          <span className="inv-alert-inline">
+            <span className="inv-alert-count">{needsAttention.length}</span>
+            {t('inventory.lowStockWarningDesc', {
+              count: needsAttention.length,
+              low: lowStockCount,
+              out: outOfStockCount,
+            })}
+          </span>
         </Alert>
       )}
 
@@ -455,15 +502,16 @@ export default function Inventory() {
           <thead className="inv-table-head">
             <tr>
               {renderSortHeader('id', t('inventory.columns.id'), '80px')}
-              {renderSortHeader('product', t('inventory.columns.product'), '220px')}
-              {renderSortHeader('image', t('inventory.columns.image'), '60px')}
+              {renderSortHeader('product', t('inventory.columns.product'), '280px')}
               {renderSortHeader('sku', t('inventory.columns.sku'), '100px')}
-              {renderSortHeader('category', t('inventory.columns.category'), '120px')}
-              {renderSortHeader('current', t('inventory.columns.currentStock'), '140px')}
-              {renderSortHeader('min', t('inventory.columns.reorderLevel'), '110px')}
-              {renderSortHeader('status', t('inventory.columns.status'), '120px')}
-              {renderSortHeader('updated', t('inventory.columns.lastUpdated'), '120px')}
-              <th className="inv-th inv-th-actions">{t('inventory.columns.action')}</th>
+              {renderSortHeader('category', t('inventory.columns.category'), '110px')}
+              {renderSortHeader('current', t('inventory.columns.currentStock'), '130px')}
+              {renderSortHeader('min', t('inventory.columns.reorderLevel'), '100px')}
+              {renderSortHeader('status', t('inventory.columns.status'), '110px')}
+              {renderSortHeader('updated', t('inventory.columns.lastUpdated'), '100px')}
+              {hasAnyAction && (
+                <th className="inv-th inv-th-actions">{t('inventory.columns.action')}</th>
+              )}
             </tr>
           </thead>
           <tbody>

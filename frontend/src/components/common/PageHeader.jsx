@@ -3,6 +3,14 @@ import { motion } from 'framer-motion';
 import Icon from './Icon.jsx';
 
 const PageHeader = memo(function PageHeader({ title, subtitle, actions, breadcrumbs, search, icon }) {
+  const renderIcon = () => {
+    if (!icon) return null;
+    if (typeof icon === 'string') {
+      return <Icon name={icon} size={24} className="text-white" />;
+    }
+    return icon;
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: -10 }}
@@ -20,7 +28,7 @@ const PageHeader = memo(function PageHeader({ title, subtitle, actions, breadcru
         <div className="flex items-center gap-4">
           {icon && (
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-lg">
-              {icon}
+              {renderIcon()}
             </div>
           )}
           <div>

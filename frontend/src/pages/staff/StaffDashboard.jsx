@@ -51,7 +51,7 @@ export default function StaffDashboard() {
   ];
 
   return (
-    <div>
+    <div className="page-stack">
       <PageHeader
         title={t('title')}
         

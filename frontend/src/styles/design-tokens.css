@@ -1,139 +1,152 @@
 /* =============================================================================
-   Smart Business System — Design Tokens (Phase 16.1)
-   -----------------------------------------------------------------------------
-   Centralized, semantic design tokens for the whole application.
-
-   Architecture:
-   - Light theme values are defined on :root.
-   - Dark theme values are prepared under [data-theme="dark"] (opt-in, not a
-     full redesign — only the tokens are overridden so dark mode can be
-     enabled later without touching component code).
-
-   These tokens intentionally AVOID hardcoded colors scattered across the
-   codebase. Components should consume the variables below.
+   Smart Business System — Premium Light Mode Design Tokens
+   =============================================================================
+   Inspired by: Stripe Dashboard, Linear, Vercel, Microsoft 365 Admin Center
+   Architecture: Semantic token system with glass-inspired surfaces.
    ========================================================================== */
 
 /* -----------------------------------------------------------------------------
-   1. COLOR TOKENS — Semantic color system
-   Primary uses a trustworthy professional navy-blue, aligned with the existing
-   brand direction in Login.jsx (#2D4A9E family).
+   1. COLOR TOKENS — Premium semantic color system
    -------------------------------------------------------------------------- */
 :root {
-  /* Brand / Primary */
-  --color-primary: #2D4A9E;
-  --color-primary-hover: #264089;
-  --color-primary-active: #1F3576;
-  --color-primary-soft: #EAF0FB;
+  /* Brand / Primary — Refined navy with better contrast */
+  --color-primary: #3B5FDB;
+  --color-primary-hover: #3352C4;
+  --color-primary-active: #2B45AD;
+  --color-primary-soft: #EDF2FF;
+  --color-primary-muted: rgba(59, 95, 219, 0.08);
 
-  /* Secondary (neutral slate for supporting actions) */
-  --color-secondary: #64748B;
-  --color-secondary-soft: #F1F5F9;
+  /* Secondary — Warmer neutral slate */
+  --color-secondary: #6B7280;
+  --color-secondary-soft: #F3F4F6;
 
-  /* Status: Success */
-  --color-success: #16A34A;
-  --color-success-soft: #E8F5EC;
+  /* Status: Success — Vibrant green */
+  --color-success: #059669;
+  --color-success-soft: #ECFDF5;
+  --color-success-muted: rgba(5, 150, 105, 0.08);
 
-  /* Status: Warning */
+  /* Status: Warning — Warm amber */
   --color-warning: #D97706;
-  --color-warning-soft: #FBEFDD;
+  --color-warning-soft: #FFFBEB;
+  --color-warning-muted: rgba(217, 119, 6, 0.08);
 
-  /* Status: Danger */
+  /* Status: Danger — Clean red */
   --color-danger: #DC2626;
-  --color-danger-soft: #FBE9E9;
+  --color-danger-soft: #FEF2F2;
+  --color-danger-muted: rgba(220, 38, 38, 0.08);
 
-  /* Status: Info */
+  /* Status: Info — Sky blue */
   --color-info: #0284C7;
-  --color-info-soft: #E6F2FB;
+  --color-info-soft: #F0F9FF;
+  --color-info-muted: rgba(2, 132, 199, 0.08);
 
-  /* Surfaces & Background (comfortable for long sessions) */
-  --color-bg: #F6F8FB;
+  /* Surfaces — Premium gray scale (#F8FAFC base) */
+  --color-bg: #F8FAFC;
   --color-surface: #FFFFFF;
-  --color-surface-secondary: #F1F4F9;
-  --color-surface-tertiary: #E9EEF5;
+  --color-surface-secondary: #F8FAFC;
+  --color-surface-tertiary: #F1F5F9;
+  --color-surface-elevated: #FFFFFF;
+  --color-surface-overlay: rgba(255, 255, 255, 0.72);
+  --color-surface-glass: rgba(255, 255, 255, 0.6);
 
-  /* Text */
-  --color-text-primary: #0F1B2D;
+  /* Text — Refined hierarchy */
+  --color-text-primary: #0F172A;
   --color-text-secondary: #475569;
-  --color-text-muted: #8A97A8;
-  --color-text-disabled: #B8C2CF;
+  --color-text-tertiary: #64748B;
+  --color-text-muted: #94A3B8;
+  --color-text-disabled: #CBD5E1;
   --color-text-inverse: #FFFFFF;
+  --color-text-link: #3B5FDB;
 
-  /* Borders (subtle) */
+  /* Borders — Cleaner, more subtle */
   --color-border: #E2E8F0;
   --color-border-strong: #CBD5E1;
-  --color-border-soft: #EEF2F7;
+  --color-border-soft: #F1F5F9;
+  --color-border-focus: #3B5FDB;
 
   /* Sidebar */
-  --color-sidebar-bg: #0F1B2D;
-  --color-sidebar-text: #C7D0DE;
-  --color-sidebar-active: #2D4A9E;
+  --color-sidebar-bg: #0F172A;
+  --color-sidebar-text: #94A3B8;
+  --color-sidebar-active: #3B5FDB;
   --color-sidebar-active-text: #FFFFFF;
-  --color-sidebar-hover: #1B2B45;
+  --color-sidebar-hover: #1E293B;
 
-  /* Navbar */
-  --color-navbar-bg: #FFFFFF;
-  --color-navbar-border: #E2E8F0;
+  /* Navbar — Always dark for hybrid enterprise design */
+  --color-navbar-bg: #0F172A;
+  --color-navbar-border: #1E293B;
+
+  /* Overlay */
+  --color-overlay: rgba(15, 23, 42, 0.5);
+  --color-overlay-light: rgba(15, 23, 42, 0.3);
 }
 
 /* -----------------------------------------------------------------------------
-   2. SPACING TOKENS — Compact 4px-based scale
+   2. SPACING TOKENS — Premium generous spacing scale
    -------------------------------------------------------------------------- */
 :root {
-  --space-1: 2px;
-  --space-2: 4px;
-  --space-3: 8px;
-  --space-4: 12px;
-  --space-5: 16px;
-  --space-6: 20px;
-  --space-7: 24px;
-  --space-8: 32px;
-  --space-9: 40px;
-  --space-10: 48px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
 }
 
 /* -----------------------------------------------------------------------------
-   3. BORDER RADIUS TOKENS — Professional, consistent radius
+   3. BORDER RADIUS TOKENS — Premium rounded corners
    -------------------------------------------------------------------------- */
 :root {
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
-  --radius-pill: 999px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-pill: 9999px;
 }
 
 /* -----------------------------------------------------------------------------
-   4. SHADOW TOKENS — Premium enterprise shadow system
-   Multi-layered shadows for depth hierarchy and glassmorphism effects
+   4. SHADOW TOKENS — Premium depth system
+   Multi-layered shadows for glass-inspired elevation hierarchy
    -------------------------------------------------------------------------- */
 :root {
   --shadow-none: none;
-  --shadow-sm: 0 1px 2px rgba(15, 27, 45, 0.06);
-  --shadow-md: 0 4px 12px rgba(15, 27, 45, 0.08);
-  --shadow-lg: 0 8px 24px rgba(15, 27, 45, 0.10);
-  --shadow-xl: 0 20px 50px rgba(15, 27, 45, 0.12);
-  --shadow-2xl: 0 25px 60px rgba(15, 27, 45, 0.15), 0 0 0 1px rgba(15, 27, 45, 0.05);
 
-  /* Premium glow shadows for interactive elements */
-  --shadow-glow-primary: 0 0 20px rgba(45, 74, 158, 0.25), 0 0 40px rgba(45, 74, 158, 0.1);
-  --shadow-glow-success: 0 0 20px rgba(22, 163, 74, 0.25), 0 0 40px rgba(22, 163, 74, 0.1);
-  --shadow-glow-warning: 0 0 20px rgba(217, 119, 6, 0.25), 0 0 40px rgba(217, 119, 6, 0.1);
-  --shadow-glow-danger: 0 0 20px rgba(220, 38, 38, 0.25), 0 0 40px rgba(220, 38, 38, 0.1);
-  --shadow-glow-info: 0 0 20px rgba(2, 132, 199, 0.25), 0 0 40px rgba(2, 132, 199, 0.1);
+  /* Base elevation shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.06), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+  --shadow-xl: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+  --shadow-2xl: 0 25px 50px -12px rgba(15, 23, 42, 0.16);
 
-  /* Card elevation shadows */
-  --shadow-card: 0 1px 3px rgba(15, 27, 45, 0.04), 0 4px 12px rgba(15, 27, 45, 0.06);
-  --shadow-card-hover: 0 4px 12px rgba(15, 27, 45, 0.08), 0 12px 32px rgba(15, 27, 45, 0.1);
-  --shadow-card-active: 0 2px 6px rgba(15, 27, 45, 0.06), 0 8px 20px rgba(15, 27, 45, 0.08);
+  /* Premium glow shadows */
+  --shadow-glow-primary: 0 0 0 1px rgba(59, 95, 219, 0.1), 0 4px 16px rgba(59, 95, 219, 0.15), 0 0 40px rgba(59, 95, 219, 0.06);
+  --shadow-glow-success: 0 0 0 1px rgba(5, 150, 105, 0.1), 0 4px 16px rgba(5, 150, 105, 0.15);
+  --shadow-glow-warning: 0 0 0 1px rgba(217, 119, 6, 0.1), 0 4px 16px rgba(217, 119, 6, 0.15);
+  --shadow-glow-danger: 0 0 0 1px rgba(220, 38, 38, 0.1), 0 4px 16px rgba(220, 38, 38, 0.15);
+  --shadow-glow-info: 0 0 0 1px rgba(2, 132, 199, 0.1), 0 4px 16px rgba(2, 132, 199, 0.15);
 
-  /* Glassmorphism shadows */
-  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 16px rgba(0, 0, 0, 0.1);
-  --shadow-glass-lg: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 32px rgba(0, 0, 0, 0.15);
-  --shadow-glass-xl: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 48px rgba(0, 0, 0, 0.2);
+  /* Card elevation system */
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+  --shadow-card-hover: 0 4px 12px rgba(15, 23, 42, 0.06), 0 2px 4px rgba(15, 23, 42, 0.03);
+  --shadow-card-active: 0 2px 6px rgba(15, 23, 42, 0.05);
+  --shadow-card-elevated: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.03);
 
-  /* Ambient glow for focus states */
-  --shadow-focus: 0 0 0 3px rgba(45, 74, 158, 0.3);
-  --shadow-focus-lg: 0 0 0 4px rgba(45, 74, 158, 0.4), 0 0 20px rgba(45, 74, 158, 0.2);
+  /* Glassmorphism — Light mode optimized */
+  --shadow-glass: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-glass-lg: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 8px 32px rgba(15, 23, 42, 0.08);
+  --shadow-glass-xl: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 16px 48px rgba(15, 23, 42, 0.1);
+
+  /* Dropdown/Overlay shadow */
+  --shadow-dropdown: 0 4px 6px -1px rgba(15, 23, 42, 0.05), 0 10px 20px -2px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04);
+
+  /* Focus ring */
+  --shadow-focus: 0 0 0 3px rgba(59, 95, 219, 0.15);
+  --shadow-focus-lg: 0 0 0 4px rgba(59, 95, 219, 0.2), 0 0 16px rgba(59, 95, 219, 0.1);
 }
 
 /* -----------------------------------------------------------------------------
@@ -242,20 +255,20 @@ body,
   --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* Glassmorphism tokens */
-  --glass-bg: rgba(255, 255, 255, 0.03);
-  --glass-bg-hover: rgba(255, 255, 255, 0.05);
-  --glass-border: rgba(255, 255, 255, 0.06);
-  --glass-border-hover: rgba(255, 255, 255, 0.1);
-  --glass-blur: blur(20px);
-  --glass-blur-lg: blur(40px);
+  /* Glassmorphism tokens — Light mode glass */
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-bg-hover: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --glass-border-hover: rgba(255, 255, 255, 0.7);
+  --glass-blur: blur(16px);
+  --glass-blur-lg: blur(24px);
 
-  /* Ambient colors for effects */
-  --ambient-primary: rgba(45, 74, 158, 0.15);
-  --ambient-success: rgba(22, 163, 74, 0.15);
-  --ambient-warning: rgba(217, 119, 6, 0.15);
-  --ambient-danger: rgba(220, 38, 38, 0.15);
-  --ambient-info: rgba(2, 132, 199, 0.15);
+  /* Ambient colors for subtle effects */
+  --ambient-primary: rgba(59, 95, 219, 0.06);
+  --ambient-success: rgba(5, 150, 105, 0.06);
+  --ambient-warning: rgba(217, 119, 6, 0.06);
+  --ambient-danger: rgba(220, 38, 38, 0.06);
+  --ambient-info: rgba(2, 132, 199, 0.06);
 }
 
 /* -----------------------------------------------------------------------------
@@ -277,26 +290,25 @@ body,
   --header-height: 56px;    /* compact header height */
 
   /* ===========================================================================
-     GLOBAL PAGE LAYOUT SYSTEM TOKENS — Compact layout
-     Centralized rhythm so every page shares identical spacing/alignment.
+     GLOBAL PAGE LAYOUT SYSTEM TOKENS — Premium spacing
      =========================================================================== */
 
-  /* Vertical page rhythm — compact */
-  --space-page: var(--space-5);     /* top/bottom breathing room of a page */
-  --space-section: var(--space-5);  /* gap between major page sections */
-  --space-content: var(--space-5);  /* base content padding inside a page */
+  /* Vertical page rhythm — generous */
+  --space-page: var(--space-7);
+  --space-section: var(--space-7);
+  --space-content: var(--space-6);
 
-  /* Grid system gaps (single source of truth for all card/content grids) */
-  --layout-gap: var(--space-6);     /* gap between content-grid columns/rows */
-  --card-gap: var(--space-6);       /* gap between cards in a grid */
-  --section-gap: var(--space-6);    /* gap between stacked sections */
+  /* Grid system gaps */
+  --layout-gap: var(--space-6);
+  --card-gap: var(--space-6);
+  --section-gap: var(--space-7);
 
-  /* Grid columns baseline (12-col system for intentional spans) */
+  /* Grid columns */
   --grid-cols: 12;
 
-  /* Consistent width strategy — all pages align to these boundaries */
-  --page-max: var(--content-max);
-  --page-pad: var(--space-5);       /* horizontal page padding baseline */
+  /* Width strategy */
+  --page-max: 1440px;
+  --page-pad: var(--space-6);
 }
 
 /* -----------------------------------------------------------------------------

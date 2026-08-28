@@ -1,5 +1,6 @@
 import React, { memo, useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { BarChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import Icon from '../common/Icon.jsx';
 
@@ -54,6 +55,7 @@ function CustomTooltip({ active, payload, label }) {
 }
 
 const SalesTrendChart = memo(function SalesTrendChart({ data = [], height = 350 }) {
+  const { t } = useTranslation();
   const [hoveredBar, setHoveredBar] = useState(null);
 
   const stats = useMemo(() => {
@@ -82,17 +84,17 @@ const SalesTrendChart = memo(function SalesTrendChart({ data = [], height = 350 
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-[15px] font-semibold text-white mb-0.5">Sales Trend</h3>
-            <p className="text-[12px] text-slate-400">Monthly sales performance</p>
+            <h3 className="text-[15px] font-semibold text-white mb-0.5">{t('dashboard.salesTrend.title')}</h3>
+            <p className="text-[12px] text-slate-400">{t('dashboard.salesTrend.description')}</p>
           </div>
           <div className="flex items-center gap-4 text-[12px]">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-violet-500" />
-              <span className="text-slate-400">Sales</span>
+              <span className="text-slate-400">{t('common.sales')}</span>
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-              <span className="text-slate-400">Trend</span>
+              <span className="text-slate-400">{t('common.trend')}</span>
             </span>
           </div>
         </div>
@@ -100,19 +102,19 @@ const SalesTrendChart = memo(function SalesTrendChart({ data = [], height = 350 
         {/* Stats */}
         <div className="grid grid-cols-4 gap-3 mb-6">
           <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-            <p className="text-[10px] text-slate-400 mb-0.5">Total Sales</p>
+            <p className="text-[10px] text-slate-400 mb-0.5">{t('dashboard.totalSales')}</p>
             <p className="text-[14px] font-bold text-white">${stats.total.toLocaleString()}</p>
           </div>
           <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-            <p className="text-[10px] text-slate-400 mb-0.5">Average</p>
+            <p className="text-[10px] text-slate-400 mb-0.5">{t('common.average')}</p>
             <p className="text-[14px] font-bold text-white">${Math.round(stats.avg).toLocaleString()}</p>
           </div>
           <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-            <p className="text-[10px] text-slate-400 mb-0.5">Peak</p>
+            <p className="text-[10px] text-slate-400 mb-0.5">{t('common.peak')}</p>
             <p className="text-[14px] font-bold text-white">${stats.max.toLocaleString()}</p>
           </div>
           <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-            <p className="text-[10px] text-slate-400 mb-0.5">Growth</p>
+            <p className="text-[10px] text-slate-400 mb-0.5">{t('common.growth')}</p>
             <p className={`text-[14px] font-bold ${stats.growth >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
               {stats.growth >= 0 ? '+' : ''}{stats.growth.toFixed(1)}%
             </p>

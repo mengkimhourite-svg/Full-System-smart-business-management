@@ -1,5 +1,6 @@
 import React, { memo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import Icon from '../common/Icon.jsx';
 
 const RADIUS = 54;
@@ -107,6 +108,7 @@ const AIInsightsPanel = memo(function AIInsightsPanel({
   onRiskClick,
   onOpportunityClick,
 }) {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('overview');
 
   const tabs = [
@@ -135,12 +137,12 @@ const AIInsightsPanel = memo(function AIInsightsPanel({
             <Icon name="ai" size={18} className="text-white" />
           </div>
           <div className="flex-1">
-            <h3 className="text-[15px] font-semibold text-white">AI Insights</h3>
-            <p className="text-[11px] text-slate-400">Business intelligence</p>
+            <h3 className="text-[15px] font-semibold text-white">{t('dashboard.insights.title')}</h3>
+            <p className="text-[11px] text-slate-400">{t('dashboard.insights.subtitle')}</p>
           </div>
           <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-[10px] font-medium text-emerald-400">Live</span>
+            <span className="text-[10px] font-medium text-emerald-400">{t('common.status.active')}</span>
           </div>
         </div>
 
@@ -148,7 +150,7 @@ const AIInsightsPanel = memo(function AIInsightsPanel({
         <div className="flex items-center gap-5 mb-5 p-4 rounded-xl bg-white/[0.03] border border-white/[0.05]">
           <HealthRing score={healthScore} />
           <div className="flex-1">
-            <p className="text-[12px] text-slate-400 mb-1">Business Health</p>
+            <p className="text-[12px] text-slate-400 mb-1">{t('ai.kpiBusinessHealth')}</p>
             <p className="text-[18px] font-bold text-white">
               {healthScore >= 80 ? 'Excellent' : healthScore >= 60 ? 'Good' : healthScore >= 40 ? 'Fair' : 'Needs Attention'}
             </p>
@@ -170,7 +172,7 @@ const AIInsightsPanel = memo(function AIInsightsPanel({
               <Icon name="sales" size={16} className="text-emerald-400" />
             </div>
             <div className="flex-1">
-              <p className="text-[11px] text-slate-400">Revenue Prediction</p>
+              <p className="text-[11px] text-slate-400">{t('ai.salesPrediction.title')}</p>
               <p className="text-[15px] font-bold text-white">${revenue.predicted?.toLocaleString()}</p>
             </div>
             {revenue.growth && (
@@ -211,7 +213,7 @@ const AIInsightsPanel = memo(function AIInsightsPanel({
               transition={{ duration: 0.2 }}
               className="space-y-0.5"
             >
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-2">Recommendations</p>
+              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-2">{t('ai.recommendations.title')}</p>
               {(recommendations.length ? recommendations : [
                 'Optimize inventory levels for seasonal demand',
                 'Launch targeted campaign for high-value customers',
@@ -241,7 +243,7 @@ const AIInsightsPanel = memo(function AIInsightsPanel({
               transition={{ duration: 0.2 }}
               className="space-y-0.5"
             >
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-2">Risk Alerts</p>
+              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-2">{t('ai.recommendations.high')}</p>
               {(risks.length ? risks : [
                 { title: 'Stock Alert', message: '3 products below minimum stock level', severity: 'warning', confidence: 92 },
                 { title: 'Payment Overdue', message: '2 invoices pending for 30+ days', severity: 'danger', confidence: 88 },
@@ -270,7 +272,7 @@ const AIInsightsPanel = memo(function AIInsightsPanel({
               transition={{ duration: 0.2 }}
               className="space-y-0.5"
             >
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-2">Opportunities</p>
+              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-2">{t('ai.recommendations.medium')}</p>
               {(opportunities.length ? opportunities : [
                 { title: 'Seasonal Demand', message: 'Holiday season approaching — increase inventory', impact: 'high', confidence: 78 },
                 { title: 'Customer Upsell', message: '45 customers bought premium tier', impact: 'medium', confidence: 82 },

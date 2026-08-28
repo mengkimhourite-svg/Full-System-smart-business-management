@@ -18,4 +18,9 @@ export default {
     status: 'Status',
     actions: 'Actions',
   },
+  notFound: 'Branch not found',
+  notFoundDesc: 'This branch may have been removed or the link is invalid.',
+  form: {
+    businessPlaceholder: 'Business name (free text)',
+  },
 };

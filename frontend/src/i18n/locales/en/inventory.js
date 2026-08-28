@@ -35,6 +35,8 @@
   reorderLevel: 'Reorder Level',
   view: 'View',
   edit: 'Edit',
+  delete: 'Delete',
+  deleteConfirm: 'Are you sure you want to delete this item?',
   confirmAdjustment: 'Confirm Adjustment',
   adjustmentType: 'Adjustment Type',
   increase: 'Increase',

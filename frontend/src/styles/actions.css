@@ -351,6 +351,7 @@
 /* -----------------------------------------------------------------------------
    THEME TOGGLE
    Compact light/dark switch used in the navbar and store header action areas.
+   Always dark to match the dark navbar.
    -------------------------------------------------------------------------- */
 .theme-toggle {
   display: inline-flex;
@@ -359,23 +360,22 @@
   width: 38px;
   height: 38px;
   flex-shrink: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-secondary);
-  color: var(--color-text-secondary);
+  border: 1px solid #334155;
+  border-radius: 12px;
+  background: #1E293B;
+  color: #E2E8F0;
   cursor: pointer;
   padding: 0;
-  transition: background-color var(--transition-fast), color var(--transition-fast),
-    border-color var(--transition-fast);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .theme-toggle:hover {
-  background: var(--color-surface-tertiary);
-  color: var(--color-text-primary);
-  border-color: var(--color-border-strong);
+  background: #334155;
+  color: #FFFFFF;
+  border-color: #475569;
 }
 
 .theme-toggle:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid #3B82F6;
   outline-offset: 2px;
 }

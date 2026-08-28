@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import StatCard from '../../components/common/StatCard.jsx';
@@ -14,6 +15,7 @@ import { useAsync } from '../../hooks/useAsync.js';
 import { getSalesForecast, getSalesPrediction } from '../../services/aiApi.js';
 
 export default function SalesPrediction() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: forecast, loading } = useAsync(() => getSalesForecast(), []);
   const { data: stats } = useAsync(() => getSalesPrediction({ days: 180 }), []);
@@ -23,9 +25,9 @@ export default function SalesPrediction() {
   const predicted = (forecast?.forecast || []).reduce((a, b) => a + (b || 0), 0);
 
   return (
-    <div>
+    <div className="page-stack">
       <PageHeader
-        title="Sales Forecast"
+        title={t('ai.salesPrediction.salesForecastTitle')}
         
         actions={
           <Button variant="outline" leftIcon={<Icon name="arrow-right" size={18} />} onClick={() => navigate('/ai')}>
@@ -55,7 +57,7 @@ export default function SalesPrediction() {
         />
       </div>
 
-      <Card title="Revenue: Actual vs Forecast" description="Solid line = actual, dashed line = projected">
+      <Card title={t('ai.salesPrediction.revenueActualForecast')} description={t('ai.salesPrediction.revenueActualForecastDesc')}>
         {loading ? (
           <Loading variant="block" />
         ) : (

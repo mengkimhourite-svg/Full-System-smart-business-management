@@ -1,7 +1,10 @@
 ﻿export default {
   title: 'Purchases',
   subtitle: 'Manage purchase orders',
+  subtitleManage: 'Manage purchase orders, receive stock, and track supplier orders',
   createPurchase: 'Create Purchase',
+  searchPlaceholder: 'Search by purchase number or supplier...',
+  notesPlaceholder: 'Order notes, delivery instructions...',
   totalOrders: 'Total Orders',
   pending: 'Pending',
   received: 'Received',
@@ -23,6 +26,7 @@
   cancelLabel: 'Cancel Purchase',
   confirm: 'Confirm',
   newPurchase: 'New Purchase',
+  createSubtitle: 'Create a new purchase order with products from inventory',
   purchaseId: 'Purchase ID',
   supplier: 'Supplier',
   date: 'Date',

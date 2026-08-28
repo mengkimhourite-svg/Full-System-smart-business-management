@@ -200,8 +200,8 @@ export default function Suppliers() {
   return (
     <div className="suppliers-page">
       <PageHeader
-        title="Suppliers"
-        subtitle="Manage your supplier network and partnerships"
+        title={t('suppliers.title')}
+        subtitle={t('suppliers.subtitleManage')}
         actions={
           <Button leftIcon={<Icon name="customers" size={18} />} onClick={() => navigate('/suppliers/create')}>
             Add Supplier
@@ -222,7 +222,7 @@ export default function Suppliers() {
           </div>
           <div className="supplier-stat-content">
             <span className="supplier-stat-value">{stats.total}</span>
-            <span className="supplier-stat-label">Total Suppliers</span>
+            <span className="supplier-stat-label">{t('suppliers.totalSuppliers')}</span>
           </div>
         </div>
         <div className="supplier-stat-card">
@@ -231,7 +231,7 @@ export default function Suppliers() {
           </div>
           <div className="supplier-stat-content">
             <span className="supplier-stat-value">{stats.active}</span>
-            <span className="supplier-stat-label">Active Suppliers</span>
+            <span className="supplier-stat-label">{t('suppliers.activeSuppliers')}</span>
           </div>
         </div>
         <div className="supplier-stat-card">
@@ -240,7 +240,7 @@ export default function Suppliers() {
           </div>
           <div className="supplier-stat-content">
             <span className="supplier-stat-value">{stats.inactive}</span>
-            <span className="supplier-stat-label">Inactive Suppliers</span>
+            <span className="supplier-stat-label">{t('suppliers.inactiveSuppliers')}</span>
           </div>
         </div>
       </motion.div>
@@ -256,7 +256,7 @@ export default function Suppliers() {
           <Icon name="search" size={16} className="suppliers-search-icon" />
           <input
             type="text"
-            placeholder="Search by name, contact, email, phone, or ID..."
+            placeholder={t('suppliers.searchPlaceholder')}
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             className="suppliers-search-input"
@@ -276,9 +276,9 @@ export default function Suppliers() {
             onChange={(e) => { setStatus(e.target.value); setPage(1); }}
             className="suppliers-status-select"
           >
-            <option value="">All Status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
+            <option value="">{t('suppliers.allStatus')}</option>
+            <option value="active">{t('suppliers.active')}</option>
+            <option value="inactive">{t('suppliers.inactive')}</option>
           </select>
           <Button variant="ghost" onClick={resetFilters} className="suppliers-reset-btn">
             <Icon name="refresh" size={14} />
@@ -336,8 +336,8 @@ export default function Suppliers() {
             ) : pageRows.length === 0 ? (
               <div className="suppliers-empty">
                 <Icon name="customers" size={48} className="suppliers-empty-icon" />
-                <h3>No suppliers found</h3>
-                <p>Try adjusting your search criteria or add a new supplier</p>
+                <h3>{t('suppliers.noSuppliersFound')}</h3>
+                <p>{t('suppliers.noSuppliersHint')}</p>
               </div>
             ) : (
               pageRows.map((row, idx) => (
@@ -371,7 +371,7 @@ export default function Suppliers() {
 
       <ConfirmModal
         open={!!deleteTarget}
-        title="Delete Supplier"
+        title={t('suppliers.deleteSupplierTitle')}
         message={deleteTarget ? `Are you sure you want to delete ${deleteTarget.name}? This action cannot be undone.` : ''}
         confirmLabel="Delete"
         onCancel={() => setDeleteTarget(null)}

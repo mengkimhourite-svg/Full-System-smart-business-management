@@ -42,7 +42,7 @@ export default function Settings() {
   };
 
   return (
-    <div>
+    <div className="page-stack">
       <PageHeader
         title={t('settings.title')}
         

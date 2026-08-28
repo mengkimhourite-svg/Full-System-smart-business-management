@@ -218,7 +218,7 @@ export default function Reports() {
   ];
 
   return (
-    <div>
+    <div className="page-stack">
       <PageHeader
         title={t('reports.title')}
         

@@ -1,5 +1,6 @@
 import React, { memo, useMemo } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import Icon from '../common/Icon.jsx';
 
@@ -44,6 +45,7 @@ function CustomTooltip({ active, payload, label }) {
 }
 
 const CustomerGrowthChart = memo(function CustomerGrowthChart({ data = [], height = 320 }) {
+  const { t } = useTranslation();
   const stats = useMemo(() => {
     if (!data.length) return { total: 0, newTotal: 0, avgNew: 0, growth: 0 };
     const total = data[data.length - 1]?.customers || 0;
@@ -68,17 +70,17 @@ const CustomerGrowthChart = memo(function CustomerGrowthChart({ data = [], heigh
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-[15px] font-semibold text-white mb-0.5">Customer Growth</h3>
-            <p className="text-[12px] text-slate-400">Total and new customer acquisition</p>
+            <h3 className="text-[15px] font-semibold text-white mb-0.5">{t('ai.customerGrowth')}</h3>
+            <p className="text-[12px] text-slate-400">{t('dashboard.salesTrend.description')}</p>
           </div>
           <div className="flex items-center gap-4 text-[12px]">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
-              <span className="text-slate-400">Total</span>
+              <span className="text-slate-400">{t('common.total')}</span>
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-cyan-400" />
-              <span className="text-slate-400">New</span>
+              <span className="text-slate-400">{t('common.new')}</span>
             </span>
           </div>
         </div>
@@ -86,11 +88,11 @@ const CustomerGrowthChart = memo(function CustomerGrowthChart({ data = [], heigh
         {/* Stats */}
         <div className="grid grid-cols-4 gap-3 mb-6">
           <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-            <p className="text-[10px] text-slate-400 mb-0.5">Total Customers</p>
+            <p className="text-[10px] text-slate-400 mb-0.5">{t('ai.customerInsights.totalCustomers')}</p>
             <p className="text-[14px] font-bold text-white">{stats.total.toLocaleString()}</p>
           </div>
           <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-            <p className="text-[10px] text-slate-400 mb-0.5">New Customers</p>
+            <p className="text-[10px] text-slate-400 mb-0.5">{t('ai.customerInsights.newCustomers')}</p>
             <p className="text-[14px] font-bold text-cyan-400">{stats.newTotal.toLocaleString()}</p>
           </div>
           <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
@@ -98,7 +100,7 @@ const CustomerGrowthChart = memo(function CustomerGrowthChart({ data = [], heigh
             <p className="text-[14px] font-bold text-white">{Math.round(stats.avgNew)}</p>
           </div>
           <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-            <p className="text-[10px] text-slate-400 mb-0.5">Growth</p>
+            <p className="text-[10px] text-slate-400 mb-0.5">{t('ai.kpiCustomerGrowth')}</p>
             <p className="text-[14px] font-bold text-emerald-400">+{stats.growth.toFixed(1)}%</p>
           </div>
         </div>

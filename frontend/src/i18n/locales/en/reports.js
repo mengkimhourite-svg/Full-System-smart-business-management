@@ -52,6 +52,7 @@
   },
   profitLoss: {
     revenue: 'Revenue',
+    profit: 'Profit',
     expenses: 'Expenses',
     netProfit: 'Net Profit',
     margin: 'Margin',
@@ -63,4 +64,12 @@
   noData: 'No report data',
   noDataDesc: 'There is nothing to show for this period.',
   vsPrevious: 'vs. previous period',
+  centerTitle: 'Reports Center',
+  centerSubtitle: 'Enterprise business intelligence and analytics reports',
+  totalRevenue: 'Total Revenue',
+  totalSales: 'Total Sales',
+  totalPurchases: 'Total Purchases',
+  totalExpenses2: 'Total Expenses',
+  netProfit: 'Net Profit',
+  searchPlaceholder: 'Search reports...',
 };

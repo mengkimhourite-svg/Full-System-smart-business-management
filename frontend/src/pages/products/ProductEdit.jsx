@@ -10,10 +10,12 @@ import Loading from '../../components/common/Loading.jsx';
 import ProductForm from '../../components/business/ProductForm.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { getProduct, updateProduct } from '../../services/productApi.js';
+import { useTranslation } from 'react-i18next';
 
 export default function ProductEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [saving, setSaving] = useState(false);
@@ -26,9 +28,9 @@ export default function ProductEdit() {
     return (
       <EmptyState
         icon={<Icon name="products" size={36} />}
-        title="Product not found"
-        description="This product may have been removed or the link is invalid."
-        action={<Button onClick={() => navigate('/products')}>Back to Products</Button>}
+        title={t('products.productNotFound')}
+        description={t('products.productNotFoundDesc')}
+        action={<Button onClick={() => navigate('/products')}>{t('common.back')}</Button>}
       />
     );
   }
@@ -65,9 +67,9 @@ export default function ProductEdit() {
   return (
     <div>
       <PageHeader
-        title="Edit Product"
+        title={t('products.editProduct')}
         description={product.name}
-        actions={<Button variant="outline" onClick={() => navigate('/products')}>Back</Button>}
+        actions={<Button variant="outline" onClick={() => navigate('/products')}>{t('common.back')}</Button>}
       />
       <Card>
         {error && <Alert variant="danger" className="mb-4">{error}</Alert>}

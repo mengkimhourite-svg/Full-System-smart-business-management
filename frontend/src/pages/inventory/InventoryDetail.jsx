@@ -13,6 +13,7 @@ import { formatCurrency, formatDate, statusVariant } from '../../utils/format.js
 import { useAsync } from '../../hooks/useAsync.js';
 import { getInventoryItem } from '../../services/inventoryApi.js';
 import { getProduct } from '../../services/productApi.js';
+import { useTranslation } from 'react-i18next';
 
 const MOVEMENTS = [
   { date: '2026-08-21', type: 'Stock In', qty: 50, reference: 'PO-1042', balance: 210 },
@@ -25,6 +26,7 @@ const MOVEMENTS = [
 export default function InventoryDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const { data: item, loading } = useAsync(() => getInventoryItem(id), [id]);
   const { data: product } = useAsync(() => getProduct(id), [id]);
@@ -35,9 +37,9 @@ export default function InventoryDetail() {
     return (
       <EmptyState
         icon={<Icon name="inventory" size={36} />}
-        title="Inventory item not found"
-        description="This item may have been removed or the link is invalid."
-        action={<Button onClick={() => navigate('/inventory')}>Back to Inventory</Button>}
+        title={t('common.itemNotFound', { type: 'Inventory item' })}
+        description={t('common.itemNotFoundDesc', { type: 'inventory item' })}
+        action={<Button onClick={() => navigate('/inventory')}>{t('inventory.back')}</Button>}
       />
     );
   }

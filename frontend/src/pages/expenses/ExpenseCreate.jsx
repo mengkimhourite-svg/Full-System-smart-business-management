@@ -7,9 +7,11 @@ import Icon from '../../components/common/Icon.jsx';
 import ExpenseForm from './ExpenseForm.jsx';
 import { useMutation } from '../../hooks/useAsync.js';
 import { createExpense } from '../../services/expenseApi.js';
+import { useTranslation } from 'react-i18next';
 
 export default function ExpenseCreate() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [error, setError] = useState(null);
   const { mutate: create, loading } = useMutation(createExpense);
 
@@ -26,7 +28,7 @@ export default function ExpenseCreate() {
   return (
     <div>
       <PageHeader
-        title="Add Expense"
+        title={t('expenses.addTitle')}
         
         actions={
           <Button variant="outline" onClick={() => navigate('/expenses')}>

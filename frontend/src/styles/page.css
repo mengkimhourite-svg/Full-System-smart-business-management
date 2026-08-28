@@ -16,8 +16,7 @@
    -------------------------------------------------------------------------- */
 .page-container {
   width: 100%;
-  max-width: var(--page-max);
-  margin-inline: auto;
+  max-width: none;
   /* Vertical rhythm: consistent top/bottom breathing room for every page. */
   padding-block: var(--space-page);
   display: flex;

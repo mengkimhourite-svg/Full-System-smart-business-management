@@ -10,8 +10,10 @@ import Loading from '../../components/common/Loading.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import PageHeader from '../../components/common/PageHeader.jsx';
+import { useTranslation } from 'react-i18next';
 
 export default function POS() {
+  const { t } = useTranslation();
   const { data: products = [], loading } = useAsync(() => getProducts(), []);
   const [search, setSearch] = useState('');
   const [order, setOrder] = useState([]);
@@ -68,8 +70,8 @@ export default function POS() {
   };
 
   return (
-    <div>
-      <PageHeader title="Point of Sale"  />
+    <div className="page-stack">
+      <PageHeader title={t('staff.pos.title')}  />
 
       {message && (
         <Alert variant={message.type} role={message.type === 'danger' ? 'alert' : 'status'} className="form-alert">
@@ -80,7 +82,7 @@ export default function POS() {
       <div className="pos-grid">
         <div className="pos-products">
           <Input
-            placeholder="Search products…"
+            placeholder={t('staff.pos.searchPlaceholder')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search products"
@@ -88,7 +90,7 @@ export default function POS() {
           {loading ? (
             <Loading variant="block" />
           ) : filtered.length === 0 ? (
-            <EmptyState icon={<Icon name="products" size={32} />} title="No products" description="Try a different search." />
+            <EmptyState icon={<Icon name="products" size={32} />} title={t('staff.pos.noProducts')} description={t('staff.pos.tryDifferentSearch')} />
           ) : (
             <div className="pos-product-grid">
               {filtered.map((p) => (
@@ -102,10 +104,10 @@ export default function POS() {
         </div>
 
         <aside className="pos-order">
-          <h2>Current Order</h2>
-          <Input label="Customer (optional)" value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="Walk-in" />
+          <h2>{t('staff.pos.currentOrder')}</h2>
+          <Input label={t('staff.pos.customerOptional')} value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder={t('staff.pos.walkIn')} />
           {order.length === 0 ? (
-            <p className="muted">No items added.</p>
+            <p className="muted">{t('staff.pos.noItems')}</p>
           ) : (
             <ul className="pos-order-list">
               {order.map((i) => (
@@ -134,11 +136,11 @@ export default function POS() {
             </ul>
           )}
           <div className="pos-order-total">
-            <span>Total</span>
+            <span>{t('staff.pos.total')}</span>
             <span>{formatCurrency(subtotal)}</span>
           </div>
           <Button variant="primary" onClick={handleCharge} loading={submitting} disabled={submitting}>
-            Charge
+            {t('staff.pos.charge')}
           </Button>
         </aside>
       </div>

@@ -206,8 +206,8 @@ export default function Brands() {
   return (
     <div className="brands-page">
       <PageHeader
-        title="Brands"
-        subtitle="Manage your product brands and manufacturers"
+        title={t('brands.title')}
+        subtitle={t('brands.subtitleManage')}
         actions={
           <Button leftIcon={<Icon name="products" size={18} />} onClick={() => navigate('/brands/create')}>
             Add Brand
@@ -228,7 +228,7 @@ export default function Brands() {
           </div>
           <div className="brand-stat-content">
             <span className="brand-stat-value">{stats.total}</span>
-            <span className="brand-stat-label">Total Brands</span>
+            <span className="brand-stat-label">{t('brands.totalBrands')}</span>
           </div>
         </div>
         <div className="brand-stat-card">
@@ -237,7 +237,7 @@ export default function Brands() {
           </div>
           <div className="brand-stat-content">
             <span className="brand-stat-value">{stats.active}</span>
-            <span className="brand-stat-label">Active Brands</span>
+            <span className="brand-stat-label">{t('brands.activeBrands')}</span>
           </div>
         </div>
         <div className="brand-stat-card">
@@ -246,7 +246,7 @@ export default function Brands() {
           </div>
           <div className="brand-stat-content">
             <span className="brand-stat-value">{stats.totalProducts}</span>
-            <span className="brand-stat-label">Total Products</span>
+            <span className="brand-stat-label">{t('brands.totalProducts')}</span>
           </div>
         </div>
       </motion.div>
@@ -262,7 +262,7 @@ export default function Brands() {
           <Icon name="search" size={16} className="brands-search-icon" />
           <input
             type="text"
-            placeholder="Search by name, description, or ID..."
+            placeholder={t('brands.searchPlaceholder')}
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             className="brands-search-input"
@@ -282,9 +282,9 @@ export default function Brands() {
             onChange={(e) => { setStatus(e.target.value); setPage(1); }}
             className="brands-status-select"
           >
-            <option value="">All Status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
+            <option value="">{t('brands.allStatus')}</option>
+            <option value="active">{t('brands.active')}</option>
+            <option value="inactive">{t('brands.inactive')}</option>
           </select>
           <Button variant="ghost" onClick={resetFilters} className="brands-reset-btn">
             <Icon name="refresh" size={14} />
@@ -342,8 +342,8 @@ export default function Brands() {
             ) : pageRows.length === 0 ? (
               <div className="brands-empty">
                 <Icon name="products" size={48} className="brands-empty-icon" />
-                <h3>No brands found</h3>
-                <p>Try adjusting your search criteria or create a new brand</p>
+                <h3>{t('brands.noBrandsFound')}</h3>
+                <p>{t('brands.noBrandsHint')}</p>
               </div>
             ) : (
               pageRows.map((row, idx) => (
@@ -377,7 +377,7 @@ export default function Brands() {
 
       <ConfirmModal
         open={!!deleteTarget}
-        title="Delete Brand"
+        title={t('brands.deleteBrandTitle')}
         message={deleteTarget ? `Are you sure you want to delete ${deleteTarget.name}? This action cannot be undone.` : ''}
         confirmLabel="Delete"
         onCancel={() => setDeleteTarget(null)}

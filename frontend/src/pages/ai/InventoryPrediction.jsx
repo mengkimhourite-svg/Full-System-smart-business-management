@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import Alert from '../../components/common/Alert.jsx';
@@ -13,6 +14,7 @@ import { useAsync } from '../../hooks/useAsync.js';
 import { getInventoryForecast } from '../../services/aiApi.js';
 
 export default function InventoryPrediction() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { data, loading } = useAsync(() => getInventoryForecast(), []);
 
@@ -42,9 +44,9 @@ export default function InventoryPrediction() {
   ];
 
   return (
-    <div>
+    <div className="page-stack">
       <PageHeader
-        title="Inventory Forecast"
+        title={t('ai.inventoryPrediction.inventoryForecastTitle')}
         
         actions={
           <Button variant="outline" leftIcon={<Icon name="arrow-right" size={18} />} onClick={() => navigate('/ai')}>
@@ -53,11 +55,11 @@ export default function InventoryPrediction() {
         }
       />
 
-      <Card title={`At-Risk Items (${atRisk.length})`} description="Products projected to hit reorder level within 30 days">
+      <Card title={`At-Risk Items (${atRisk.length})`} description={t('ai.inventoryPrediction.reorderProductsDesc')}>
         {loading ? (
           <Loading variant="block" />
         ) : items.length === 0 ? (
-          <EmptyState icon={<Icon name="inventory" size={32} />} title="No inventory data" description="Add products and record sales to generate forecasts." />
+          <EmptyState icon={<Icon name="inventory" size={32} />} title={t('ai.inventoryPrediction.noInventoryData')} description={t('ai.inventoryPrediction.noInventoryDataDesc')} />
         ) : (
           <div className="table-responsive">
             <table className="table">

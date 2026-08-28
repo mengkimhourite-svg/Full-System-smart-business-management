@@ -95,16 +95,16 @@ export default function Login() {
                 <Icon name="ai" size={28} />
               </span>
               <div className="login-left-brand-text">
-                <span className="login-left-brand-name">Smart Business</span>
-                <span className="login-left-brand-tag">Management System</span>
+                <span className="login-left-brand-name">{t('common.appName')}</span>
+                <span className="login-left-brand-tag">{t('auth.brandTag')}</span>
               </div>
             </div>
 
             <h1 className="login-left-title">
-              Grow Your Business<br />With Intelligence
+              {t('auth.heroTitle1')}<br />{t('auth.heroTitle2')}
             </h1>
             <p className="login-left-desc">
-              Manage inventory, track sales, monitor financial performance, and grow your business from a single platform.
+              {t('auth.heroDesc')}
             </p>
 
             {/* Dashboard Preview Cards */}
@@ -115,7 +115,7 @@ export default function Login() {
                     <Icon name="sales" size={16} />
                   </div>
                   <div className="login-kpi-info">
-                    <span className="login-kpi-label">Revenue</span>
+                    <span className="login-kpi-label">{t('auth.kpiRevenue')}</span>
                     <span className="login-kpi-value">$24,500</span>
                   </div>
                 </div>
@@ -124,7 +124,7 @@ export default function Login() {
                     <Icon name="cart" size={16} />
                   </div>
                   <div className="login-kpi-info">
-                    <span className="login-kpi-label">Orders</span>
+                    <span className="login-kpi-label">{t('auth.kpiOrders')}</span>
                     <span className="login-kpi-value">1,245</span>
                   </div>
                 </div>
@@ -133,7 +133,7 @@ export default function Login() {
                     <Icon name="customers" size={16} />
                   </div>
                   <div className="login-kpi-info">
-                    <span className="login-kpi-label">Customers</span>
+                    <span className="login-kpi-label">{t('auth.kpiCustomers')}</span>
                     <span className="login-kpi-value">387</span>
                   </div>
                 </div>
@@ -142,7 +142,7 @@ export default function Login() {
                     <Icon name="products" size={16} />
                   </div>
                   <div className="login-kpi-info">
-                    <span className="login-kpi-label">Products</span>
+                    <span className="login-kpi-label">{t('auth.kpiProducts')}</span>
                     <span className="login-kpi-value">532</span>
                   </div>
                 </div>
@@ -152,7 +152,7 @@ export default function Login() {
             {/* AI Powered Badge */}
             <div className="login-ai-badge" style={{ animationDelay: '0.4s' }}>
               <span className="login-ai-badge-icon">&#10024;</span>
-              <span className="login-ai-badge-text">AI Powered Business Intelligence</span>
+              <span className="login-ai-badge-text">{t('auth.aiBadge')}</span>
               <span className="login-ai-badge-dot" />
             </div>
 
@@ -169,10 +169,10 @@ export default function Login() {
                 <Icon name="ai" size={22} />
               </span>
               <Typography variant="h2" className="login-title">
-                Sign In
+                {t('auth.signInSection')}
               </Typography>
               <p className="login-subtitle">
-                Welcome back! Please sign in to your account.
+                {t('auth.welcomeBackDesc')}
               </p>
             </div>
 
@@ -187,7 +187,7 @@ export default function Login() {
                 <Icon name="search" size={16} className="login-input-icon" />
                 <input
                   type="email"
-                  placeholder="Enter your email"
+                  placeholder={t('auth.emailPlaceholder')}
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
@@ -204,7 +204,7 @@ export default function Login() {
                 <Icon name="eye" size={16} className="login-input-icon" />
                 <input
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="Enter your password"
+                  placeholder={t('auth.passwordPlaceholder')}
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
@@ -255,19 +255,19 @@ export default function Login() {
 
             <div className="login-footer login-anim" style={{ animationDelay: '0.6s' }}>
               <p className="login-access-text">
-                Need access? <Link to="/contact" className="login-link">Contact your administrator</Link>
+                {t('auth.needAccess')} <Link to="/contact" className="login-link">{t('auth.contactAdmin')}</Link>
               </p>
             </div>
 
             <div className="login-security login-anim" style={{ animationDelay: '0.7s' }}>
               <span className="login-security-item">
-                <Icon name="eye" size={14} /> SSL Secured
+                <Icon name="eye" size={14} /> {t('auth.sslSecured')}
               </span>
               <span className="login-security-item">
-                <Icon name="check" size={14} /> Enterprise Security
+                <Icon name="check" size={14} /> {t('auth.enterpriseSecurity')}
               </span>
               <span className="login-security-item">
-                <Icon name="globe" size={14} /> Cloud Powered
+                <Icon name="globe" size={14} /> {t('auth.cloudPowered')}
               </span>
             </div>
           </div>

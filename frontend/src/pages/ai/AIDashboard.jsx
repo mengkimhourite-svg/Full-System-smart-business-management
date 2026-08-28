@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Card from '../../components/common/Card.jsx';
 import StatCard from '../../components/common/StatCard.jsx';
@@ -27,6 +28,7 @@ const SURFACES = [
 ];
 
 export default function AIDashboard() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: sales } = useAsync(() => getSalesForecast(), []);
   const { data: inventory } = useAsync(() => getInventoryForecast(), []);
@@ -36,9 +38,9 @@ export default function AIDashboard() {
   const atRisk = (inventory?.items || []).filter((i) => (i.recommendedReorder || 0) > 0).length;
 
   return (
-    <div>
+    <div className="page-stack">
       <PageHeader
-        title="AI Decision Support"
+        title={t('ai.decisionSupport')}
         
       />
 
@@ -69,7 +71,7 @@ export default function AIDashboard() {
         ))}
       </ContentGrid>
 
-      <Card title="Quick Recommendations" description="A preview of your top suggestions" className="mt-section">
+      <Card title={t('ai.quickRecommendations')} description={t('ai.quickRecommendationsDesc')} className="mt-section">
         {loading ? (
           <Loading variant="block" />
         ) : Array.isArray(recommendations) && recommendations.length ? (

@@ -1,8 +1,10 @@
 import React, { memo } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import Icon from '../common/Icon.jsx';
 
 const LowStockAlerts = memo(function LowStockAlerts({ items = [] }) {
+  const { t } = useTranslation();
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -17,8 +19,8 @@ const LowStockAlerts = memo(function LowStockAlerts({ items = [] }) {
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h3 className="text-[15px] font-semibold text-white mb-0.5">Low Stock Alerts</h3>
-            <p className="text-[12px] text-slate-400">{items.length} items need attention</p>
+            <h3 className="text-[15px] font-semibold text-white mb-0.5">{t('dashboard.lowStock.title')}</h3>
+            <p className="text-[12px] text-slate-400">{t('dashboard.lowStock.description', { count: items.length })}</p>
           </div>
           <div className="w-8 h-8 rounded-lg bg-rose-500/10 flex items-center justify-center">
             <Icon name="alert" size={16} className="text-rose-400" />
@@ -30,8 +32,8 @@ const LowStockAlerts = memo(function LowStockAlerts({ items = [] }) {
             <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center mb-3">
               <Icon name="check" size={24} className="text-emerald-400" />
             </div>
-            <p className="text-[13px] text-slate-400">All stocked up</p>
-            <p className="text-[11px] text-slate-500 mt-1">No items below threshold</p>
+            <p className="text-[13px] text-slate-400">{t('dashboard.lowStock.emptyTitle')}</p>
+            <p className="text-[11px] text-slate-500 mt-1">{t('dashboard.lowStock.emptyDesc')}</p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -66,7 +68,7 @@ const LowStockAlerts = memo(function LowStockAlerts({ items = [] }) {
                       <p className="text-[13px] font-medium text-white truncate">{item.name}</p>
                       {isCritical && (
                         <span className="text-[9px] font-bold text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded">
-                          CRITICAL
+                          {t('common.status.error')}
                         </span>
                       )}
                     </div>
@@ -78,7 +80,7 @@ const LowStockAlerts = memo(function LowStockAlerts({ items = [] }) {
                       {item.current}
                     </p>
                     <p className={`text-[10px] uppercase font-medium ${isCritical ? 'text-rose-400' : 'text-amber-400'}`}>
-                      {isCritical ? 'Out of stock' : 'Low stock'}
+                      {isCritical ? t('dashboard.lowStock.outOfStock') : t('dashboard.lowStock.lowStock')}
                     </p>
                   </div>
 

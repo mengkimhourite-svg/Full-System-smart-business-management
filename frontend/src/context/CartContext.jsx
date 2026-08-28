@@ -38,7 +38,8 @@ export function CartProvider({ children }) {
           name: product.name,
           price: product.price,
           category: product.category,
-          image: product.image,
+          image_url: product.image_url || null,
+          image: product.image || null,
           qty,
         },
       ];
