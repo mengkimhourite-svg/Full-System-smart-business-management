@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
+
 import PageHeader from '../../components/common/PageHeader.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import Button from '../../components/common/Button.jsx';
@@ -20,8 +20,6 @@ import { getProfitLoss } from '../../services/reportApi.js';
 import { getRecommendations } from '../../services/aiApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import CardColorManager from '../../components/common/CardColorManager.jsx';
-import AnimatedBackground from '../../components/dashboard/AnimatedBackground.jsx';
-import AnimatedKpiCard from '../../components/dashboard/AnimatedKpiCard.jsx';
 import RevenueChart from '../../components/dashboard/RevenueChart.jsx';
 import SalesTrendChart from '../../components/dashboard/SalesTrendChart.jsx';
 import ProfitExpenseChart from '../../components/dashboard/ProfitExpenseChart.jsx';
@@ -32,19 +30,7 @@ import LowStockAlerts from '../../components/dashboard/LowStockAlerts.jsx';
 import ActivityTimeline from '../../components/dashboard/ActivityTimeline.jsx';
 import QuickActions from '../../components/dashboard/QuickActions.jsx';
 import CustomerGrowthChart from '../../components/dashboard/CustomerGrowthChart.jsx';
-
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.08 },
-  },
-};
-
-const item = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
-};
+import AnimatedKpiCard from '../../components/dashboard/AnimatedKpiCard.jsx';
 
 const MOCK_REVENUE_DATA = [];
 
@@ -208,10 +194,8 @@ export default function Dashboard() {
     })), [lowStock]);
 
   return (
-    <div className="relative min-h-full page-stack">
-      <AnimatedBackground />
-
-      <div className="relative z-10">
+    <div className="dashboard-page">
+      <div>
         <PageHeader
           title={t('dashboard.welcomeBack', { name: user?.name?.split(' ')[0] || '' })}
           subtitle={t('dashboard.subtitle')}
@@ -222,7 +206,7 @@ export default function Dashboard() {
             onChange: (e) => setSearchQuery(e.target.value),
           }}
           actions={
-            <div className="flex items-center gap-3">
+            <div className="page-header-actions">
               <CardColorManager />
               <Button variant="outline" leftIcon={<Icon name="refresh" size={18} />} onClick={refreshAll}>
                 {t('dashboard.refresh')}
@@ -231,19 +215,19 @@ export default function Dashboard() {
           }
         />
 
-        <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
+        <div className="dashboard-stack">
           {/* KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+          <div className="stat-grid stat-grid--6 stat-grid--dashboard">
             {kpiItems.map((kpi, i) => (
-              <motion.div key={i} variants={item}>
+              <div key={i} className="kpi-cell">
                 <AnimatedKpiCard {...kpi} delay={i * 0.1} />
-              </motion.div>
+              </div>
             ))}
           </div>
 
           {/* AI Feature Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <motion.div variants={item}>
+          <div className="dashboard-row dashboard-row--ai">
+            <div>
               <button
                 type="button"
                 className="ai-feature-card ai-feature-card--sales"
@@ -261,9 +245,9 @@ export default function Dashboard() {
                   <Icon name="arrow-right" size={20} />
                 </div>
               </button>
-            </motion.div>
+            </div>
 
-            <motion.div variants={item}>
+            <div>
               <button
                 type="button"
                 className="ai-feature-card ai-feature-card--analytics"
@@ -281,9 +265,9 @@ export default function Dashboard() {
                   <Icon name="arrow-right" size={20} />
                 </div>
               </button>
-            </motion.div>
+            </div>
 
-            <motion.div variants={item}>
+            <div>
               <button
                 type="button"
                 className="ai-feature-card ai-feature-card--chat"
@@ -301,15 +285,15 @@ export default function Dashboard() {
                   <Icon name="arrow-right" size={20} />
                 </div>
               </button>
-            </motion.div>
+            </div>
           </div>
 
           {/* Charts Row */}
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-            <motion.div variants={item} className="xl:col-span-2">
+          <div className="dashboard-row dashboard-row--main">
+            <div className="dashboard-col dashboard-col--wide">
               <RevenueChart data={revenueData} height={380} />
-            </motion.div>
-            <motion.div variants={item} className="xl:col-span-1">
+            </div>
+            <div className="dashboard-col dashboard-col--narrow">
               <AIInsightsPanel
                 healthScore={Math.min(100, Math.max(0, 100 - ((summary?.lowStock || 0) * 5) - ((summary?.pendingOrders || 0) * 2)))}
                 revenue={{ predicted: summary?.totalSales || 0, growth: overview?.comparison?.value || 0 }}
@@ -327,47 +311,47 @@ export default function Dashboard() {
                 }))}
                 recommendations={insights.slice(0, 3)}
               />
-            </motion.div>
+            </div>
           </div>
 
           {/* Second Row */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-            <motion.div variants={item}>
+          <div className="dashboard-row dashboard-row--halves">
+            <div className="dashboard-col">
               <SalesTrendChart data={chartData} height={350} />
-            </motion.div>
-            <motion.div variants={item}>
+            </div>
+            <div className="dashboard-col">
               <ProfitExpenseChart data={profitData} height={350} />
-            </motion.div>
+            </div>
           </div>
 
           {/* Third Row */}
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-            <motion.div variants={item} className="xl:col-span-2">
+          <div className="dashboard-row dashboard-row--main">
+            <div className="dashboard-col dashboard-col--wide">
               <CustomerGrowthChart data={customerData} height={320} />
-            </motion.div>
-            <motion.div variants={item} className="xl:col-span-1">
+            </div>
+            <div className="dashboard-col dashboard-col--narrow">
               <QuickActions actions={quickActions} />
-            </motion.div>
+            </div>
           </div>
 
           {/* Fourth Row */}
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-            <motion.div variants={item} className="xl:col-span-1">
+          <div className="dashboard-row dashboard-row--thirds">
+            <div className="dashboard-col">
               <RecentOrdersTable orders={orderData} onViewOrder={(id) => navigate(`/orders/${id}`)} />
-            </motion.div>
-            <motion.div variants={item} className="xl:col-span-1">
+            </div>
+            <div className="dashboard-col">
               <TopProductsList products={topProductData} />
-            </motion.div>
-            <motion.div variants={item} className="xl:col-span-1">
+            </div>
+            <div className="dashboard-col">
               <LowStockAlerts items={lowStockData} />
-            </motion.div>
+            </div>
           </div>
 
           {/* Activity Timeline */}
-          <motion.div variants={item}>
+          <div>
             <ActivityTimeline activities={activityData} />
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </div>
     </div>
   );

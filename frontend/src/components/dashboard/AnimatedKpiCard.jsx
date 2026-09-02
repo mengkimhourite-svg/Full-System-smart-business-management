@@ -1,5 +1,5 @@
 import React, { memo, useMemo, useEffect, useState, useRef, useCallback } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { useInView } from 'framer-motion';
 import Icon from '../common/Icon.jsx';
 import { useChartTheme } from '../../hooks/useChartTheme.js';
 
@@ -112,26 +112,14 @@ const MiniSparkline = memo(function MiniSparkline({ data = [], color = '#3b82f6'
 const AnimatedCounter = memo(function AnimatedCounter({ target, duration = 1500, prefix = '', suffix = '' }) {
   const [display, setDisplay] = useState('0');
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true });
 
   useEffect(() => {
-    if (!inView || target === 0) {
-      if (target === 0) setDisplay('0');
+    if (target === 0) {
+      setDisplay('0');
       return;
     }
-    const start = performance.now();
-    let raf;
-    const step = (now) => {
-      const elapsed = now - start;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const current = eased * target;
-      setDisplay(formatNumber(current));
-      if (progress < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [target, duration, inView]);
+    setDisplay(formatNumber(target));
+  }, [target]);
 
   return <span ref={ref}>{prefix}{display}{suffix}</span>;
 });
@@ -191,14 +179,10 @@ const AnimatedKpiCard = memo(function AnimatedKpiCard({
   }, [comparison, previousValue, num]);
 
   return (
-    <motion.div
+    <div
       ref={ref}
-      initial={{ opacity: 0, y: 20, scale: 0.95 }}
-      animate={inView ? { opacity: 1, y: 0, scale: 1 } : {}}
-      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -4, transition: { duration: 0.2 } }}
       className="group relative overflow-hidden rounded-2xl backdrop-blur-xl p-5 cursor-default shadow-card hover:shadow-card-hover transition-all duration-300"
-      style={{ background: 'var(--dash-glass-bg)', border: '1px solid var(--dash-glass-border)', willChange: 'transform' }}
+      style={{ background: 'var(--dash-glass-bg)', border: '1px solid var(--dash-glass-border)' }}
     >
       {/* Mouse-following glow */}
       <div
@@ -253,7 +237,7 @@ const AnimatedKpiCard = memo(function AnimatedKpiCard({
           </div>
         </div>
       )}
-    </motion.div>
+    </div>
   );
 });
 

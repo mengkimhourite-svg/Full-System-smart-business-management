@@ -84,305 +84,330 @@ class AIService
         $text = strtolower(trim($message));
 
         if (preg_match('/today.?s?\s*(sale|revenue|income|order)/i', $text) || $text === 'today' || preg_match('/ថ្ងៃនេះ|ការលក់ថ្ងៃនេះ|ចំណូលថ្ងៃនេះ/', $text)) {
-            $today = \Carbon\Carbon::today();
-            $sales = \App\Models\Sale::where('status', 'completed')
-                ->whereDate('created_at', $today)
-                ->selectRaw('COUNT(*) as orders, COALESCE(SUM(total), 0) as revenue')
-                ->first();
+            $cacheKey = 'ai:chat:today_sales:' . \Carbon\Carbon::today()->toDateString();
+            return Cache::remember($cacheKey, now()->addMinutes(2), function () {
+                $today = \Carbon\Carbon::today();
+                $sales = \App\Models\Sale::where('status', 'completed')
+                    ->whereDate('created_at', $today)
+                    ->selectRaw('COUNT(*) as orders, COALESCE(SUM(total), 0) as revenue')
+                    ->first();
 
-            if (!$sales) {
-                return "**Today's Sales (" . $today->toDateString() . ")**\n\nUnable to fetch sales data. Please try again.";
-            }
-
-            $topProducts = \App\Models\SaleItem::query()
-                ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
-                ->join('products', 'products.id', '=', 'sale_items.product_id')
-                ->where('sales.status', 'completed')
-                ->whereDate('sales.created_at', $today)
-                ->select('products.name', \Illuminate\Support\Facades\DB::raw('SUM(sale_items.quantity) as qty'), \Illuminate\Support\Facades\DB::raw('SUM(sale_items.total) as line_total'))
-                ->groupBy('products.id', 'products.name')
-                ->orderByDesc('line_total')
-                ->limit(5)
-                ->get();
-
-            $reply = "**Today's Sales (" . $today->toDateString() . ")**\n\n";
-            $reply .= "- **Total Revenue:** $" . number_format((float) $sales->revenue, 2) . "\n";
-            $reply .= "- **Orders:** " . (int) $sales->orders . "\n";
-
-            if ($topProducts->isNotEmpty()) {
-                $reply .= "\n**Top products today:**\n";
-                foreach ($topProducts as $i => $p) {
-                    $reply .= ($i + 1) . ". {$p->name} — " . (int) $p->qty . " sold ($" . number_format((float) $p->line_total, 2) . ")\n";
+                if (!$sales) {
+                    return "**Today's Sales (" . $today->toDateString() . ")**\n\nUnable to fetch sales data. Please try again.";
                 }
-            } else {
-                $reply .= "\nNo completed sales yet today.";
-            }
-            return $reply;
+
+                $topProducts = \App\Models\SaleItem::query()
+                    ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
+                    ->join('products', 'products.id', '=', 'sale_items.product_id')
+                    ->where('sales.status', 'completed')
+                    ->whereDate('sales.created_at', $today)
+                    ->select('products.name', \Illuminate\Support\Facades\DB::raw('SUM(sale_items.quantity) as qty'), \Illuminate\Support\Facades\DB::raw('SUM(sale_items.total) as line_total'))
+                    ->groupBy('products.id', 'products.name')
+                    ->orderByDesc('line_total')
+                    ->limit(5)
+                    ->get();
+
+                $reply = "**Today's Sales (" . $today->toDateString() . ")**\n\n";
+                $reply .= "- **Total Revenue:** $" . number_format((float) $sales->revenue, 2) . "\n";
+                $reply .= "- **Orders:** " . (int) $sales->orders . "\n";
+
+                if ($topProducts->isNotEmpty()) {
+                    $reply .= "\n**Top products today:**\n";
+                    foreach ($topProducts as $i => $p) {
+                        $reply .= ($i + 1) . ". {$p->name} — " . (int) $p->qty . " sold ($" . number_format((float) $p->line_total, 2) . ")\n";
+                    }
+                } else {
+                    $reply .= "\nNo completed sales yet today.";
+                }
+                return $reply;
+            });
         }
 
         if (preg_match('/low\s*stock|reorder|running\s*out|below\s*reorder|out\s*of\s*stock|ទំនិញតិច|ស្តុកទាប|ត្រូវបញ្ជាទិញ|អស់ស្តុក/i', $text)) {
-            $items = \App\Models\Inventory::query()
-                ->join('products', 'products.id', '=', 'inventory.product_id')
-                ->whereColumn('inventory.quantity', '<=', 'inventory.reorder_level')
-                ->select('products.name', 'products.sku', 'inventory.quantity', 'inventory.reorder_level')
-                ->orderByRaw('(inventory.quantity - inventory.reorder_level) ASC')
-                ->limit(15)
-                ->get();
+            return Cache::remember('ai:chat:low_stock', now()->addMinutes(2), function () {
+                $items = \App\Models\Inventory::query()
+                    ->join('products', 'products.id', '=', 'inventory.product_id')
+                    ->whereColumn('inventory.quantity', '<=', 'inventory.reorder_level')
+                    ->select('products.name', 'products.sku', 'inventory.quantity', 'inventory.reorder_level')
+                    ->orderByRaw('(inventory.quantity - inventory.reorder_level) ASC')
+                    ->limit(15)
+                    ->get();
 
-            $reply = "**Low Stock Products**\n\n";
-            if ($items->isEmpty()) {
-                $reply .= "All products are above reorder level.";
-            } else {
-                $reply .= $items->count() . " product(s) below or at reorder level:\n\n";
-                foreach ($items as $item) {
-                    $status = $item->quantity == 0 ? "OUT" : "{$item->quantity} left";
-                    $sku = $item->sku ?? 'N/A';
-                    $reply .= "- **{$item->name}** ({$sku}) — {$status} (reorder at {$item->reorder_level})\n";
+                $reply = "**Low Stock Products**\n\n";
+                if ($items->isEmpty()) {
+                    $reply .= "All products are above reorder level.";
+                } else {
+                    $reply .= $items->count() . " product(s) below or at reorder level:\n\n";
+                    foreach ($items as $item) {
+                        $status = $item->quantity == 0 ? "OUT" : "{$item->quantity} left";
+                        $sku = $item->sku ?? 'N/A';
+                        $reply .= "- **{$item->name}** ({$sku}) — {$status} (reorder at {$item->reorder_level})\n";
+                    }
                 }
-            }
-            return $reply;
+                return $reply;
+            });
         }
 
         if (preg_match('/top\s*customer|best\s*customer|vip|loyal|who\s*(are|buy|spend)|អតិថិជនកំពូល|អតិថិជនល្អបំផុត/i', $text)) {
-            $customers = \App\Models\Sale::where('status', 'completed')
-                ->whereNotNull('customer_id')
-                ->join('customers', 'customers.id', '=', 'sales.customer_id')
-                ->select('customers.name', \Illuminate\Support\Facades\DB::raw('SUM(sales.total) as total_spent'), \Illuminate\Support\Facades\DB::raw('COUNT(*) as order_count'))
-                ->groupBy('customers.id', 'customers.name')
-                ->orderByDesc('total_spent')
-                ->limit(10)
-                ->get();
+            return Cache::remember('ai:chat:top_customers', now()->addMinutes(2), function () {
+                $customers = \App\Models\Sale::where('status', 'completed')
+                    ->whereNotNull('customer_id')
+                    ->join('customers', 'customers.id', '=', 'sales.customer_id')
+                    ->select('customers.name', \Illuminate\Support\Facades\DB::raw('SUM(sales.total) as total_spent'), \Illuminate\Support\Facades\DB::raw('COUNT(*) as order_count'))
+                    ->groupBy('customers.id', 'customers.name')
+                    ->orderByDesc('total_spent')
+                    ->limit(10)
+                    ->get();
 
-            $reply = "**Top Customers by Revenue**\n\n";
-            if ($customers->isEmpty()) {
-                $reply .= "No customer sales data available.";
-            } else {
-                foreach ($customers as $i => $c) {
-                    $reply .= ($i + 1) . ". **{$c->name}** — $" . number_format((float) $c->total_spent, 2) . " (" . (int) $c->order_count . " orders)\n";
+                $reply = "**Top Customers by Revenue**\n\n";
+                if ($customers->isEmpty()) {
+                    $reply .= "No customer sales data available.";
+                } else {
+                    foreach ($customers as $i => $c) {
+                        $reply .= ($i + 1) . ". **{$c->name}** — $" . number_format((float) $c->total_spent, 2) . " (" . (int) $c->order_count . " orders)\n";
+                    }
                 }
-            }
-            return $reply;
+                return $reply;
+            });
         }
 
         if (preg_match('/kpi|key\s*performance|weekly\s*report|monthly\s*report|generate\s*report|generate\s*kpi|របាយការណ៍|របាយការណ៍ប្រចាំសប្តាហ៍|របាយការណ៍ប្រចាំខែ/i', $text)) {
-            $now = \Carbon\Carbon::now();
-            $thirtyAgo = $now->copy()->subDays(30);
-            $sixtyAgo = $now->copy()->subDays(60);
+            return Cache::remember('ai:chat:kpi', now()->addMinutes(2), function () {
+                $now = \Carbon\Carbon::now();
+                $thirtyAgo = $now->copy()->subDays(30);
+                $sixtyAgo = $now->copy()->subDays(60);
 
-            $current = \App\Models\Sale::where('status', 'completed')
-                ->where('created_at', '>=', $thirtyAgo)
-                ->selectRaw('COUNT(*) as orders, COALESCE(SUM(total), 0) as revenue')
-                ->first();
-            $previous = \App\Models\Sale::where('status', 'completed')
-                ->where('created_at', '>=', $sixtyAgo)
-                ->where('created_at', '<', $thirtyAgo)
-                ->selectRaw('COUNT(*) as orders, COALESCE(SUM(total), 0) as revenue')
-                ->first();
-            $newCust = \App\Models\Customer::where('created_at', '>=', $thirtyAgo)->count();
-            $lowStock = \App\Models\Inventory::whereColumn('quantity', '<=', 'reorder_level')->count();
+                $current = \App\Models\Sale::where('status', 'completed')
+                    ->where('created_at', '>=', $thirtyAgo)
+                    ->selectRaw('COUNT(*) as orders, COALESCE(SUM(total), 0) as revenue')
+                    ->first();
+                $previous = \App\Models\Sale::where('status', 'completed')
+                    ->where('created_at', '>=', $sixtyAgo)
+                    ->where('created_at', '<', $thirtyAgo)
+                    ->selectRaw('COUNT(*) as orders, COALESCE(SUM(total), 0) as revenue')
+                    ->first();
+                $newCust = \App\Models\Customer::where('created_at', '>=', $thirtyAgo)->count();
+                $lowStock = \App\Models\Inventory::whereColumn('quantity', '<=', 'reorder_level')->count();
 
-            if (!$current) {
-                return "**Monthly KPI Report (Last 30 Days)**\n\nUnable to fetch sales data.";
-            }
+                if (!$current) {
+                    return "**Monthly KPI Report (Last 30 Days)**\n\nUnable to fetch sales data.";
+                }
 
-            $curRev = (float) $current->revenue;
-            $prevRev = $previous ? (float) $previous->revenue : 0;
-            $curOrders = (int) $current->orders;
-            $prevOrders = $previous ? (int) $previous->orders : 0;
-            $revChange = $prevRev > 0 ? (($curRev - $prevRev) / $prevRev) * 100 : 0;
-            $ordChange = $prevOrders > 0 ? (($curOrders - $prevOrders) / $prevOrders) * 100 : 0;
+                $curRev = (float) $current->revenue;
+                $prevRev = $previous ? (float) $previous->revenue : 0;
+                $curOrders = (int) $current->orders;
+                $prevOrders = $previous ? (int) $previous->orders : 0;
+                $revChange = $prevRev > 0 ? (($curRev - $prevRev) / $prevRev) * 100 : 0;
+                $ordChange = $prevOrders > 0 ? (($curOrders - $prevOrders) / $prevOrders) * 100 : 0;
 
-            $reply = "**Monthly KPI Report (Last 30 Days)**\n\n";
-            $reply .= "- **Revenue:** $" . number_format($curRev, 2) . " (" . ($revChange >= 0 ? '+' : '') . round($revChange, 1) . "% vs prev)\n";
-            $reply .= "- **Orders:** {$curOrders} (" . ($ordChange >= 0 ? '+' : '') . round($ordChange, 1) . "% vs prev)\n";
-            $reply .= "- **New Customers:** {$newCust}\n";
-            $reply .= "- **Low Stock Items:** {$lowStock}\n";
-            return $reply;
+                $reply = "**Monthly KPI Report (Last 30 Days)**\n\n";
+                $reply .= "- **Revenue:** $" . number_format($curRev, 2) . " (" . ($revChange >= 0 ? '+' : '') . round($revChange, 1) . "% vs prev)\n";
+                $reply .= "- **Orders:** {$curOrders} (" . ($ordChange >= 0 ? '+' : '') . round($ordChange, 1) . "% vs prev)\n";
+                $reply .= "- **New Customers:** {$newCust}\n";
+                $reply .= "- **Low Stock Items:** {$lowStock}\n";
+                return $reply;
+            });
         }
 
         if (preg_match('/revenue|total\s*sale|how\s*much|income|ចំណូល|សរុបចំណូល|ប្រាក់ចំណូល/i', $text)) {
-            $now = \Carbon\Carbon::now();
-            $todayRev = \App\Models\Sale::where('status', 'completed')->whereDate('created_at', $now)->sum('total');
-            $weekRev = \App\Models\Sale::where('status', 'completed')->where('created_at', '>=', $now->copy()->subDays(7))->sum('total');
-            $monthRev = \App\Models\Sale::where('status', 'completed')->where('created_at', '>=', $now->copy()->subDays(30))->sum('total');
+            return Cache::remember('ai:chat:revenue', now()->addMinutes(2), function () {
+                $now = \Carbon\Carbon::now();
+                $todayRev = \App\Models\Sale::where('status', 'completed')->whereDate('created_at', $now)->sum('total');
+                $weekRev = \App\Models\Sale::where('status', 'completed')->where('created_at', '>=', $now->copy()->subDays(7))->sum('total');
+                $monthRev = \App\Models\Sale::where('status', 'completed')->where('created_at', '>=', $now->copy()->subDays(30))->sum('total');
 
-            $reply = "**Revenue Summary**\n\n";
-            $reply .= "- **Today:** $" . number_format((float) $todayRev, 2) . "\n";
-            $reply .= "- **Last 7 Days:** $" . number_format((float) $weekRev, 2) . "\n";
-            $reply .= "- **Last 30 Days:** $" . number_format((float) $monthRev, 2) . "\n";
-            return $reply;
+                $reply = "**Revenue Summary**\n\n";
+                $reply .= "- **Today:** $" . number_format((float) $todayRev, 2) . "\n";
+                $reply .= "- **Last 7 Days:** $" . number_format((float) $weekRev, 2) . "\n";
+                $reply .= "- **Last 30 Days:** $" . number_format((float) $monthRev, 2) . "\n";
+                return $reply;
+            });
         }
 
         if (preg_match('/inventory|stock\s*status|what.*have|product\s*list|ស្តុក|ផលិតផល|ឃ្លាំង/i', $text)) {
-            $total = \App\Models\Inventory::selectRaw('COUNT(*) as cnt, COALESCE(SUM(quantity), 0) as qty')->first();
-            $low = \App\Models\Inventory::whereColumn('quantity', '<=', 'reorder_level')->count();
-            $out = \App\Models\Inventory::where('quantity', 0)->count();
+            return Cache::remember('ai:chat:inventory_status', now()->addMinutes(2), function () {
+                $total = \App\Models\Inventory::selectRaw('COUNT(*) as cnt, COALESCE(SUM(quantity), 0) as qty')->first();
+                $low = \App\Models\Inventory::whereColumn('quantity', '<=', 'reorder_level')->count();
+                $out = \App\Models\Inventory::where('quantity', 0)->count();
 
-            if (!$total) {
-                return "**Inventory Status**\n\nUnable to fetch inventory data.";
-            }
+                if (!$total) {
+                    return "**Inventory Status**\n\nUnable to fetch inventory data.";
+                }
 
-            $reply = "**Inventory Status**\n\n";
-            $reply .= "- **Total Products:** " . (int) $total->cnt . "\n";
-            $reply .= "- **Total Units in Stock:** " . (int) $total->qty . "\n";
-            $reply .= "- **Low Stock Items:** {$low}\n";
-            $reply .= "- **Out of Stock:** {$out}\n";
-            return $reply;
+                $reply = "**Inventory Status**\n\n";
+                $reply .= "- **Total Products:** " . (int) $total->cnt . "\n";
+                $reply .= "- **Total Units in Stock:** " . (int) $total->qty . "\n";
+                $reply .= "- **Low Stock Items:** {$low}\n";
+                $reply .= "- **Out of Stock:** {$out}\n";
+                return $reply;
+            });
         }
 
         if (preg_match('/top\s*product|best\s*selling|most\s*sold|popular|ផលិតផលកំពូល|ផលិតផលលក់ដាច់បំផុត/i', $text)) {
-            $products = \App\Models\SaleItem::query()
-                ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
-                ->join('products', 'products.id', '=', 'sale_items.product_id')
-                ->where('sales.status', 'completed')
-                ->where('sales.created_at', '>=', \Carbon\Carbon::now()->subDays(30))
-                ->select('products.name', \Illuminate\Support\Facades\DB::raw('SUM(sale_items.quantity) as total_sold'), \Illuminate\Support\Facades\DB::raw('SUM(sale_items.total) as total_revenue'))
-                ->groupBy('products.id', 'products.name')
-                ->orderByDesc('total_revenue')
-                ->limit(10)
-                ->get();
+            return Cache::remember('ai:chat:top_products', now()->addMinutes(2), function () {
+                $products = \App\Models\SaleItem::query()
+                    ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
+                    ->join('products', 'products.id', '=', 'sale_items.product_id')
+                    ->where('sales.status', 'completed')
+                    ->where('sales.created_at', '>=', \Carbon\Carbon::now()->subDays(30))
+                    ->select('products.name', \Illuminate\Support\Facades\DB::raw('SUM(sale_items.quantity) as total_sold'), \Illuminate\Support\Facades\DB::raw('SUM(sale_items.total) as total_revenue'))
+                    ->groupBy('products.id', 'products.name')
+                    ->orderByDesc('total_revenue')
+                    ->limit(10)
+                    ->get();
 
-            $reply = "**Top Products (Last 30 Days)**\n\n";
-            if ($products->isEmpty()) {
-                $reply .= "No sales data available.";
-            } else {
-                foreach ($products as $i => $p) {
-                    $reply .= ($i + 1) . ". **{$p->name}** — " . (int) $p->total_sold . " sold ($" . number_format((float) $p->total_revenue, 2) . ")\n";
+                $reply = "**Top Products (Last 30 Days)**\n\n";
+                if ($products->isEmpty()) {
+                    $reply .= "No sales data available.";
+                } else {
+                    foreach ($products as $i => $p) {
+                        $reply .= ($i + 1) . ". **{$p->name}** — " . (int) $p->total_sold . " sold ($" . number_format((float) $p->total_revenue, 2) . ")\n";
+                    }
                 }
-            }
-            return $reply;
+                return $reply;
+            });
         }
 
         if (preg_match('/recommend|suggestion|advice|what\s*should|improve|optimize|អនុសាសន៍|យោបល់/i', $text)) {
-            $lowStock = \App\Models\Inventory::query()
-                ->join('products', 'products.id', '=', 'inventory.product_id')
-                ->whereColumn('inventory.quantity', '<=', 'inventory.reorder_level')
-                ->select('products.name', 'inventory.quantity', 'inventory.reorder_level')
-                ->orderBy('inventory.quantity')
-                ->limit(5)
-                ->get();
+            return Cache::remember('ai:chat:recommendations', now()->addMinutes(2), function () {
+                $lowStock = \App\Models\Inventory::query()
+                    ->join('products', 'products.id', '=', 'inventory.product_id')
+                    ->whereColumn('inventory.quantity', '<=', 'inventory.reorder_level')
+                    ->select('products.name', 'inventory.quantity', 'inventory.reorder_level')
+                    ->orderBy('inventory.quantity')
+                    ->limit(5)
+                    ->get();
 
-            $topProducts = \App\Models\SaleItem::query()
-                ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
-                ->join('products', 'products.id', '=', 'sale_items.product_id')
-                ->where('sales.status', 'completed')
-                ->where('sales.created_at', '>=', \Carbon\Carbon::now()->subDays(30))
-                ->select('products.name', \Illuminate\Support\Facades\DB::raw('SUM(sale_items.quantity) as qty'))
-                ->groupBy('products.id', 'products.name')
-                ->orderByDesc('qty')
-                ->limit(3)
-                ->get();
+                $topProducts = \App\Models\SaleItem::query()
+                    ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
+                    ->join('products', 'products.id', '=', 'sale_items.product_id')
+                    ->where('sales.status', 'completed')
+                    ->where('sales.created_at', '>=', \Carbon\Carbon::now()->subDays(30))
+                    ->select('products.name', \Illuminate\Support\Facades\DB::raw('SUM(sale_items.quantity) as qty'))
+                    ->groupBy('products.id', 'products.name')
+                    ->orderByDesc('qty')
+                    ->limit(3)
+                    ->get();
 
-            $inactiveCount = \App\Models\Customer::whereDoesntHave('sales', function ($q) {
-                $q->where('created_at', '>=', \Carbon\Carbon::now()->subDays(90));
-            })->count();
+                $inactiveCount = \App\Models\Customer::whereDoesntHave('sales', function ($q) {
+                    $q->where('created_at', '>=', \Carbon\Carbon::now()->subDays(90));
+                })->count();
 
-            $reply = "**Business Recommendations**\n\n";
-            if ($lowStock->isNotEmpty()) {
-                $reply .= "**Restock urgently:**\n";
-                foreach ($lowStock as $item) {
-                    $reply .= "- {$item->name} — only {$item->quantity} left (reorder at {$item->reorder_level})\n";
+                $reply = "**Business Recommendations**\n\n";
+                if ($lowStock->isNotEmpty()) {
+                    $reply .= "**Restock urgently:**\n";
+                    foreach ($lowStock as $item) {
+                        $reply .= "- {$item->name} — only {$item->quantity} left (reorder at {$item->reorder_level})\n";
+                    }
+                    $reply .= "\n";
                 }
-                $reply .= "\n";
-            }
-            if ($topProducts->isNotEmpty()) {
-                $reply .= "**Promote best sellers:**\n";
-                foreach ($topProducts as $item) {
-                    $reply .= "- {$item->name} — {$item->qty} sold last month\n";
+                if ($topProducts->isNotEmpty()) {
+                    $reply .= "**Promote best sellers:**\n";
+                    foreach ($topProducts as $item) {
+                        $reply .= "- {$item->name} — {$item->qty} sold last month\n";
+                    }
+                    $reply .= "\n";
                 }
-                $reply .= "\n";
-            }
-            if ($inactiveCount > 0) {
-                $reply .= "- **Re-engage {$inactiveCount} inactive customer(s)** who haven't purchased in 90 days.\n";
-            }
-            if ($lowStock->isEmpty() && $topProducts->isEmpty() && $inactiveCount === 0) {
-                $reply .= "Your business is running smoothly. Keep up the good work!";
-            }
-            return $reply;
+                if ($inactiveCount > 0) {
+                    $reply .= "- **Re-engage {$inactiveCount} inactive customer(s)** who haven't purchased in 90 days.\n";
+                }
+                if ($lowStock->isEmpty() && $topProducts->isEmpty() && $inactiveCount === 0) {
+                    $reply .= "Your business is running smoothly. Keep up the good work!";
+                }
+                return $reply;
+            });
         }
 
         if (preg_match('/expense|spending|cost|how\s*much\s*spent|ចំណាយ|របាយការណ៍ចំណាយ/i', $text)) {
-            $total = \App\Models\Expense::where('expense_date', '>=', \Carbon\Carbon::now()->subDays(30))->sum('amount');
-            $byCat = \App\Models\Expense::where('expense_date', '>=', \Carbon\Carbon::now()->subDays(30))
-                ->select('category', \Illuminate\Support\Facades\DB::raw('SUM(amount) as total'))
-                ->groupBy('category')
-                ->orderByDesc('total')
-                ->limit(5)
-                ->get();
+            return Cache::remember('ai:chat:expenses', now()->addMinutes(2), function () {
+                $total = \App\Models\Expense::where('expense_date', '>=', \Carbon\Carbon::now()->subDays(30))->sum('amount');
+                $byCat = \App\Models\Expense::where('expense_date', '>=', \Carbon\Carbon::now()->subDays(30))
+                    ->select('category', \Illuminate\Support\Facades\DB::raw('SUM(amount) as total'))
+                    ->groupBy('category')
+                    ->orderByDesc('total')
+                    ->limit(5)
+                    ->get();
 
-            $reply = "**Expense Summary (Last 30 Days)**\n\n";
-            $reply .= "- **Total Expenses:** $" . number_format((float) $total, 2) . "\n\n";
-            if ($byCat->isNotEmpty()) {
-                $reply .= "**By Category:**\n";
-                foreach ($byCat as $cat) {
-                    $reply .= "- {$cat->category}: $" . number_format((float) $cat->total, 2) . "\n";
+                $reply = "**Expense Summary (Last 30 Days)**\n\n";
+                $reply .= "- **Total Expenses:** $" . number_format((float) $total, 2) . "\n\n";
+                if ($byCat->isNotEmpty()) {
+                    $reply .= "**By Category:**\n";
+                    foreach ($byCat as $cat) {
+                        $reply .= "- {$cat->category}: $" . number_format((float) $cat->total, 2) . "\n";
+                    }
                 }
-            }
-            return $reply;
+                return $reply;
+            });
         }
 
         if (preg_match('/purchase|procurement|supplier\s*order|ការទិញ|បញ្ជាទិញ/i', $text)) {
-            $purchases = \App\Models\Purchase::where('created_at', '>=', \Carbon\Carbon::now()->subDays(30))
-                ->where('status', '!=', 'cancelled')
-                ->selectRaw('COUNT(*) as cnt, COALESCE(SUM(total), 0) as total')
-                ->first();
-            $pending = \App\Models\Purchase::where('status', 'pending')->count();
+            return Cache::remember('ai:chat:purchases', now()->addMinutes(2), function () {
+                $purchases = \App\Models\Purchase::where('created_at', '>=', \Carbon\Carbon::now()->subDays(30))
+                    ->where('status', '!=', 'cancelled')
+                    ->selectRaw('COUNT(*) as cnt, COALESCE(SUM(total), 0) as total')
+                    ->first();
+                $pending = \App\Models\Purchase::where('status', 'pending')->count();
 
-            if (!$purchases) {
-                return "**Purchase Summary (Last 30 Days)**\n\nUnable to fetch purchase data.";
-            }
+                if (!$purchases) {
+                    return "**Purchase Summary (Last 30 Days)**\n\nUnable to fetch purchase data.";
+                }
 
-            $reply = "**Purchase Summary (Last 30 Days)**\n\n";
-            $reply .= "- **Total Purchases:** " . (int) $purchases->cnt . "\n";
-            $reply .= "- **Total Spent:** $" . number_format((float) $purchases->total, 2) . "\n";
-            $reply .= "- **Pending Orders:** {$pending}\n";
-            return $reply;
+                $reply = "**Purchase Summary (Last 30 Days)**\n\n";
+                $reply .= "- **Total Purchases:** " . (int) $purchases->cnt . "\n";
+                $reply .= "- **Total Spent:** $" . number_format((float) $purchases->total, 2) . "\n";
+                $reply .= "- **Pending Orders:** {$pending}\n";
+                return $reply;
+            });
         }
 
         if (preg_match('/predict|forecast|next\s*month|future\s*sale|trend|ព្យាករណ៍|ការព្យាករណ៍ការលក់/i', $text)) {
-            $now = \Carbon\Carbon::now();
-            $monthRev = \App\Models\Sale::where('status', 'completed')
-                ->where('created_at', '>=', $now->copy()->subDays(30))
-                ->selectRaw('COUNT(*) as orders, COALESCE(SUM(total), 0) as revenue')
-                ->first();
+            return Cache::remember('ai:chat:forecast', now()->addMinutes(2), function () {
+                $now = \Carbon\Carbon::now();
+                $monthRev = \App\Models\Sale::where('status', 'completed')
+                    ->where('created_at', '>=', $now->copy()->subDays(30))
+                    ->selectRaw('COUNT(*) as orders, COALESCE(SUM(total), 0) as revenue')
+                    ->first();
 
-            if (!$monthRev || (int) $monthRev->orders === 0) {
-                return "**Sales Forecast (Next 30 Days)**\n\nNot enough sales data to generate a forecast. Start recording sales to enable predictions.";
-            }
+                if (!$monthRev || (int) $monthRev->orders === 0) {
+                    return "**Sales Forecast (Next 30 Days)**\n\nNot enough sales data to generate a forecast. Start recording sales to enable predictions.";
+                }
 
-            $dailyAvg = (float) $monthRev->revenue / 30;
-            $predicted = $dailyAvg * 30;
+                $dailyAvg = (float) $monthRev->revenue / 30;
+                $predicted = $dailyAvg * 30;
 
-            $reply = "**Sales Forecast (Next 30 Days)**\n\n";
-            $reply .= "- **Average Daily Revenue:** $" . number_format($dailyAvg, 2) . "\n";
-            $reply .= "- **Predicted Monthly Revenue:** $" . number_format($predicted, 2) . "\n";
-            $reply .= "- **Based on:** Last 30 days actual data\n\n";
-            $reply .= "*For detailed ML-powered forecasts, check the Sales Forecast page.*";
-            return $reply;
+                $reply = "**Sales Forecast (Next 30 Days)**\n\n";
+                $reply .= "- **Average Daily Revenue:** $" . number_format($dailyAvg, 2) . "\n";
+                $reply .= "- **Predicted Monthly Revenue:** $" . number_format($predicted, 2) . "\n";
+                $reply .= "- **Based on:** Last 30 days actual data\n\n";
+                $reply .= "*For detailed ML-powered forecasts, check the Sales Forecast page.*";
+                return $reply;
+            });
         }
 
         if (preg_match('/customer\s*analysis|customer\s*insight|customer\s*segment|អតិថិជនកំពូល|ការវិភាគអតិថិជន/i', $text)) {
-            $customers = \App\Models\Sale::where('status', 'completed')
-                ->whereNotNull('customer_id')
-                ->join('customers', 'customers.id', '=', 'sales.customer_id')
-                ->select('customers.name', \Illuminate\Support\Facades\DB::raw('SUM(sales.total) as total_spent'), \Illuminate\Support\Facades\DB::raw('COUNT(*) as order_count'))
-                ->groupBy('customers.id', 'customers.name')
-                ->orderByDesc('total_spent')
-                ->limit(10)
-                ->get();
+            return Cache::remember('ai:chat:customer_analysis', now()->addMinutes(2), function () {
+                $customers = \App\Models\Sale::where('status', 'completed')
+                    ->whereNotNull('customer_id')
+                    ->join('customers', 'customers.id', '=', 'sales.customer_id')
+                    ->select('customers.name', \Illuminate\Support\Facades\DB::raw('SUM(sales.total) as total_spent'), \Illuminate\Support\Facades\DB::raw('COUNT(*) as order_count'))
+                    ->groupBy('customers.id', 'customers.name')
+                    ->orderByDesc('total_spent')
+                    ->limit(10)
+                    ->get();
 
-            $reply = "**Top Customers by Revenue**\n\n";
-            if ($customers->isEmpty()) {
-                $reply .= "No customer sales data available.";
-            } else {
-                foreach ($customers as $i => $c) {
-                    $spent = (float) $c->total_spent;
-                    $segment = $spent > 1500 ? 'VIP' : ($spent > 500 ? 'Loyal' : 'Standard');
-                    $reply .= ($i + 1) . ". **{$c->name}** — $" . number_format($spent, 2) . " (" . (int) $c->order_count . " orders) [{$segment}]\n";
+                $reply = "**Top Customers by Revenue**\n\n";
+                if ($customers->isEmpty()) {
+                    $reply .= "No customer sales data available.";
+                } else {
+                    foreach ($customers as $i => $c) {
+                        $spent = (float) $c->total_spent;
+                        $segment = $spent > 1500 ? 'VIP' : ($spent > 500 ? 'Loyal' : 'Standard');
+                        $reply .= ($i + 1) . ". **{$c->name}** — $" . number_format($spent, 2) . " (" . (int) $c->order_count . " orders) [{$segment}]\n";
+                    }
                 }
-            }
-            $reply .= "\n*For full customer segmentation, check the Customer Insights page.*";
-            return $reply;
+                $reply .= "\n*For full customer segmentation, check the Customer Insights page.*";
+                return $reply;
+            });
         }
 
         if (preg_match('/^(hi|hello|hey|good\s*(morning|afternoon|evening)|how\s*are\s*you|what\s*can\s*you\s*do|help|សួស្តី|ជំរាបសួរ)/i', $text)) {
@@ -795,25 +820,29 @@ class AIService
             $reorderCount = collect($forecastItems)->filter(fn ($i) => $i['recommendedReorder'] > 0)->count();
 
             // --- Inventory levels trend (monthly stock in/out for last 6 months) ---
+            $sixMonthsAgo = $now->copy()->subMonths(5)->startOfMonth();
+            $nowEnd = $now->copy()->endOfMonth();
+
+            $monthlyMovements = \App\Models\StockMovement::where('created_at', '>=', $sixMonthsAgo)
+                ->where('created_at', '<=', $nowEnd)
+                ->select(
+                    \Illuminate\Support\Facades\DB::raw("DATE_FORMAT(created_at, '%Y-%m') as month_key"),
+                    'type',
+                    \Illuminate\Support\Facades\DB::raw('SUM(quantity) as total_qty')
+                )
+                ->groupBy('month_key', 'type')
+                ->get()
+                ->keyBy(fn ($r) => $r->month_key . '_' . $r->type);
+
             $trendLabels = [];
             $trendIn = [];
             $trendOut = [];
             for ($m = 5; $m >= 0; $m--) {
                 $monthStart = $now->copy()->subMonths($m)->startOfMonth();
-                $monthEnd = $now->copy()->subMonths($m)->endOfMonth();
+                $monthKey = $monthStart->format('Y-m');
                 $trendLabels[] = $monthStart->format('M Y');
-
-                $monthIn = \App\Models\StockMovement::where('type', 'in')
-                    ->where('created_at', '>=', $monthStart)
-                    ->where('created_at', '<=', $monthEnd)
-                    ->sum('quantity');
-                $monthOut = \App\Models\StockMovement::where('type', 'out')
-                    ->where('created_at', '>=', $monthStart)
-                    ->where('created_at', '<=', $monthEnd)
-                    ->sum('quantity');
-
-                $trendIn[] = (int) $monthIn;
-                $trendOut[] = (int) $monthOut;
+                $trendIn[] = (int) ($monthlyMovements[$monthKey . '_in']->total_qty ?? 0);
+                $trendOut[] = (int) ($monthlyMovements[$monthKey . '_out']->total_qty ?? 0);
             }
 
             // --- Product consumption trend (top 10 products by consumption) ---

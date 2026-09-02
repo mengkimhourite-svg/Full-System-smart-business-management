@@ -346,11 +346,15 @@ class SaleController extends Controller
 
     protected function generateSaleNumber()
     {
-        do {
-            $number = 'SAL-' . now()->format('Ymd') . '-' . strtoupper(substr(md5(uniqid()), 0, 6));
-        } while (Sale::where('sale_number', $number)->exists());
+        $date = now()->format('Ymd');
+        $cacheKey = "sale_number_counter:{$date}";
+        $bizId = request()->user()->business_id;
+        $bizKey = "{$cacheKey}:{$bizId}";
 
-        return $number;
+        $sequence = Cache::remember($bizKey, now()->addDay(), fn () => 0) + 1;
+        Cache::put($bizKey, $sequence, now()->addDay());
+
+        return 'SAL-' . $date . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Models\Purchase;
 use App\Models\PurchaseItem;
 use App\Models\StockMovement;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class PurchaseController extends Controller
@@ -399,13 +400,13 @@ class PurchaseController extends Controller
     protected function generatePurchaseNumber()
     {
         $date = now()->format('Ymd');
-        $sequence = 1;
+        $cacheKey = "purchase_number_counter:{$date}";
+        $bizId = request()->user()->business_id;
+        $bizKey = "{$cacheKey}:{$bizId}";
 
-        do {
-            $number = 'PUR-' . $date . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
-            $sequence++;
-        } while (Purchase::where('purchase_number', $number)->exists());
+        $sequence = Cache::remember($bizKey, now()->addDay(), fn () => 0) + 1;
+        Cache::put($bizKey, $sequence, now()->addDay());
 
-        return $number;
+        return 'PUR-' . $date . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
     }
 }

@@ -7,12 +7,10 @@ use App\Http\Resources\CustomerResource;
 use App\Http\Resources\OrderResource;
 use App\Models\Customer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CustomerController extends Controller
 {
-    /**
-     * Normalize a phone number to Cambodia format: +855XXXXXXXXX.
-     */
     protected function normalizePhone(?string $phone): ?string
     {
         if (empty($phone)) return null;
@@ -24,9 +22,7 @@ class CustomerController extends Controller
     }
     public function index(Request $request)
     {
-        $query = Customer::withCount('orders')
-            ->withSum('sales', 'total')
-            ->withMax('sales', 'created_at');
+        $query = Customer::query();
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -52,9 +48,41 @@ class CustomerController extends Controller
 
         $perPage = $request->integer('per_page', 15);
 
-        return CustomerResource::collection(
-            $query->orderBy($sortBy, $sortDir)->paginate($perPage)
-        );
+        $customers = $query->orderBy($sortBy, $sortDir)->paginate($perPage);
+
+        // Batch-load aggregates in one query instead of 3 separate sub-queries per customer
+        $customerIds = $customers->pluck('id')->toArray();
+        $aggregates = DB::select('
+            SELECT
+                customer_id,
+                COUNT(DISTINCT orders.id) as orders_count,
+                COALESCE(SUM(sales.total), 0) as sales_total_sum,
+                MAX(sales.created_at) as sales_latest
+            FROM customers
+            LEFT JOIN orders ON orders.customer_id = customers.id
+            LEFT JOIN sales ON sales.customer_id = customers.id AND sales.status = :completed
+            WHERE customers.id IN (' . implode(',', array_fill(0, count($customerIds), '?')) . ')
+            GROUP BY customer_id
+        ', array_merge(['completed'], $customerIds));
+
+        $aggMap = collect($aggregates)->mapWithKeys(fn ($row) => [
+            $row->customer_id => [
+                'orders_count' => (int) $row->orders_count,
+                'sales_total_sum' => (float) $row->sales_total_sum,
+                'sales_latest' => $row->sales_latest,
+            ],
+        ])->toArray();
+
+        $customers->getCollection()->transform(function ($customer) use ($aggMap) {
+            $agg = $aggMap[$customer->id] ?? ['orders_count' => 0, 'sales_total_sum' => 0, 'sales_latest' => null];
+            $customer->setRelation('orders', collect());
+            $customer->orders_count = $agg['orders_count'];
+            $customer->sales_total_sum = $agg['sales_total_sum'];
+            $customer->sales_latest = $agg['sales_latest'];
+            return $customer;
+        });
+
+        return CustomerResource::collection($customers);
     }
 
     public function store(Request $request)

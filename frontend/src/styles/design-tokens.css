@@ -465,8 +465,9 @@ body,
   --dash-kbd-border: rgba(255, 255, 255, 0.06);
 }
 
-/* Dashboard glass tokens — light mode */
-:root {
+/* Dashboard glass tokens — light mode (scoped so the later :root block
+   below does NOT win against the [data-theme="dark"] overrides above). */
+html:not([data-theme="dark"]) {
   --dash-glass-bg: rgba(255, 255, 255, 0.7);
   --dash-glass-border: rgba(0, 0, 0, 0.06);
   --dash-glass-highlight: rgba(255, 255, 255, 0.8);

@@ -11,6 +11,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\StockMovement;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
@@ -428,10 +429,14 @@ class OrderController extends Controller
 
     protected function generateOrderNumber()
     {
-        do {
-            $number = 'ORD-' . now()->format('Ymd') . '-' . strtoupper(substr(md5(uniqid()), 0, 6));
-        } while (Order::where('order_number', $number)->exists());
+        $date = now()->format('Ymd');
+        $cacheKey = "order_number_counter:{$date}";
+        $bizId = request()->user()->business_id;
+        $bizKey = "{$cacheKey}:{$bizId}";
 
-        return $number;
+        $sequence = Cache::remember($bizKey, now()->addDay(), fn () => 0) + 1;
+        Cache::put($bizKey, $sequence, now()->addDay());
+
+        return 'ORD-' . $date . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
     }
 }

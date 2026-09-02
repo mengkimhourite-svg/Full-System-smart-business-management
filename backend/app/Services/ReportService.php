@@ -38,61 +38,57 @@ class ReportService
      */
     public function dashboard(): array
     {
-        $userId = request()->user()->id;
-        $cacheKey = "reports:dashboard:{$userId}";
+        $user = request()->user();
+        $bizId = $user->business_id;
+        $branchId = $user->branch_id;
+        $cacheKey = "reports:dashboard:{$bizId}";
 
-        return Cache::remember($cacheKey, now()->addMinutes(5), function () use ($userId) {
+        return Cache::remember($cacheKey, now()->addMinutes(5), function () use ($bizId, $branchId) {
             $today = Carbon::today();
             $monthStart = Carbon::now()->startOfMonth();
 
-            // Query 1: Entity counts + expense sum + pending orders + low stock (single query)
-            $counts = DB::selectOne('
+            // Single consolidated query for all counts + aggregates
+            $result = DB::selectOne('
                 SELECT
-                    (SELECT COUNT(*) FROM products WHERE business_id = :biz) AS total_products,
-                    (SELECT COUNT(*) FROM customers WHERE business_id = :biz2) AS total_customers,
-                    (SELECT COUNT(*) FROM suppliers WHERE business_id = :biz3) AS total_suppliers,
-                    (SELECT COUNT(*) FROM sales WHERE business_id = :biz4) AS total_sales,
-                    (SELECT COUNT(*) FROM purchases WHERE business_id = :biz5) AS total_purchases,
-                    (SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE business_id = :biz6) AS total_expenses,
-                    (SELECT COUNT(*) FROM orders WHERE business_id = :biz7 AND status = \'pending\') AS pending_orders,
-                    (SELECT COUNT(*) FROM inventory WHERE business_id = :biz8 AND quantity <= reorder_level) AS low_stock_products
+                    (SELECT COUNT(*) FROM products WHERE business_id = :biz AND branch_id = :branch) AS total_products,
+                    (SELECT COUNT(*) FROM customers WHERE business_id = :biz AND branch_id = :branch) AS total_customers,
+                    (SELECT COUNT(*) FROM suppliers WHERE business_id = :biz AND branch_id = :branch) AS total_suppliers,
+                    (SELECT COUNT(*) FROM sales WHERE business_id = :biz AND branch_id = :branch) AS total_sales,
+                    (SELECT COUNT(*) FROM purchases WHERE business_id = :biz AND branch_id = :branch) AS total_purchases,
+                    (SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE business_id = :biz AND branch_id = :branch) AS total_expenses,
+                    (SELECT COUNT(*) FROM orders WHERE business_id = :biz AND branch_id = :branch AND status = :pending) AS pending_orders,
+                    (SELECT COUNT(*) FROM inventory WHERE business_id = :biz AND branch_id = :branch AND quantity <= reorder_level) AS low_stock_products,
+                    (SELECT COALESCE(SUM(CASE WHEN status = :completed THEN total ELSE 0 END), 0) FROM sales WHERE business_id = :biz AND branch_id = :branch) AS total_revenue,
+                    (SELECT COALESCE(SUM(CASE WHEN status = :completed AND DATE(created_at) = :today THEN total ELSE 0 END), 0) FROM sales WHERE business_id = :biz AND branch_id = :branch) AS today_sales,
+                    (SELECT COALESCE(SUM(CASE WHEN status = :completed AND created_at >= :monthStart THEN total ELSE 0 END), 0) FROM sales WHERE business_id = :biz AND branch_id = :branch) AS monthly_sales,
+                    (SELECT COALESCE(SUM(CASE WHEN status = :received THEN total ELSE 0 END), 0) FROM purchases WHERE business_id = :biz AND branch_id = :branch) AS total_cost,
+                    (SELECT COALESCE(SUM(CASE WHEN status = :received AND DATE(created_at) = :today2 THEN total ELSE 0 END), 0) FROM purchases WHERE business_id = :biz AND branch_id = :branch) AS today_purchases,
+                    (SELECT COALESCE(SUM(CASE WHEN status = :received AND created_at >= :monthStart2 THEN total ELSE 0 END), 0) FROM purchases WHERE business_id = :biz AND branch_id = :branch) AS monthly_purchases
             ', [
-                'biz' => $userId, 'biz2' => $userId, 'biz3' => $userId, 'biz4' => $userId,
-                'biz5' => $userId, 'biz6' => $userId, 'biz7' => $userId, 'biz8' => $userId,
+                'biz' => $bizId,
+                'branch' => $branchId,
+                'pending' => 'pending',
+                'completed' => 'completed',
+                'received' => 'received',
+                'today' => $today,
+                'today2' => $today,
+                'monthStart' => $monthStart,
+                'monthStart2' => $monthStart,
             ]);
 
-            // Query 2: Sales + Purchases aggregates (today + monthly) with conditional filters
-            $salesAgg = DB::selectOne('
-                SELECT
-                    COALESCE(SUM(CASE WHEN status = \'completed\' THEN total ELSE 0 END), 0) AS total_revenue,
-                    COALESCE(SUM(CASE WHEN status = \'completed\' AND DATE(created_at) = :today THEN total ELSE 0 END), 0) AS today_sales,
-                    COALESCE(SUM(CASE WHEN status = \'completed\' AND created_at >= :monthStart THEN total ELSE 0 END), 0) AS monthly_sales
-                FROM sales
-                WHERE business_id = :biz
-            ', ['today' => $today, 'monthStart' => $monthStart, 'biz' => $userId]);
-
-            $purchaseAgg = DB::selectOne('
-                SELECT
-                    COALESCE(SUM(CASE WHEN status = \'received\' THEN total ELSE 0 END), 0) AS total_cost,
-                    COALESCE(SUM(CASE WHEN status = \'received\' AND DATE(created_at) = :today THEN total ELSE 0 END), 0) AS today_purchases,
-                    COALESCE(SUM(CASE WHEN status = \'received\' AND created_at >= :monthStart THEN total ELSE 0 END), 0) AS monthly_purchases
-                FROM purchases
-                WHERE business_id = :biz
-            ', ['today' => $today, 'monthStart' => $monthStart, 'biz' => $userId]);
-
             return [
-                'total_products' => (int) ($counts->total_products ?? 0),
-                'total_customers' => (int) ($counts->total_customers ?? 0),
-                'total_suppliers' => (int) ($counts->total_suppliers ?? 0),
-                'total_sales' => (int) ($counts->total_sales ?? 0),
-                'total_purchases' => (int) ($counts->total_purchases ?? 0),
-                'total_expenses' => (float) ($counts->total_expenses ?? 0),
-                'today_sales' => (float) ($salesAgg->today_sales ?? 0),
-                'today_purchases' => (float) ($purchaseAgg->today_purchases ?? 0),
-                'monthly_sales' => (float) ($salesAgg->monthly_sales ?? 0),
-                'monthly_purchases' => (float) ($purchaseAgg->monthly_purchases ?? 0),
-                'low_stock_products' => (int) ($counts->low_stock_products ?? 0),
-                'pending_orders' => (int) ($counts->pending_orders ?? 0),
+                'total_products' => (int) ($result->total_products ?? 0),
+                'total_customers' => (int) ($result->total_customers ?? 0),
+                'total_suppliers' => (int) ($result->total_suppliers ?? 0),
+                'total_sales' => (int) ($result->total_sales ?? 0),
+                'total_purchases' => (int) ($result->total_purchases ?? 0),
+                'total_expenses' => (float) ($result->total_expenses ?? 0),
+                'today_sales' => (float) ($result->today_sales ?? 0),
+                'today_purchases' => (float) ($result->today_purchases ?? 0),
+                'monthly_sales' => (float) ($result->monthly_sales ?? 0),
+                'monthly_purchases' => (float) ($result->monthly_purchases ?? 0),
+                'low_stock_products' => (int) ($result->low_stock_products ?? 0),
+                'pending_orders' => (int) ($result->pending_orders ?? 0),
             ];
         });
     }
@@ -105,8 +101,8 @@ class ReportService
      */
     public function sales($from = null, $to = null): array
     {
-        $userId = request()->user()->id;
-        $cacheKey = "reports:sales:{$userId}:{$from}:{$to}";
+        $bizId = request()->user()->business_id;
+        $cacheKey = "reports:sales:{$bizId}:{$from}:{$to}";
 
         return Cache::remember($cacheKey, now()->addMinutes(5), function () use ($from, $to) {
             $query = Sale::where('status', 'completed');
@@ -176,8 +172,8 @@ class ReportService
      */
     public function inventory(): array
     {
-        $userId = request()->user()->id;
-        $cacheKey = "reports:inventory:{$userId}";
+        $bizId = request()->user()->business_id;
+        $cacheKey = "reports:inventory:{$bizId}";
 
         return Cache::remember($cacheKey, now()->addMinutes(2), function () {
             $stockValue = (float) DB::table('inventory')
@@ -214,8 +210,8 @@ class ReportService
      */
     public function expenses($from = null, $to = null): array
     {
-        $userId = request()->user()->id;
-        $cacheKey = "reports:expenses:{$userId}:{$from}:{$to}";
+        $bizId = request()->user()->business_id;
+        $cacheKey = "reports:expenses:{$bizId}:{$from}:{$to}";
 
         return Cache::remember($cacheKey, now()->addMinutes(5), function () use ($from, $to) {
             $query = Expense::query();
@@ -248,8 +244,8 @@ class ReportService
      */
     public function profitLoss($from = null, $to = null): array
     {
-        $userId = request()->user()->id;
-        $cacheKey = "reports:profit_loss:{$userId}:{$from}:{$to}";
+        $bizId = request()->user()->business_id;
+        $cacheKey = "reports:profit_loss:{$bizId}:{$from}:{$to}";
 
         return Cache::remember($cacheKey, now()->addMinutes(5), function () use ($from, $to) {
             $saleQuery = Sale::where('status', 'completed');

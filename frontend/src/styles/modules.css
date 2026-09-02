@@ -6,7 +6,7 @@
 /* -----------------------------------------------------------------------------
    GLOBAL PAGE CONTENT MARGIN — Comfortable left spacing for all role pages
    -------------------------------------------------------------------------- */
-[class$="-page"],
+[class$="-page"]:not(.dashboard-page):not(.login-page),
 .page-stack {
   margin-left: 12px;
 }
@@ -15844,5 +15844,138 @@ tr:hover .role-actions {
   background: var(--color-surface);
   border-color: var(--color-surface-elevated);
   color: var(--color-text-primary);
+}
+
+/* =============================================================================
+   DASHBOARD PAGE LAYOUT
+   Spacing, grid rhythm, and responsive behavior for the main Dashboard page.
+   ========================================================================== */
+
+.dashboard-page {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 20px 24px;
+}
+
+.dashboard-page > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section);
+}
+
+.dashboard-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section);
+}
+
+.dashboard-row {
+  display: grid;
+  gap: var(--space-5);
+  align-items: stretch;
+}
+
+.dashboard-row--ai,
+.dashboard-row--thirds {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dashboard-row--halves {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dashboard-row--main {
+  grid-template-columns: 2fr 1fr;
+}
+
+.dashboard-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dashboard-col > * {
+  flex: 1;
+}
+
+.dashboard-col--wide,
+.dashboard-col--narrow {
+  min-width: 0;
+}
+
+.page-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.stat-grid--dashboard {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.kpi-cell {
+  min-width: 0;
+  height: 100%;
+}
+
+.kpi-cell > * {
+  height: 100%;
+}
+
+@media (max-width: 1366px) {
+  .stat-grid--dashboard {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  .dashboard-page {
+    padding: 0 16px 20px;
+  }
+  .stat-grid--dashboard {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dashboard-row--ai,
+  .dashboard-row--thirds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard-row--main {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-page {
+    padding: 0 12px 16px;
+  }
+  .stat-grid--dashboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard-row--ai,
+  .dashboard-row--thirds,
+  .dashboard-row--halves {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-row {
+    gap: var(--space-4);
+  }
+}
+
+@media (max-width: 480px) {
+  .stat-grid--dashboard {
+    grid-template-columns: 1fr;
+  }
+  .page-header-actions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-page input[type="text"][placeholder^="Search"] {
+    width: 100%;
+    min-width: 0;
+  }
 }
 

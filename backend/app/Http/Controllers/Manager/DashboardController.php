@@ -19,10 +19,15 @@ use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
+    protected function bizId(): int
+    {
+        return request()->user()->business_id;
+    }
+
     public function summary()
     {
-        $userId = request()->user()->id;
-        $cacheKey = "dashboard:summary:{$userId}";
+        $bizId = $this->bizId();
+        $cacheKey = "dashboard:summary:{$bizId}";
 
         $data = Cache::remember($cacheKey, now()->addMinutes(5), function () {
             return [
@@ -43,8 +48,8 @@ class DashboardController extends Controller
 
     public function topProducts()
     {
-        $userId = request()->user()->id;
-        $cacheKey = "dashboard:top_products:{$userId}";
+        $bizId = $this->bizId();
+        $cacheKey = "dashboard:top_products:{$bizId}";
 
         $top = Cache::remember($cacheKey, now()->addMinutes(5), function () {
             return SaleItem::query()
@@ -77,8 +82,8 @@ class DashboardController extends Controller
 
     public function recentOrders()
     {
-        $userId = request()->user()->id;
-        $cacheKey = "dashboard:recent_orders:{$userId}";
+        $bizId = $this->bizId();
+        $cacheKey = "dashboard:recent_orders:{$bizId}";
 
         $orders = Cache::remember($cacheKey, now()->addMinutes(3), function () {
             return Order::with(['customer:id,name', 'user:id,name', 'items.product:id,name'])
@@ -92,8 +97,8 @@ class DashboardController extends Controller
 
     public function lowStockItems()
     {
-        $userId = request()->user()->id;
-        $cacheKey = "dashboard:low_stock:{$userId}";
+        $bizId = $this->bizId();
+        $cacheKey = "dashboard:low_stock:{$bizId}";
 
         $items = Cache::remember($cacheKey, now()->addMinutes(3), function () {
             return Inventory::with(['product:id,name,sku,category_id', 'product.category:id,name'])
@@ -109,8 +114,8 @@ class DashboardController extends Controller
 
     public function customerGrowth()
     {
-        $userId = request()->user()->id;
-        $cacheKey = "dashboard:customer_growth:{$userId}";
+        $bizId = $this->bizId();
+        $cacheKey = "dashboard:customer_growth:{$bizId}";
 
         $data = Cache::remember($cacheKey, now()->addMinutes(5), function () {
             $months = collect(range(11, 0))->map(fn ($i) => Carbon::now()->subMonths($i));
@@ -153,8 +158,8 @@ class DashboardController extends Controller
 
     public function recentActivity()
     {
-        $userId = request()->user()->id;
-        $cacheKey = "dashboard:recent_activity:{$userId}";
+        $bizId = $this->bizId();
+        $cacheKey = "dashboard:recent_activity:{$bizId}";
 
         $activities = Cache::remember($cacheKey, now()->addMinutes(3), function () {
             $recentSales = Sale::with('user:id,name')
