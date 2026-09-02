@@ -1,14 +1,26 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import Typography from '../../components/common/Typography.jsx';
 import Button from '../../components/common/Button.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import Icon from '../../components/common/Icon.jsx';
-import AiParticles from '../../components/ai/AiParticles.jsx';
-import MouseGlow from '../../components/common/MouseGlow.jsx';
 import { resetPassword } from '../../services/authApi.js';
 import { ApiError } from '../../services/http.js';
 import { useTranslation } from 'react-i18next';
+
+function getPasswordStrength(pw) {
+  if (!pw) return { score: 0, label: '', className: '' };
+  let score = 0;
+  if (pw.length >= 8) score++;
+  if (pw.length >= 12) score++;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+  if (/\d/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+  if (score <= 2) return { score: Math.min(score, 2), label: 'Weak', className: 'weak' };
+  if (score <= 3) return { score: 3, label: 'Medium', className: 'medium' };
+  return { score: 5, label: 'Strong', className: 'strong' };
+}
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -23,6 +35,8 @@ export default function ResetPassword() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+
+  const strength = useMemo(() => getPasswordStrength(password), [password]);
 
   useEffect(() => {
     if (!email) {
@@ -59,113 +73,106 @@ export default function ResetPassword() {
   if (!email) return null;
 
   return (
-    <div className="login-page">
-      <MouseGlow />
-      <AiParticles />
-      <div className="login-grid" />
-      <div className="login-streak login-streak--1" />
-      <div className="login-streak login-streak--2" />
-      <div className="login-streak login-streak--3" />
-      <div className="login-orb login-orb--blue" />
-      <div className="login-orb login-orb--cyan" />
-      <div className="login-orb login-orb--violet" />
+    <div className="auth-page">
+      {/* Animated Background */}
+      <div className="auth-particles">
+        <div className="auth-orb auth-orb--blue" />
+        <div className="auth-orb auth-orb--cyan" />
+        <div className="auth-orb auth-orb--violet" />
+        <div className="auth-orb auth-orb--pink" />
+        <div className="auth-streak auth-streak--1" />
+        <div className="auth-streak auth-streak--2" />
+        <div className="auth-streak auth-streak--3" />
+        <div className="auth-grid-overlay" />
+      </div>
 
-      <div className="login-container">
+      <div className="auth-container">
         {/* Left panel */}
-        <div className="login-left">
-          <div className="login-left-content">
-            <div className="login-left-brand">
-              <span className="login-left-logo">
+        <div className="auth-left">
+          <div className="auth-left-content">
+            <div className="auth-left-brand">
+              <span className="auth-left-logo">
                 <Icon name="ai" size={24} />
               </span>
-              <div className="login-left-brand-text">
-                <span className="login-left-brand-name">Smart Business</span>
-                <span className="login-left-brand-tag">Management System</span>
+              <div className="auth-left-brand-text">
+                <span className="auth-left-brand-name">Smart Business</span>
+                <span className="auth-left-brand-tag">{t('auth.brandTag')}</span>
               </div>
             </div>
 
-            <h1 className="login-left-title">Create Your New Password</h1>
-            <p className="login-left-desc">
-              Choose a strong password to secure your account. Make sure it's at least 8 characters long and includes a mix of letters and numbers.
+            <h1 className="auth-left-title">
+              {t('auth.resetTitle')}<br />
+              <span>Securely</span>
+            </h1>
+            <p className="auth-left-desc">
+              {t('auth.resetDesc')}
             </p>
 
-            <div className="recovery-steps">
-              <div className="recovery-step" style={{ animationDelay: '0.3s' }}>
-                <div className="recovery-step-indicator">
-                  <span className="recovery-step-num">01</span>
-                  <span className="recovery-step-line" />
+            {/* Steps — show completed state when success */}
+            <div className="auth-recovery-steps">
+              {[
+                { num: '01', title: t('auth.stepEmailVerified'), desc: t('auth.stepEmailVerifiedDesc'), done: true },
+                { num: '02', title: t('auth.stepSetPassword'), desc: t('auth.stepSetPasswordDesc'), done: success },
+                { num: '03', title: t('auth.stepSignIn'), desc: t('auth.stepSignInDesc'), done: false },
+              ].map((s, i) => (
+                <div key={i} className="auth-recovery-step" style={{ animationDelay: `${0.3 + i * 0.12}s` }}>
+                  <div className="auth-recovery-step-indicator">
+                    <span className={`auth-recovery-step-num ${s.done ? 'active' : ''}`}>
+                      {s.done ? <Icon name="check" size={16} /> : s.num}
+                    </span>
+                    {i < 2 && <span className="auth-recovery-step-line" />}
+                  </div>
+                  <div className="auth-recovery-step-body">
+                    <span className="auth-recovery-step-title">{s.title}</span>
+                    <span className="auth-recovery-step-desc">{s.desc}</span>
+                  </div>
                 </div>
-                <div className="recovery-step-body">
-                  <span className="recovery-step-title">Email Verified</span>
-                  <span className="recovery-step-desc">Your identity has been confirmed.</span>
-                </div>
-              </div>
-              <div className="recovery-step" style={{ animationDelay: '0.42s' }}>
-                <div className="recovery-step-indicator">
-                  <span className="recovery-step-num">02</span>
-                  <span className="recovery-step-line" />
-                </div>
-                <div className="recovery-step-body">
-                  <span className="recovery-step-title">Set New Password</span>
-                  <span className="recovery-step-desc">Enter a strong new password below.</span>
-                </div>
-              </div>
-              <div className="recovery-step" style={{ animationDelay: '0.54s' }}>
-                <div className="recovery-step-indicator">
-                  <span className="recovery-step-num">03</span>
-                </div>
-                <div className="recovery-step-body">
-                  <span className="recovery-step-title">Sign In</span>
-                  <span className="recovery-step-desc">Log in with your new password.</span>
-                </div>
-              </div>
+              ))}
             </div>
 
-            <div className="recovery-divider" />
+            <div className="auth-recovery-divider" />
 
-            <div className="recovery-trust">
-              <div className="recovery-trust-item" style={{ animationDelay: '0.7s' }}>
-                <Icon name="check" size={14} className="recovery-trust-icon" />
-                <span>Secure Password Hashing</span>
-              </div>
-              <div className="recovery-trust-item" style={{ animationDelay: '0.78s' }}>
-                <Icon name="check" size={14} className="recovery-trust-icon" />
-                <span>Instant Update</span>
-              </div>
-              <div className="recovery-trust-item" style={{ animationDelay: '0.86s' }}>
-                <Icon name="check" size={14} className="recovery-trust-icon" />
-                <span>No Email Required</span>
-              </div>
+            <div className="auth-recovery-trust">
+              {[
+                { key: 'auth.secureHashing', icon: 'check' },
+                { key: 'auth.instantUpdate', icon: 'check' },
+                { key: 'auth.noEmailRequired', icon: 'check' },
+              ].map((item, i) => (
+                <div key={i} className="auth-recovery-trust-item" style={{ animationDelay: `${0.7 + i * 0.08}s` }}>
+                  <Icon name={item.icon} size={14} className="recovery-trust-icon" />
+                  <span>{t(item.key)}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
 
         {/* Right panel */}
-        <div className="login-right">
-          <div className="login-card">
-            <div className="login-head">
-              <span className="login-card-logo">
+        <div className="auth-right">
+          <div className="auth-card">
+            <div className="auth-head">
+              <span className="auth-card-logo">
                 <Icon name="ai" size={22} />
               </span>
-              <Typography variant="h2" className="login-title">
+              <Typography variant="h2" className="auth-title">
                 {success ? t('auth.passwordUpdated') : t('auth.setNewPassword')}
               </Typography>
-              <p className="login-subtitle">
+              <p className="auth-subtitle">
                 {success ? t('auth.passwordUpdatedMessage') : t('auth.setNewPasswordMessage')}
               </p>
             </div>
 
             {success ? (
-              <div className="forgot-success-content">
-                <div className="forgot-success-icon">
+              <div className="auth-success">
+                <div className="auth-success-icon">
                   <Icon name="check" size={40} />
                 </div>
-                <Typography variant="body" color="muted" className="forgot-success-text">
+                <Typography variant="body" color="muted" className="auth-success-text">
                   {t('auth.passwordResetSuccess')}
                 </Typography>
                 <Button
                   variant="primary"
-                  className="login-submit login-submit--glow"
+                  className="auth-submit auth-submit--glow"
                   onClick={() => navigate('/login', { replace: true })}
                 >
                   {t('auth.backToSignIn')}
@@ -174,53 +181,70 @@ export default function ResetPassword() {
             ) : (
               <>
                 {error && (
-                  <Alert variant="danger" className="login-alert" role="alert">
+                  <Alert variant="danger" className="auth-alert" role="alert">
                     {error}
                   </Alert>
                 )}
 
-                <form className="login-form" onSubmit={handleSubmit} noValidate>
-                  <div className="login-input-group">
-                    <Icon name="eye" size={16} className="login-input-icon" />
+                <form className="auth-form" onSubmit={handleSubmit} noValidate>
+                  {/* New Password */}
+                  <div className="auth-input-group">
+                    <Icon name="eye" size={16} className="auth-input-icon" />
                     <input
                       type={showPassword ? 'text' : 'password'}
-                      placeholder="New password (min 8 characters)"
+                      placeholder={t('auth.newPasswordPlaceholder')}
                       value={password}
                       onChange={(e) => {
                         setPassword(e.target.value);
                         if (error) setError('');
                       }}
-                      className="login-input"
+                      className="auth-input"
                       autoComplete="new-password"
                       disabled={loading}
                     />
                     <button
                       type="button"
-                      className="login-password-toggle"
+                      className="auth-password-toggle"
                       onClick={() => setShowPassword((v) => !v)}
                       disabled={loading}
                     >
                       <Icon name={showPassword ? 'eye-off' : 'eye'} size={16} />
                     </button>
+
+                    {/* Strength Meter */}
+                    {password && (
+                      <div style={{ marginTop: 6 }}>
+                        <div className="auth-strength-meter">
+                          {[1, 2, 3, 4, 5].map((i) => (
+                            <div
+                              key={i}
+                              className={`auth-strength-bar ${i <= strength.score ? 'active' : ''} ${i <= strength.score ? strength.className : ''}`}
+                            />
+                          ))}
+                        </div>
+                        <span className={`auth-strength-label ${strength.className}`}>{strength.label}</span>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="login-input-group">
-                    <Icon name="eye" size={16} className="login-input-icon" />
+                  {/* Confirm Password */}
+                  <div className="auth-input-group">
+                    <Icon name="check" size={16} className="auth-input-icon" />
                     <input
                       type={showConfirm ? 'text' : 'password'}
-                      placeholder="Confirm new password"
+                      placeholder={t('auth.confirmPasswordPlaceholder')}
                       value={confirm}
                       onChange={(e) => {
                         setConfirm(e.target.value);
                         if (error) setError('');
                       }}
-                      className="login-input"
+                      className="auth-input"
                       autoComplete="new-password"
                       disabled={loading}
                     />
                     <button
                       type="button"
-                      className="login-password-toggle"
+                      className="auth-password-toggle"
                       onClick={() => setShowConfirm((v) => !v)}
                       disabled={loading}
                     >
@@ -228,18 +252,36 @@ export default function ResetPassword() {
                     </button>
                   </div>
 
-                  <Button type="submit" className="login-submit login-submit--glow" loading={loading} disabled={loading}>
+                  <Button
+                    type="submit"
+                    className="auth-submit auth-submit--glow"
+                    loading={loading}
+                    disabled={loading}
+                  >
                     {t('auth.resetPassword')}
                   </Button>
                 </form>
 
-                <div className="login-footer">
-                  <Link to="/login" className="login-link">
+                <div className="auth-footer">
+                  <Link to="/login" className="auth-link">
                     {t('auth.backToSignIn')}
                   </Link>
                 </div>
               </>
             )}
+
+            {/* Security */}
+            <div className="auth-security">
+              <span className="auth-security-item">
+                <Icon name="eye" size={12} /> {t('auth.sslSecured')}
+              </span>
+              <span className="auth-security-item">
+                <Icon name="check" size={12} /> {t('auth.enterpriseSecurity')}
+              </span>
+              <span className="auth-security-item">
+                <Icon name="globe" size={12} /> {t('auth.cloudPowered')}
+              </span>
+            </div>
           </div>
         </div>
       </div>

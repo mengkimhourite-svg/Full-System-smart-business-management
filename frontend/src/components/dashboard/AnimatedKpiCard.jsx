@@ -1,6 +1,7 @@
 import React, { memo, useMemo, useEffect, useState, useRef, useCallback } from 'react';
 import { motion, useInView } from 'framer-motion';
 import Icon from '../common/Icon.jsx';
+import { useChartTheme } from '../../hooks/useChartTheme.js';
 
 function parseNumericValue(value) {
   if (typeof value === 'number') return { prefix: '', num: value, suffix: '' };
@@ -68,7 +69,6 @@ const COLOR_MAP = {
   },
 };
 
-// Mini sparkline component
 const MiniSparkline = memo(function MiniSparkline({ data = [], color = '#3b82f6', width = 60, height = 24 }) {
   if (!data.length) return null;
 
@@ -152,6 +152,7 @@ const AnimatedKpiCard = memo(function AnimatedKpiCard({
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-40px' });
   const c = COLOR_MAP[color] || COLOR_MAP.blue;
+  const theme = useChartTheme();
 
   const { prefix, num, suffix } = useMemo(() => parseNumericValue(value), [value]);
 
@@ -171,10 +172,8 @@ const AnimatedKpiCard = memo(function AnimatedKpiCard({
     neutral: 'bg-slate-500/10',
   };
 
-  // Generate default sparkline data if not provided
   const defaultSparkline = useMemo(() => {
     if (sparklineData) return sparklineData;
-    // Generate a realistic-looking trend
     const base = num || 100;
     return Array.from({ length: 12 }, (_, i) => {
       const trend = 1 + (i * 0.05);
@@ -183,7 +182,6 @@ const AnimatedKpiCard = memo(function AnimatedKpiCard({
     });
   }, [num, sparklineData]);
 
-  // Calculate comparison percentage
   const comparisonPercent = useMemo(() => {
     if (comparison !== undefined) return comparison;
     if (previousValue && num) {
@@ -199,8 +197,8 @@ const AnimatedKpiCard = memo(function AnimatedKpiCard({
       animate={inView ? { opacity: 1, y: 0, scale: 1 } : {}}
       transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -4, transition: { duration: 0.2 } }}
-      className="group relative overflow-hidden rounded-2xl border border-white/[0.06] bg-white/[0.03] backdrop-blur-xl p-5 cursor-default shadow-card hover:shadow-card-hover transition-all duration-300"
-      style={{ willChange: 'transform' }}
+      className="group relative overflow-hidden rounded-2xl backdrop-blur-xl p-5 cursor-default shadow-card hover:shadow-card-hover transition-all duration-300"
+      style={{ background: 'var(--dash-glass-bg)', border: '1px solid var(--dash-glass-border)', willChange: 'transform' }}
     >
       {/* Mouse-following glow */}
       <div
@@ -209,22 +207,22 @@ const AnimatedKpiCard = memo(function AnimatedKpiCard({
       />
 
       {/* Top edge highlight */}
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-px" style={{ background: 'linear-gradient(to right, transparent, var(--dash-glass-highlight), transparent)', opacity: theme.isDark ? 1 : 0.5 }} />
 
       <div className="relative flex items-start justify-between gap-3 mb-4">
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-medium text-slate-400 truncate mb-1">{label}</p>
-          <div className="text-[26px] font-bold text-white tracking-tight leading-none">
+          <p className={`text-[13px] font-medium truncate mb-1 ${theme.textSecondary}`}>{label}</p>
+          <div className={`text-[26px] font-bold tracking-tight leading-none ${theme.textPrimary}`}>
             <AnimatedCounter target={num} prefix={prefix} suffix={suffix} />
           </div>
         </div>
         <div className={`flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br ${c.gradient} flex items-center justify-center shadow-lg`}>
-          <Icon name={icon} size={20} className="text-white" />
+          <Icon name={icon} size={20} style={{ color: 'var(--color-text-inverse)' }} />
         </div>
       </div>
 
       {/* Sparkline and trend section */}
-      <div className="relative flex items-center justify-between gap-2 pt-3 border-t border-white/[0.06]">
+      <div className="relative flex items-center justify-between gap-2 pt-3" style={{ borderTop: '1px solid var(--dash-glass-border)' }}>
         <div className="flex items-center gap-2">
           {trend && (
             <span className={`inline-flex items-center gap-1 text-[12px] font-semibold px-2 py-0.5 rounded-full ${trendColors[trendVariant] || trendColors.neutral} ${trendBg[trendVariant] || trendBg.neutral}`}>
@@ -233,7 +231,7 @@ const AnimatedKpiCard = memo(function AnimatedKpiCard({
               {trend}
             </span>
           )}
-          {hint && <span className="text-[12px] text-slate-500">{hint}</span>}
+          {hint && <span className={`text-[12px] ${theme.textMuted}`}>{hint}</span>}
         </div>
 
         {/* Mini sparkline */}

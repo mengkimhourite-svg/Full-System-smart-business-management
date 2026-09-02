@@ -9,6 +9,7 @@ import Pagination from '../../components/business/Pagination.jsx';
 import ActionButtons from '../../components/common/actions/ActionButtons.jsx';
 import { useTranslation } from 'react-i18next';
 import { useAsync } from '../../hooks/useAsync.js';
+import { useChartTheme } from '../../hooks/useChartTheme.js';
 import { getRecommendations } from '../../services/aiApi.js';
 import { formatDate } from '../../utils/format.js';
 
@@ -21,12 +22,12 @@ const priorityConfig = {
 };
 
 const categoryConfig = {
-  Inventory: { icon: 'inventory', color: '#3b82f6' },
-  Sales: { icon: 'sales', color: '#22c55e' },
-  Marketing: { icon: 'customers', color: '#a855f7' },
-  Customers: { icon: 'customers', color: '#f59e0b' },
-  Finance: { icon: 'reports', color: '#06b6d4' },
-  Purchasing: { icon: 'products', color: '#f97316' },
+  Inventory: { icon: 'inventory', color: 'var(--color-info)' },
+  Sales: { icon: 'sales', color: 'var(--color-success)' },
+  Marketing: { icon: 'customers', color: 'var(--color-secondary)' },
+  Customers: { icon: 'customers', color: 'var(--color-warning)' },
+  Finance: { icon: 'reports', color: 'var(--color-info)' },
+  Purchasing: { icon: 'products', color: 'var(--color-warning)' },
 };
 
 const statusConfig = {
@@ -41,6 +42,7 @@ function formatRecommendationId(id) {
 
 export default function Recommendations() {
   const { t } = useTranslation();
+  const theme = useChartTheme();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [priority, setPriority] = useState('');
@@ -133,7 +135,7 @@ export default function Recommendations() {
       sortable: true,
       className: 'text-center',
       render: (v) => {
-        const config = categoryConfig[v] || { icon: 'reports', color: '#6b7280' };
+        const config = categoryConfig[v] || { icon: 'reports', color: 'var(--color-text-muted)' };
         return (
           <div className="rec-category">
             <Icon name={config.icon} size={14} style={{ color: config.color }} />
@@ -163,7 +165,7 @@ export default function Recommendations() {
       className: 'text-center',
       render: (v) => {
         const score = v || 0;
-        const color = score >= 80 ? '#22c55e' : score >= 60 ? '#f59e0b' : '#6b7280';
+        const color = score >= 80 ? theme.status.success : score >= 60 ? theme.status.warning : 'var(--color-text-muted)';
         return (
           <div className="impact-score-cell">
             <div className="impact-score-bar">
@@ -447,7 +449,7 @@ export default function Recommendations() {
         </div>
         <div className="insights-grid">
           <div className="insight-card">
-            <div className="insight-icon" style={{ backgroundColor: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6' }}>
+            <div className="insight-icon" style={{ backgroundColor: 'var(--color-primary-muted)', color: 'var(--color-primary)' }}>
               <Icon name="inventory" size={20} />
             </div>
             <div className="insight-content">
@@ -456,7 +458,7 @@ export default function Recommendations() {
             </div>
           </div>
           <div className="insight-card">
-            <div className="insight-icon" style={{ backgroundColor: 'rgba(34, 197, 94, 0.1)', color: '#22c55e' }}>
+            <div className="insight-icon" style={{ backgroundColor: 'var(--color-success-muted)', color: 'var(--color-success)' }}>
               <Icon name="sales" size={20} />
             </div>
             <div className="insight-content">
@@ -465,7 +467,7 @@ export default function Recommendations() {
             </div>
           </div>
           <div className="insight-card">
-            <div className="insight-icon" style={{ backgroundColor: 'rgba(168, 85, 247, 0.1)', color: '#a855f7' }}>
+            <div className="insight-icon" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary)' }}>
               <Icon name="customers" size={20} />
             </div>
             <div className="insight-content">
@@ -474,7 +476,7 @@ export default function Recommendations() {
             </div>
           </div>
           <div className="insight-card">
-            <div className="insight-icon" style={{ backgroundColor: 'rgba(6, 182, 212, 0.1)', color: '#06b6d4' }}>
+            <div className="insight-icon" style={{ backgroundColor: 'var(--color-info-muted)', color: 'var(--color-info)' }}>
               <Icon name="reports" size={20} />
             </div>
             <div className="insight-content">

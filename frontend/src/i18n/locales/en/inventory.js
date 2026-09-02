@@ -52,6 +52,11 @@
   items: 'items',
   rowsPerPage: 'Rows per page',
   reset: 'Reset',
+  addProduct: 'Add Product',
+  failedToLoad: 'Failed to Load Inventory',
+  failedToLoadDesc: 'Unable to load inventory data. Please check your connection and try again.',
+  loadingInventory: 'Loading inventory…',
+  retry: 'Retry',
   columns: {
     id: 'ID',
     product: 'Product Name',

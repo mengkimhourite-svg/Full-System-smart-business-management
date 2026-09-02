@@ -10,18 +10,19 @@ import Icon from '../../components/common/Icon.jsx';
 import Pagination from '../../components/business/Pagination.jsx';
 import ActionButtons from '../../components/common/actions/ActionButtons.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
+import { useChartTheme } from '../../hooks/useChartTheme.js';
 import { getAIInsights } from '../../services/aiApi.js';
 import { formatCurrency, formatDate } from '../../utils/format.js';
 
 const PAGE_SIZE = 10;
 
 const categoryColors = {
-  Sales: '#6366f1',
-  Customers: '#22c55e',
-  Inventory: '#f59e0b',
-  Finance: '#06b6d4',
-  Marketing: '#a855f7',
-  Operations: '#f97316',
+  Sales: 'var(--color-info)',
+  Customers: 'var(--color-success)',
+  Inventory: 'var(--color-warning)',
+  Finance: 'var(--color-info)',
+  Marketing: 'var(--color-secondary)',
+  Operations: 'var(--color-warning)',
 };
 
 const priorityConfig = {
@@ -121,6 +122,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 };
 
 export default function AIInsights() {
+  const theme = useChartTheme();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
@@ -199,7 +201,7 @@ export default function AIInsights() {
     { key: 'confidence', header: 'Confidence', sortable: true, className: 'text-center', render: (v) => (
       <div className="insight-confidence-cell">
         <div className="insight-confidence-bar">
-          <div className="insight-confidence-fill" style={{ width: `${v}%`, backgroundColor: v >= 90 ? '#22c55e' : v >= 75 ? '#f59e0b' : '#6b7280' }} />
+          <div className="insight-confidence-fill" style={{ width: `${v}%`, backgroundColor: v >= 90 ? 'var(--color-success)' : v >= 75 ? 'var(--color-warning)' : 'var(--color-muted)' }} />
         </div>
         <span className="insight-confidence-value">{v}%</span>
       </div>
@@ -210,7 +212,7 @@ export default function AIInsights() {
     )},
   ];
 
-  const PIE_COLORS = ['#6366f1', '#22c55e', '#f59e0b', '#ef4444'];
+  const PIE_COLORS = [theme.series.customers, theme.status.success, theme.status.warning, theme.status.danger];
 
   return (
     <div className="ai-insights-page">
@@ -266,9 +268,9 @@ export default function AIInsights() {
                         <stop offset="95%" stopColor="#a855f7" stopOpacity={0}/>
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                    <XAxis dataKey="name" stroke="#6b7280" fontSize={12} />
-                    <YAxis stroke="#6b7280" fontSize={12} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                    <XAxis dataKey="name" stroke={theme.tick} fontSize={12} />
+                    <YAxis stroke={theme.tick} fontSize={12} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
                     <Tooltip content={<CustomTooltip />} />
                     <Legend />
                     <Area type="monotone" dataKey="actual" stroke="#6366f1" fillOpacity={1} fill="url(#colorActual)" name="Actual" />
@@ -287,9 +289,9 @@ export default function AIInsights() {
               <div className="ai-insights-chart-container">
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={salesForecast.labels?.map((l, i) => ({ name: l, predicted: salesForecast.predicted?.[i], confidence: salesForecast.confidence?.[i] })) || []}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                    <XAxis dataKey="name" stroke="#6b7280" fontSize={12} />
-                    <YAxis stroke="#6b7280" fontSize={12} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                    <XAxis dataKey="name" stroke={theme.tick} fontSize={12} />
+                    <YAxis stroke={theme.tick} fontSize={12} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
                     <Tooltip content={<CustomTooltip />} />
                     <Legend />
                     <Bar dataKey="predicted" fill="#22c55e" name="Predicted Revenue" radius={[4, 4, 0, 0]} />
@@ -307,9 +309,9 @@ export default function AIInsights() {
               <div className="ai-insights-chart-container">
                 <ResponsiveContainer width="100%" height={300}>
                   <LineChart data={customerGrowth.labels?.map((l, i) => ({ name: l, newCustomers: customerGrowth.newCustomers?.[i], churned: customerGrowth.churned?.[i] })) || []}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                    <XAxis dataKey="name" stroke="#6b7280" fontSize={12} />
-                    <YAxis stroke="#6b7280" fontSize={12} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                    <XAxis dataKey="name" stroke={theme.tick} fontSize={12} />
+                    <YAxis stroke={theme.tick} fontSize={12} />
                     <Tooltip content={<CustomTooltip />} />
                     <Legend />
                     <Line type="monotone" dataKey="newCustomers" stroke="#22c55e" strokeWidth={2} dot={{ r: 4 }} name="New Customers" />
@@ -328,9 +330,9 @@ export default function AIInsights() {
               <div className="ai-insights-chart-container">
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={productPerformance} layout="vertical">
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                    <XAxis type="number" stroke="#6b7280" fontSize={12} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
-                    <YAxis type="category" dataKey="name" stroke="#6b7280" fontSize={11} width={120} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                    <XAxis type="number" stroke={theme.tick} fontSize={12} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
+                    <YAxis type="category" dataKey="name" stroke={theme.tick} fontSize={11} width={120} />
                     <Tooltip content={<CustomTooltip />} />
                     <Bar dataKey="revenue" fill="#6366f1" name="Revenue" radius={[0, 4, 4, 0]} />
                   </BarChart>
@@ -427,7 +429,7 @@ export default function AIInsights() {
             <h3 className="ai-insights-section-title">{t('ai.aiAnalysisSummary')}</h3>
             <div className="ai-insights-analysis-grid">
               <div className="ai-insights-analysis-card">
-                <div className="ai-insights-analysis-icon" style={{ backgroundColor: 'rgba(99, 102, 241, 0.1)', color: '#6366f1' }}>
+                <div className="ai-insights-analysis-icon" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary)' }}>
                   <Icon name="sales" size={20} />
                 </div>
                 <div className="ai-insights-analysis-content">
@@ -436,7 +438,7 @@ export default function AIInsights() {
                 </div>
               </div>
               <div className="ai-insights-analysis-card">
-                <div className="ai-insights-analysis-icon" style={{ backgroundColor: 'rgba(34, 197, 94, 0.1)', color: '#22c55e' }}>
+                <div className="ai-insights-analysis-icon" style={{ backgroundColor: 'var(--color-success-soft)', color: 'var(--color-success)' }}>
                   <Icon name="customers" size={20} />
                 </div>
                 <div className="ai-insights-analysis-content">
@@ -445,7 +447,7 @@ export default function AIInsights() {
                 </div>
               </div>
               <div className="ai-insights-analysis-card">
-                <div className="ai-insights-analysis-icon" style={{ backgroundColor: 'rgba(245, 158, 11, 0.1)', color: '#f59e0b' }}>
+                <div className="ai-insights-analysis-icon" style={{ backgroundColor: 'var(--color-warning-soft)', color: 'var(--color-warning)' }}>
                   <Icon name="inventory" size={20} />
                 </div>
                 <div className="ai-insights-analysis-content">
@@ -454,7 +456,7 @@ export default function AIInsights() {
                 </div>
               </div>
               <div className="ai-insights-analysis-card">
-                <div className="ai-insights-analysis-icon" style={{ backgroundColor: 'rgba(6, 182, 212, 0.1)', color: '#06b6d4' }}>
+                <div className="ai-insights-analysis-icon" style={{ backgroundColor: 'var(--color-info-soft)', color: 'var(--color-info)' }}>
                   <Icon name="reports" size={20} />
                 </div>
                 <div className="ai-insights-analysis-content">

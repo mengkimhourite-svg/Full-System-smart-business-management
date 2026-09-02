@@ -2,6 +2,7 @@ import React, { memo, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Icon from '../common/Icon.jsx';
+import { useChartTheme } from '../../hooks/useChartTheme.js';
 
 const RANK_STYLES = [
   { color: 'text-amber-400', bg: 'bg-amber-400/10', border: 'border-amber-400/20', medal: '🥇' },
@@ -11,6 +12,7 @@ const RANK_STYLES = [
 
 const TopProductsList = memo(function TopProductsList({ products = [] }) {
   const { t } = useTranslation();
+  const theme = useChartTheme();
   const maxRevenue = useMemo(() => Math.max(1, ...products.map((p) => p.revenue || 0)), [products]);
 
   return (
@@ -18,17 +20,18 @@ const TopProductsList = memo(function TopProductsList({ products = [] }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-2xl border border-white/[0.06] bg-white/[0.03] backdrop-blur-xl p-6 overflow-hidden relative h-full shadow-card"
+      className="rounded-2xl backdrop-blur-xl p-6 overflow-hidden relative h-full shadow-card"
+      style={{ background: 'var(--dash-glass-bg)', border: '1px solid var(--dash-glass-border)' }}
     >
       <div className="absolute inset-0 bg-gradient-to-br from-amber-500/[0.02] to-transparent pointer-events-none" />
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-px" style={{ background: 'linear-gradient(to right, transparent, var(--dash-glass-highlight), transparent)', opacity: theme.isDark ? 1 : 0.5 }} />
 
       <div className="relative">
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h3 className="text-[15px] font-semibold text-white mb-0.5">{t('dashboard.topProducts.title')}</h3>
-            <p className="text-[12px] text-slate-400">{t('dashboard.topProducts.description')}</p>
+            <h3 className={`text-[15px] font-semibold mb-0.5 ${theme.textPrimary}`}>{t('dashboard.topProducts.title')}</h3>
+            <p className={`text-[12px] ${theme.textSecondary}`}>{t('dashboard.topProducts.description')}</p>
           </div>
           <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center">
             <Icon name="products" size={16} className="text-amber-400" />
@@ -37,11 +40,11 @@ const TopProductsList = memo(function TopProductsList({ products = [] }) {
 
         {products.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
-            <div className="w-12 h-12 rounded-xl bg-white/[0.05] flex items-center justify-center mb-3">
-              <Icon name="products" size={24} className="text-slate-500" />
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-3" style={{ background: 'var(--dash-icon-bg)' }}>
+              <Icon name="products" size={24} className={theme.textMuted} />
             </div>
-            <p className="text-[13px] text-slate-400">{t('dashboard.topProducts.emptyTitle')}</p>
-            <p className="text-[11px] text-slate-500 mt-1">{t('dashboard.topProducts.emptyDesc')}</p>
+            <p className={`text-[13px] ${theme.textSecondary}`}>{t('dashboard.topProducts.emptyTitle')}</p>
+            <p className={`text-[11px] mt-1 ${theme.textMuted}`}>{t('dashboard.topProducts.emptyDesc')}</p>
           </div>
         ) : (
           <div className="space-y-1">
@@ -54,28 +57,31 @@ const TopProductsList = memo(function TopProductsList({ products = [] }) {
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.3, delay: i * 0.05 }}
-                  className="group/product p-3 rounded-xl hover:bg-white/[0.03] transition-all duration-200"
+                  className={`group/product p-3 rounded-xl transition-all duration-200 ${theme.hoverBg}`}
                 >
                   <div className="flex items-center gap-3 mb-2">
                     {/* Rank badge */}
-                    <div className={`
-                      w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-bold
-                      ${rankStyle ? `${rankStyle.color} ${rankStyle.bg} border ${rankStyle.border}` : 'text-slate-500 bg-white/[0.05] border border-white/[0.06]'}
-                    `}>
+                    <div
+                      className={`
+                        w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-bold
+                        ${rankStyle ? `${rankStyle.color} ${rankStyle.bg} border ${rankStyle.border}` : `${theme.textMuted}`}
+                      `}
+                      style={rankStyle ? {} : { background: 'var(--dash-icon-bg)', border: '1px solid var(--dash-glass-border)' }}
+                    >
                       {rankStyle ? rankStyle.medal : i + 1}
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-medium text-white truncate group-hover/product:text-blue-400 transition-colors">
+                      <p className={`text-[13px] font-medium truncate group-hover/product:text-blue-400 transition-colors ${theme.textPrimary}`}>
                         {product.name}
                       </p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className={`text-[11px] ${theme.textMuted}`}>
                         {product.sku} · {product.sold} sold
                       </p>
                     </div>
 
                     <div className="text-right flex-shrink-0">
-                      <p className="text-[13px] font-semibold text-white">${product.revenue?.toLocaleString()}</p>
+                      <p className={`text-[13px] font-semibold ${theme.textPrimary}`}>${product.revenue?.toLocaleString()}</p>
                       {product.growth !== undefined && (
                         <p className={`text-[10px] font-medium ${product.growth >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                           {product.growth >= 0 ? '+' : ''}{product.growth}%
@@ -85,7 +91,7 @@ const TopProductsList = memo(function TopProductsList({ products = [] }) {
                   </div>
 
                   {/* Progress bar */}
-                  <div className="ml-10 h-1.5 rounded-full bg-white/[0.05] overflow-hidden">
+                  <div className="ml-10 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--dash-progress-bg)' }}>
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${pct}%` }}
@@ -101,7 +107,7 @@ const TopProductsList = memo(function TopProductsList({ products = [] }) {
 
         {/* View all link */}
         {products.length > 5 && (
-          <div className="mt-4 pt-3 border-t border-white/[0.04]">
+          <div className="mt-4 pt-3" style={{ borderTop: '1px solid var(--dash-glass-border)' }}>
             <button className="w-full text-center text-[12px] font-medium text-amber-400 hover:text-amber-300 transition-colors">
               View all {products.length} products →
             </button>

@@ -13,6 +13,7 @@ import Icon from '../../components/common/Icon.jsx';
 import Loading from '../../components/common/Loading.jsx';
 import Pagination from '../../components/business/Pagination.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
+import { useChartTheme } from '../../hooks/useChartTheme.js';
 import { getInventoryForecastFull } from '../../services/aiApi.js';
 import { formatCurrency, formatDate } from '../../utils/format.js';
 
@@ -27,10 +28,10 @@ const TABS = [
 ];
 
 const riskConfig = {
-  critical: { variant: 'danger', label: 'Critical', color: '#ef4444' },
-  high: { variant: 'warning', label: 'High', color: '#f59e0b' },
-  medium: { variant: 'info', label: 'Medium', color: '#06b6d4' },
-  low: { variant: 'success', label: 'Low', color: '#22c55e' },
+  critical: { variant: 'danger', label: 'Critical', color: 'var(--color-danger)' },
+  high: { variant: 'warning', label: 'High', color: 'var(--color-warning)' },
+  medium: { variant: 'info', label: 'Medium', color: 'var(--color-info)' },
+  low: { variant: 'success', label: 'Low', color: 'var(--color-success)' },
 };
 
 const statusConfig = {
@@ -89,7 +90,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 };
 
 function ConfidenceBar({ value }) {
-  const color = value >= 85 ? '#22c55e' : value >= 70 ? '#f59e0b' : value >= 50 ? '#06b6d4' : '#ef4444';
+  const color = value >= 85 ? 'var(--color-success)' : value >= 70 ? 'var(--color-warning)' : value >= 50 ? 'var(--color-info)' : 'var(--color-danger)';
   return (
     <div className="if-confidence-cell">
       <div className="if-confidence-bar">
@@ -102,7 +103,7 @@ function ConfidenceBar({ value }) {
 
 function DaysBar({ days, maxDays = 90 }) {
   const pct = Math.min((days / maxDays) * 100, 100);
-  const color = days <= 7 ? '#ef4444' : days <= 14 ? '#f59e0b' : days <= 30 ? '#06b6d4' : '#22c55e';
+  const color = days <= 7 ? 'var(--color-danger)' : days <= 14 ? 'var(--color-warning)' : days <= 30 ? 'var(--color-info)' : 'var(--color-success)';
   return (
     <div className="if-days-cell">
       <div className="if-days-bar">
@@ -133,6 +134,7 @@ function AIInsightCard({ icon, title, text, color }) {
 }
 
 export default function InventoryForecast() {
+  const theme = useChartTheme();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
@@ -373,14 +375,14 @@ export default function InventoryForecast() {
                   title={t('ai.invForecast.lowStockItems')}
                   value={kpis.lowStockItems || 0}
                   icon="refresh"
-                  color={kpis.lowStockItems > 0 ? '#f59e0b' : '#22c55e'}
+                  color={kpis.lowStockItems > 0 ? theme.status.warning : theme.status.success}
                   subtitle={t('ai.invForecast.needAttention')}
                 />
                 <KPICard
                   title={t('ai.invForecast.predictedStockOuts')}
                   value={kpis.predictedStockOuts || 0}
                   icon="sales"
-                  color={kpis.predictedStockOuts > 0 ? '#ef4444' : '#22c55e'}
+                  color={kpis.predictedStockOuts > 0 ? theme.status.danger : theme.status.success}
                   subtitle={`${horizon}-day horizon`}
                 />
                 <KPICard
@@ -420,9 +422,9 @@ export default function InventoryForecast() {
                             <stop offset="95%" stopColor="#ef4444" stopOpacity={0}/>
                           </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                        <XAxis dataKey="name" stroke="#64748b" fontSize={11} />
-                        <YAxis stroke="#64748b" fontSize={11} />
+                        <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                        <XAxis dataKey="name" stroke={theme.tick} fontSize={11} />
+                        <YAxis stroke={theme.tick} fontSize={11} />
                         <Tooltip content={<CustomTooltip />} />
                         <Legend />
                         <Area type="monotone" dataKey="stockIn" stroke="#22c55e" fillOpacity={1} fill="url(#ifColorIn)" name="Stock In" strokeWidth={2} />
@@ -459,7 +461,7 @@ export default function InventoryForecast() {
                         <Legend
                           verticalAlign="bottom"
                           height={36}
-                          formatter={(value) => <span style={{ color: 'rgba(255,255,255,0.7)' }}>{value}</span>}
+                          formatter={(value) => <span style={{ color: 'var(--color-text-secondary)' }}>{value}</span>}
                         />
                       </PieChart>
                     </ResponsiveContainer>
@@ -475,9 +477,9 @@ export default function InventoryForecast() {
                   <div className="if-chart-container">
                     <ResponsiveContainer width="100%" height={300}>
                       <BarChart data={consumptionChart} layout="vertical">
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                        <XAxis type="number" stroke="#64748b" fontSize={11} />
-                        <YAxis type="category" dataKey="name" stroke="#64748b" fontSize={11} width={100} />
+                        <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                        <XAxis type="number" stroke={theme.tick} fontSize={11} />
+                        <YAxis type="category" dataKey="name" stroke={theme.tick} fontSize={11} width={100} />
                         <Tooltip content={<CustomTooltip />} />
                         <Legend />
                         <Bar dataKey="consumed" fill="#ef4444" name="Consumed" radius={[0, 4, 4, 0]} />
@@ -496,9 +498,9 @@ export default function InventoryForecast() {
                   <div className="if-chart-container">
                     <ResponsiveContainer width="100%" height={300}>
                       <BarChart data={categoryDistribution}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                        <XAxis dataKey="category" stroke="#64748b" fontSize={11} angle={-45} textAnchor="end" height={80} />
-                        <YAxis stroke="#64748b" fontSize={11} />
+                        <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                        <XAxis dataKey="category" stroke={theme.tick} fontSize={11} angle={-45} textAnchor="end" height={80} />
+                        <YAxis stroke={theme.tick} fontSize={11} />
                         <Tooltip content={<CustomTooltip />} />
                         <Legend />
                         <Bar dataKey="totalStock" fill="#6366f1" name="Total Stock" radius={[4, 4, 0, 0]} />
@@ -579,9 +581,9 @@ export default function InventoryForecast() {
                   <div className="if-chart-container">
                     <ResponsiveContainer width="100%" height={300}>
                       <BarChart data={riskTrendChart}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                        <XAxis dataKey="category" stroke="#64748b" fontSize={11} />
-                        <YAxis stroke="#64748b" fontSize={11} />
+                        <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                        <XAxis dataKey="category" stroke={theme.tick} fontSize={11} />
+                        <YAxis stroke={theme.tick} fontSize={11} />
                         <Tooltip content={<CustomTooltip />} />
                         <Legend />
                         <Bar dataKey="critical" stackId="a" fill="#ef4444" name="Critical" radius={[0, 0, 0, 0]} />
@@ -625,7 +627,7 @@ export default function InventoryForecast() {
                           </div>
                           <div className="if-reorder-stat">
                             <span className="if-reorder-stat-label">Days Left</span>
-                            <span className="if-reorder-stat-value" style={{ color: item.daysRemaining <= 7 ? '#ef4444' : '#f59e0b' }}>{item.daysRemaining}d</span>
+                            <span className="if-reorder-stat-value" style={{ color: item.daysRemaining <= 7 ? 'var(--color-danger)' : 'var(--color-warning)' }}>{item.daysRemaining}d</span>
                           </div>
                         </div>
                       </motion.div>
@@ -647,9 +649,9 @@ export default function InventoryForecast() {
                 <div className="if-chart-container">
                   <ResponsiveContainer width="100%" height={350}>
                     <BarChart data={consumptionChart}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                      <XAxis dataKey="name" stroke="#64748b" fontSize={10} angle={-45} textAnchor="end" height={80} />
-                      <YAxis stroke="#64748b" fontSize={11} />
+                      <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                      <XAxis dataKey="name" stroke={theme.tick} fontSize={10} angle={-45} textAnchor="end" height={80} />
+                      <YAxis stroke={theme.tick} fontSize={11} />
                       <Tooltip content={<CustomTooltip />} />
                       <Legend />
                       <Bar dataKey="consumed" fill="#ef4444" name="Consumed" radius={[4, 4, 0, 0]} />
@@ -686,7 +688,7 @@ export default function InventoryForecast() {
                         <div className="if-demand-table-cell text-right if-demand-consumed">{item.consumed}</div>
                         <div className="if-demand-table-cell text-right if-demand-purchased">{item.purchased}</div>
                         <div className="if-demand-table-cell text-right">
-                          <span style={{ color: item.purchased >= item.consumed ? '#22c55e' : '#ef4444', fontWeight: 600 }}>
+                          <span style={{ color: item.purchased >= item.consumed ? 'var(--color-success)' : 'var(--color-danger)', fontWeight: 600 }}>
                             {item.purchased - item.consumed >= 0 ? '+' : ''}{item.purchased - item.consumed}
                           </span>
                         </div>
@@ -709,9 +711,9 @@ export default function InventoryForecast() {
                 <div className="if-chart-container">
                   <ResponsiveContainer width="100%" height={350}>
                     <BarChart data={safetyStock}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                      <XAxis dataKey="product" stroke="#64748b" fontSize={10} angle={-45} textAnchor="end" height={80} />
-                      <YAxis stroke="#64748b" fontSize={11} />
+                      <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                      <XAxis dataKey="product" stroke={theme.tick} fontSize={10} angle={-45} textAnchor="end" height={80} />
+                      <YAxis stroke={theme.tick} fontSize={11} />
                       <Tooltip content={<CustomTooltip />} />
                       <Legend />
                       <Bar dataKey="currentStock" fill="#6366f1" name="Current Stock" radius={[4, 4, 0, 0]} />
@@ -752,9 +754,9 @@ export default function InventoryForecast() {
                         <div className="if-safety-table-cell if-safety-sku">{item.sku}</div>
                         <div className="if-safety-table-cell text-right">{item.currentStock}</div>
                         <div className="if-safety-table-cell text-right">{item.avgDailyOutflow}</div>
-                        <div className="if-safety-table-cell text-right" style={{ color: '#ef4444', fontWeight: 600 }}>{item.safety7Days}</div>
-                        <div className="if-safety-table-cell text-right" style={{ color: '#f59e0b', fontWeight: 600 }}>{item.safety14Days}</div>
-                        <div className="if-safety-table-cell text-right" style={{ color: '#06b6d4', fontWeight: 600 }}>{item.safety30Days}</div>
+                        <div className="if-safety-table-cell text-right" style={{ color: 'var(--color-danger)', fontWeight: 600 }}>{item.safety7Days}</div>
+                        <div className="if-safety-table-cell text-right" style={{ color: 'var(--color-warning)', fontWeight: 600 }}>{item.safety14Days}</div>
+                        <div className="if-safety-table-cell text-right" style={{ color: 'var(--color-info)', fontWeight: 600 }}>{item.safety30Days}</div>
                         <div className="if-safety-table-cell text-center">
                           {item.isBelowSafety ? (
                             <Badge variant="danger">Yes</Badge>

@@ -2,19 +2,20 @@ import React, { memo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Icon from '../common/Icon.jsx';
+import { useChartTheme } from '../../hooks/useChartTheme.js';
 
 const RADIUS = 54;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-function HealthRing({ score = 75 }) {
+function HealthRing({ score = 75, theme }) {
   const offset = CIRCUMFERENCE - (score / 100) * CIRCUMFERENCE;
-  const color = score >= 80 ? '#22c55e' : score >= 50 ? '#f59e0b' : '#ef4444';
-  const glowColor = score >= 80 ? 'rgba(34,197,94,0.3)' : score >= 50 ? 'rgba(245,158,11,0.3)' : 'rgba(239,68,68,0.3)';
+  const color = score >= 80 ? theme.status.success : score >= 50 ? theme.status.warning : theme.status.danger;
+  const glowColor = score >= 80 ? theme.status.successGlow : score >= 50 ? theme.status.warningGlow : theme.status.dangerGlow;
 
   return (
     <div className="relative flex items-center justify-center">
       <svg width="130" height="130" viewBox="0 0 130 130">
-        <circle cx="65" cy="65" r={RADIUS} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="8" />
+        <circle cx="65" cy="65" r={RADIUS} fill="none" stroke="var(--dash-glass-border)" strokeWidth="8" />
         <motion.circle
           cx="65" cy="65" r={RADIUS}
           fill="none"
@@ -29,20 +30,20 @@ function HealthRing({ score = 75 }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[28px] font-bold text-white leading-none">{score}</span>
-        <span className="text-[10px] text-slate-400 mt-0.5">/ 100</span>
+        <span className={`text-[28px] font-bold leading-none ${theme.textPrimary}`}>{score}</span>
+        <span className={`text-[10px] mt-0.5 ${theme.textSecondary}`}>/ 100</span>
       </div>
     </div>
   );
 }
 
-function ConfidenceBar({ confidence = 0, label = '' }) {
-  const color = confidence >= 80 ? '#22c55e' : confidence >= 60 ? '#f59e0b' : '#ef4444';
+function ConfidenceBar({ confidence = 0, label = '', theme }) {
+  const color = confidence >= 80 ? theme.status.success : confidence >= 60 ? theme.status.warning : theme.status.danger;
 
   return (
     <div className="flex items-center gap-3">
-      <span className="text-[11px] text-slate-400 w-20 truncate">{label}</span>
-      <div className="flex-1 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+      <span className={`text-[11px] w-20 truncate ${theme.textSecondary}`}>{label}</span>
+      <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--dash-progress-bg)' }}>
         <motion.div
           initial={{ width: 0 }}
           animate={{ width: `${confidence}%` }}
@@ -51,12 +52,13 @@ function ConfidenceBar({ confidence = 0, label = '' }) {
           style={{ background: color }}
         />
       </div>
-      <span className="text-[11px] font-medium text-white w-8 text-right">{confidence}%</span>
+      <span className={`text-[11px] font-medium w-8 text-right ${theme.textPrimary}`}>{confidence}%</span>
     </div>
   );
 }
 
 function InsightItem({ icon, title, description, color = 'blue', delay = 0, confidence, onAction, actionLabel }) {
+  const theme = useChartTheme();
   const colors = {
     blue: 'from-blue-500/20 to-blue-600/20 text-blue-400',
     green: 'from-emerald-500/20 to-emerald-600/20 text-emerald-400',
@@ -70,21 +72,21 @@ function InsightItem({ icon, title, description, color = 'blue', delay = 0, conf
       initial={{ opacity: 0, x: -10 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.4, delay }}
-      className="group/item flex items-start gap-3 p-3 rounded-xl hover:bg-white/[0.03] transition-colors duration-200"
+      className={`group/item flex items-start gap-3 p-3 rounded-xl transition-colors duration-200 ${theme.hoverBg}`}
     >
       <div className={`flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br ${colors[color]} flex items-center justify-center`}>
         <Icon name={icon} size={16} />
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <p className="text-[13px] font-medium text-white truncate">{title}</p>
+          <p className={`text-[13px] font-medium truncate ${theme.textPrimary}`}>{title}</p>
           {confidence !== undefined && (
-            <span className="text-[10px] font-medium text-slate-400 bg-white/[0.05] px-1.5 py-0.5 rounded">
+            <span className={`text-[10px] font-medium ${theme.textSecondary} px-1.5 py-0.5 rounded`} style={{ background: 'var(--dash-stat-bg)' }}>
               {confidence}%
             </span>
           )}
         </div>
-        <p className="text-[11px] text-slate-400 line-clamp-2 mt-0.5">{description}</p>
+        <p className={`text-[11px] line-clamp-2 mt-0.5 ${theme.textSecondary}`}>{description}</p>
         {onAction && (
           <button
             onClick={onAction}
@@ -110,6 +112,7 @@ const AIInsightsPanel = memo(function AIInsightsPanel({
 }) {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('overview');
+  const theme = useChartTheme();
 
   const tabs = [
     { key: 'overview', label: 'Overview' },
@@ -122,23 +125,24 @@ const AIInsightsPanel = memo(function AIInsightsPanel({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-2xl border border-white/[0.06] bg-white/[0.03] backdrop-blur-xl p-6 overflow-hidden relative h-full shadow-card"
+      className="rounded-2xl backdrop-blur-xl p-6 overflow-hidden relative h-full shadow-card"
+      style={{ background: 'var(--dash-glass-bg)', border: '1px solid var(--dash-glass-border)' }}
     >
       {/* Background gradient */}
       <div className="absolute inset-0 bg-gradient-to-br from-violet-500/[0.03] via-transparent to-blue-500/[0.02] pointer-events-none" />
 
       {/* Top edge highlight */}
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-px" style={{ background: 'linear-gradient(to right, transparent, var(--dash-glass-highlight), transparent)', opacity: theme.isDark ? 1 : 0.5 }} />
 
       <div className="relative">
         {/* Header */}
         <div className="flex items-center gap-2 mb-5">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center shadow-lg">
-            <Icon name="ai" size={18} className="text-white" />
+            <Icon name="ai" size={18} style={{ color: 'var(--color-text-inverse)' }} />
           </div>
           <div className="flex-1">
-            <h3 className="text-[15px] font-semibold text-white">{t('dashboard.insights.title')}</h3>
-            <p className="text-[11px] text-slate-400">{t('dashboard.insights.subtitle')}</p>
+            <h3 className={`text-[15px] font-semibold ${theme.textPrimary}`}>{t('dashboard.insights.title')}</h3>
+            <p className={`text-[11px] ${theme.textSecondary}`}>{t('dashboard.insights.subtitle')}</p>
           </div>
           <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -147,20 +151,20 @@ const AIInsightsPanel = memo(function AIInsightsPanel({
         </div>
 
         {/* Health Score */}
-        <div className="flex items-center gap-5 mb-5 p-4 rounded-xl bg-white/[0.03] border border-white/[0.05]">
-          <HealthRing score={healthScore} />
+        <div className="flex items-center gap-5 mb-5 p-4 rounded-xl" style={{ background: 'var(--dash-stat-bg)', border: '1px solid var(--dash-stat-border)' }}>
+          <HealthRing score={healthScore} theme={theme} />
           <div className="flex-1">
-            <p className="text-[12px] text-slate-400 mb-1">{t('ai.kpiBusinessHealth')}</p>
-            <p className="text-[18px] font-bold text-white">
+            <p className={`text-[12px] mb-1 ${theme.textSecondary}`}>{t('ai.kpiBusinessHealth')}</p>
+            <p className={`text-[18px] font-bold ${theme.textPrimary}`}>
               {healthScore >= 80 ? 'Excellent' : healthScore >= 60 ? 'Good' : healthScore >= 40 ? 'Fair' : 'Needs Attention'}
             </p>
-            <p className="text-[11px] text-slate-500 mt-0.5">Based on 12 metrics</p>
+            <p className={`text-[11px] mt-0.5 ${theme.textMuted}`}>Based on 12 metrics</p>
 
             {/* Confidence bars */}
             <div className="mt-3 space-y-2">
-              <ConfidenceBar confidence={85} label="Financial" />
-              <ConfidenceBar confidence={72} label="Operations" />
-              <ConfidenceBar confidence={91} label="Customer" />
+              <ConfidenceBar confidence={85} label="Financial" theme={theme} />
+              <ConfidenceBar confidence={72} label="Operations" theme={theme} />
+              <ConfidenceBar confidence={91} label="Customer" theme={theme} />
             </div>
           </div>
         </div>
@@ -172,8 +176,8 @@ const AIInsightsPanel = memo(function AIInsightsPanel({
               <Icon name="sales" size={16} className="text-emerald-400" />
             </div>
             <div className="flex-1">
-              <p className="text-[11px] text-slate-400">{t('ai.salesPrediction.title')}</p>
-              <p className="text-[15px] font-bold text-white">${revenue.predicted?.toLocaleString()}</p>
+              <p className={`text-[11px] ${theme.textSecondary}`}>{t('ai.salesPrediction.title')}</p>
+              <p className={`text-[15px] font-bold ${theme.textPrimary}`}>${revenue.predicted?.toLocaleString()}</p>
             </div>
             {revenue.growth && (
               <span className="text-[12px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
@@ -184,7 +188,7 @@ const AIInsightsPanel = memo(function AIInsightsPanel({
         )}
 
         {/* Tabs */}
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-white/[0.03] border border-white/[0.04] mb-4">
+        <div className="flex items-center gap-1 p-1 rounded-lg mb-4" style={{ background: 'var(--dash-stat-bg)', border: '1px solid var(--dash-glass-border)' }}>
           {tabs.map((tab) => (
             <button
               key={tab.key}
@@ -193,7 +197,7 @@ const AIInsightsPanel = memo(function AIInsightsPanel({
                 flex-1 px-3 py-1.5 rounded-md text-[11px] font-medium transition-all duration-200
                 ${activeTab === tab.key
                   ? 'bg-blue-500/20 text-blue-400'
-                  : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
+                  : `${theme.textSecondary} ${theme.hoverBg}`
                 }
               `}
             >
@@ -213,7 +217,7 @@ const AIInsightsPanel = memo(function AIInsightsPanel({
               transition={{ duration: 0.2 }}
               className="space-y-0.5"
             >
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-2">{t('ai.recommendations.title')}</p>
+              <p className={`text-[11px] font-semibold uppercase tracking-wider px-1 mb-2 ${theme.textSecondary}`}>{t('ai.recommendations.title')}</p>
               {(recommendations.length ? recommendations : [
                 'Optimize inventory levels for seasonal demand',
                 'Launch targeted campaign for high-value customers',
@@ -243,7 +247,7 @@ const AIInsightsPanel = memo(function AIInsightsPanel({
               transition={{ duration: 0.2 }}
               className="space-y-0.5"
             >
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-2">{t('ai.recommendations.high')}</p>
+              <p className={`text-[11px] font-semibold uppercase tracking-wider px-1 mb-2 ${theme.textSecondary}`}>{t('ai.recommendations.high')}</p>
               {(risks.length ? risks : [
                 { title: 'Stock Alert', message: '3 products below minimum stock level', severity: 'warning', confidence: 92 },
                 { title: 'Payment Overdue', message: '2 invoices pending for 30+ days', severity: 'danger', confidence: 88 },
@@ -272,7 +276,7 @@ const AIInsightsPanel = memo(function AIInsightsPanel({
               transition={{ duration: 0.2 }}
               className="space-y-0.5"
             >
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-2">{t('ai.recommendations.medium')}</p>
+              <p className={`text-[11px] font-semibold uppercase tracking-wider px-1 mb-2 ${theme.textSecondary}`}>{t('ai.recommendations.medium')}</p>
               {(opportunities.length ? opportunities : [
                 { title: 'Seasonal Demand', message: 'Holiday season approaching — increase inventory', impact: 'high', confidence: 78 },
                 { title: 'Customer Upsell', message: '45 customers bought premium tier', impact: 'medium', confidence: 82 },

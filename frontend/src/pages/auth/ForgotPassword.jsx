@@ -4,8 +4,6 @@ import Button from '../../components/common/Button.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import Typography from '../../components/common/Typography.jsx';
 import Icon from '../../components/common/Icon.jsx';
-import AiParticles from '../../components/ai/AiParticles.jsx';
-import MouseGlow from '../../components/common/MouseGlow.jsx';
 import { checkEmail } from '../../services/authApi.js';
 import { ApiError } from '../../services/http.js';
 import { useTranslation } from 'react-i18next';
@@ -15,25 +13,19 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const STEPS = [
   {
     num: '01',
-    title: 'Enter Email',
-    desc: 'Provide your registered email address.',
+    titleKey: 'auth.forgotSteps.enterEmail.title',
+    descKey: 'auth.forgotSteps.enterEmail.desc',
   },
   {
     num: '02',
-    title: 'Verify Identity',
-    desc: 'System checks if your email exists in our records.',
+    titleKey: 'auth.forgotSteps.verifyIdentity.title',
+    descKey: 'auth.forgotSteps.verifyIdentity.desc',
   },
   {
     num: '03',
-    title: 'Create New Password',
-    desc: 'Set a strong and secure new password.',
+    titleKey: 'auth.forgotSteps.createPassword.title',
+    descKey: 'auth.forgotSteps.createPassword.desc',
   },
-];
-
-const TRUST = [
-  'Enterprise-Grade Security',
-  'Instant Email Verification',
-  'Fast & Reliable Recovery',
 ];
 
 export default function ForgotPassword() {
@@ -66,63 +58,72 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="login-page">
-      <MouseGlow />
-      <AiParticles />
-      <div className="login-grid" />
-      <div className="login-streak login-streak--1" />
-      <div className="login-streak login-streak--2" />
-      <div className="login-streak login-streak--3" />
-      <div className="login-orb login-orb--blue" />
-      <div className="login-orb login-orb--cyan" />
-      <div className="login-orb login-orb--violet" />
+    <div className="auth-page">
+      {/* Animated Background */}
+      <div className="auth-particles">
+        <div className="auth-orb auth-orb--blue" />
+        <div className="auth-orb auth-orb--cyan" />
+        <div className="auth-orb auth-orb--violet" />
+        <div className="auth-orb auth-orb--pink" />
+        <div className="auth-streak auth-streak--1" />
+        <div className="auth-streak auth-streak--2" />
+        <div className="auth-streak auth-streak--3" />
+        <div className="auth-grid-overlay" />
+      </div>
 
-      <div className="login-container">
+      <div className="auth-container">
         {/* Left panel — Password Recovery Workflow */}
-        <div className="login-left">
-          <div className="login-left-content">
+        <div className="auth-left">
+          <div className="auth-left-content">
             {/* Brand */}
-            <div className="login-left-brand">
-              <span className="login-left-logo">
+            <div className="auth-left-brand">
+              <span className="auth-left-logo">
                 <Icon name="ai" size={24} />
               </span>
-              <div className="login-left-brand-text">
-                <span className="login-left-brand-name">Smart Business</span>
-                <span className="login-left-brand-tag">Management System</span>
+              <div className="auth-left-brand-text">
+                <span className="auth-left-brand-name">Smart Business</span>
+                <span className="auth-left-brand-tag">{t('auth.brandTag')}</span>
               </div>
             </div>
 
             {/* Title */}
-            <h1 className="login-left-title">Secure Password Recovery</h1>
-            <p className="login-left-desc">
-              Protecting your account is our priority. Complete the secure recovery process to regain access to your Smart Business account.
+            <h1 className="auth-left-title">
+              {t('auth.securePasswordRecovery')}<br />
+              <span>Recovery</span>
+            </h1>
+            <p className="auth-left-desc">
+              {t('auth.securePasswordRecoveryDesc')}
             </p>
 
             {/* Steps */}
-            <div className="recovery-steps">
+            <div className="auth-recovery-steps">
               {STEPS.map((s, i) => (
-                <div key={i} className="recovery-step" style={{ animationDelay: `${0.3 + i * 0.12}s` }}>
-                  <div className="recovery-step-indicator">
-                    <span className="recovery-step-num">{s.num}</span>
-                    {i < STEPS.length - 1 && <span className="recovery-step-line" />}
+                <div key={i} className="auth-recovery-step" style={{ animationDelay: `${0.3 + i * 0.12}s` }}>
+                  <div className="auth-recovery-step-indicator">
+                    <span className={`auth-recovery-step-num ${i === 0 ? 'active' : ''}`}>{s.num}</span>
+                    {i < STEPS.length - 1 && <span className="auth-recovery-step-line" />}
                   </div>
-                  <div className="recovery-step-body">
-                    <span className="recovery-step-title">{s.title}</span>
-                    <span className="recovery-step-desc">{s.desc}</span>
+                  <div className="auth-recovery-step-body">
+                    <span className="auth-recovery-step-title">{t(s.titleKey)}</span>
+                    <span className="auth-recovery-step-desc">{t(s.descKey)}</span>
                   </div>
                 </div>
               ))}
             </div>
 
             {/* Divider */}
-            <div className="recovery-divider" />
+            <div className="auth-recovery-divider" />
 
             {/* Trust badges */}
-            <div className="recovery-trust">
-              {TRUST.map((item, i) => (
-                <div key={i} className="recovery-trust-item" style={{ animationDelay: `${0.7 + i * 0.08}s` }}>
-                  <Icon name="check" size={14} className="recovery-trust-icon" />
-                  <span>{item}</span>
+            <div className="auth-recovery-trust">
+              {[
+                { key: 'auth.enterpriseGradeSecurity', icon: 'check' },
+                { key: 'auth.instantEmailVerification', icon: 'check' },
+                { key: 'auth.fastReliableRecovery', icon: 'check' },
+              ].map((item, i) => (
+                <div key={i} className="auth-recovery-trust-item" style={{ animationDelay: `${0.7 + i * 0.08}s` }}>
+                  <Icon name={item.icon} size={14} className="recovery-trust-icon" />
+                  <span>{t(item.key)}</span>
                 </div>
               ))}
             </div>
@@ -130,51 +131,70 @@ export default function ForgotPassword() {
         </div>
 
         {/* Right panel */}
-        <div className="login-right">
-          <div className="login-card">
-            <div className="login-head">
-              <span className="login-card-logo">
+        <div className="auth-right">
+          <div className="auth-card">
+            <div className="auth-head">
+              <span className="auth-card-logo">
                 <Icon name="ai" size={22} />
               </span>
-              <Typography variant="h2" className="login-title">
+              <Typography variant="h2" className="auth-title">
                 {t('auth.forgotPassword')}
               </Typography>
-              <p className="login-subtitle">
+              <p className="auth-subtitle">
                 {t('auth.forgotPasswordMessage')}
               </p>
             </div>
 
             {error && (
-              <Alert variant="danger" className="login-alert" role="alert">
+              <Alert variant="danger" className="auth-alert" role="alert">
                 {error}
               </Alert>
             )}
 
-            <form className="login-form" onSubmit={handleSubmit} noValidate>
-              <div className="login-input-group">
-                <Icon name="search" size={16} className="login-input-icon" />
+            <form className="auth-form" onSubmit={handleSubmit} noValidate>
+              <div className="auth-input-group">
+                <Icon name="search" size={16} className="auth-input-icon" />
                 <input
                   type="email"
-                  placeholder="Enter your email"
+                  placeholder={t('auth.emailPlaceholder')}
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
                     if (error) setError('');
                   }}
-                  className="login-input"
+                  className="auth-input"
                   autoComplete="email"
                   disabled={loading}
                 />
               </div>
-              <Button type="submit" className="login-submit login-submit--glow" loading={loading} disabled={loading}>
+
+              <Button
+                type="submit"
+                className="auth-submit auth-submit--glow"
+                loading={loading}
+                disabled={loading}
+              >
                 {t('auth.verifyEmail')}
               </Button>
             </form>
 
-            <div className="login-footer">
-              <Link to="/login" className="login-link">
+            <div className="auth-footer">
+              <Link to="/login" className="auth-link">
                 {t('auth.backToSignIn')}
               </Link>
+            </div>
+
+            {/* Security */}
+            <div className="auth-security">
+              <span className="auth-security-item">
+                <Icon name="eye" size={12} /> {t('auth.sslSecured')}
+              </span>
+              <span className="auth-security-item">
+                <Icon name="check" size={12} /> {t('auth.enterpriseSecurity')}
+              </span>
+              <span className="auth-security-item">
+                <Icon name="globe" size={12} /> {t('auth.cloudPowered')}
+              </span>
             </div>
           </div>
         </div>

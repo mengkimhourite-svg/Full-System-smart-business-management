@@ -1,5 +1,6 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { useTheme } from '../../hooks/useTheme.js';
 
 const glowOrbs = [
   { color: 'rgba(59,130,246,0.15)', size: 400, x: '15%', y: '20%', duration: 20 },
@@ -9,9 +10,23 @@ const glowOrbs = [
   { color: 'rgba(244,63,94,0.06)', size: 200, x: '85%', y: '25%', duration: 28 },
 ];
 
-const gridStyle = {
+const lightOrbs = [
+  { color: 'rgba(59,130,246,0.06)', size: 400, x: '15%', y: '20%', duration: 20 },
+  { color: 'rgba(6,182,212,0.05)', size: 350, x: '75%', y: '60%', duration: 18 },
+  { color: 'rgba(139,92,246,0.04)', size: 300, x: '60%', y: '15%', duration: 22 },
+  { color: 'rgba(59,130,246,0.03)', size: 250, x: '30%', y: '75%', duration: 25 },
+  { color: 'rgba(244,63,94,0.02)', size: 200, x: '85%', y: '25%', duration: 28 },
+];
+
+const darkGridStyle = {
   backgroundImage:
     'linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px)',
+  backgroundSize: '60px 60px',
+};
+
+const lightGridStyle = {
+  backgroundImage:
+    'linear-gradient(rgba(59,130,246,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,0.06) 1px, transparent 1px)',
   backgroundSize: '60px 60px',
 };
 
@@ -19,8 +34,9 @@ const AnimatedBackground = memo(function AnimatedBackground() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const rafRef = useRef(null);
   const mouseRef = useRef({ x: 0, y: 0 });
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
 
-  // Smooth spring-based mouse following
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
   const springX = useSpring(mouseX, { stiffness: 50, damping: 20 });
@@ -47,8 +63,50 @@ const AnimatedBackground = memo(function AnimatedBackground() {
     };
   }, [mouseX, mouseY]);
 
+  const activeOrbs = isDark ? glowOrbs : lightOrbs;
+  const gridStyle = isDark ? darkGridStyle : lightGridStyle;
+
+  if (!isDark) {
+    return (
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" style={{ background: 'linear-gradient(135deg, var(--color-bg), var(--color-surface-secondary), var(--color-bg))' }}>
+        <div className="absolute inset-0 opacity-30" style={gridStyle} />
+
+        {activeOrbs.map((orb, i) => (
+          <motion.div
+            key={i}
+            className="absolute rounded-full"
+            style={{
+              width: orb.size,
+              height: orb.size,
+              left: orb.x,
+              top: orb.y,
+              background: `radial-gradient(circle, ${orb.color} 0%, transparent 70%)`,
+              filter: 'blur(60px)',
+              willChange: 'transform, opacity',
+            }}
+            animate={{
+              x: [0, 40, -30, 20, 0],
+              y: [0, -35, 25, -15, 0],
+              opacity: [0.4, 0.6, 0.3, 0.5, 0.4],
+              scale: [1, 1.1, 0.95, 1.05, 1],
+            }}
+            transition={{
+              duration: orb.duration,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          />
+        ))}
+
+        <div className="absolute bottom-0 left-0 right-0 h-1/3 opacity-10"
+          style={{ background: 'linear-gradient(to top, rgba(59,130,246,0.05) 0%, transparent 100%)' }}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-gradient-to-br from-[#0a0f1e] via-[#0d1526] to-[#09101f]">
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" style={{ background: 'linear-gradient(135deg, var(--color-bg), var(--color-surface), var(--color-bg))' }}>
       {/* Animated grid overlay */}
       <div className="absolute inset-0 opacity-40" style={gridStyle} />
 
@@ -90,7 +148,7 @@ const AnimatedBackground = memo(function AnimatedBackground() {
       />
 
       {/* Floating orbs with parallax */}
-      {glowOrbs.map((orb, i) => (
+      {activeOrbs.map((orb, i) => (
         <motion.div
           key={i}
           className="absolute rounded-full"
@@ -166,7 +224,7 @@ const AnimatedBackground = memo(function AnimatedBackground() {
         className="absolute inset-0 opacity-60"
         style={{
           background:
-            'radial-gradient(ellipse at center, transparent 0%, rgba(7,12,25,0.4) 100%)',
+            'radial-gradient(ellipse at center, transparent 0%, var(--color-overlay) 100%)',
         }}
       />
 

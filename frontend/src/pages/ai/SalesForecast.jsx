@@ -12,6 +12,7 @@ import Icon from '../../components/common/Icon.jsx';
 import Loading from '../../components/common/Loading.jsx';
 import Pagination from '../../components/business/Pagination.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
+import { useChartTheme } from '../../hooks/useChartTheme.js';
 import { getSalesForecastFull } from '../../services/aiApi.js';
 import { formatCurrency, formatDate } from '../../utils/format.js';
 
@@ -80,7 +81,8 @@ const CustomTooltip = ({ active, payload, label }) => {
 };
 
 function ConfidenceBar({ value }) {
-  const color = value >= 85 ? '#22c55e' : value >= 70 ? '#f59e0b' : '#ef4444';
+  const theme = useChartTheme();
+  const color = value >= 85 ? theme.status.success : value >= 70 ? theme.status.warning : theme.status.danger;
   return (
     <div className="sf-confidence-cell">
       <div className="sf-confidence-bar">
@@ -102,7 +104,7 @@ function SeasonalHeatmap({ data }) {
             className="sf-seasonal-bar"
             style={{
               height: `${(item.intensity / maxIntensity) * 100}%`,
-              backgroundColor: item.intensity >= 80 ? '#6366f1' : item.intensity >= 50 ? '#818cf8' : item.intensity >= 25 ? '#a5b4fc' : '#c7d2fe',
+              backgroundColor: item.intensity >= 80 ? 'var(--color-info)' : item.intensity >= 50 ? 'var(--color-info)' : item.intensity >= 25 ? 'var(--color-info-soft)' : 'var(--color-surface-tertiary)',
             }}
           />
           <span className="sf-seasonal-label">{item.month}</span>
@@ -133,6 +135,7 @@ function AIInsightCard({ icon, title, text, color }) {
 }
 
 export default function SalesForecast() {
+  const theme = useChartTheme();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
   const [forecastMonths, setForecastMonths] = useState(6);
@@ -371,7 +374,7 @@ export default function SalesForecast() {
                   title="Growth Rate"
                   value={`${kpis.growthRate || 0}%`}
                   icon="arrow-right"
-                  color={kpis.growthRate >= 0 ? '#06b6d4' : '#ef4444'}
+                  color={kpis.growthRate >= 0 ? theme.series.forecast : theme.status.danger}
                   subtitle="Month over month"
                 />
                 <KPICard
@@ -404,9 +407,9 @@ export default function SalesForecast() {
                           <stop offset="95%" stopColor="#a855f7" stopOpacity={0}/>
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                      <XAxis dataKey="name" stroke="#64748b" fontSize={11} angle={-45} textAnchor="end" height={60} />
-                      <YAxis stroke="#64748b" fontSize={11} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
+                      <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                      <XAxis dataKey="name" stroke={theme.tick} fontSize={11} angle={-45} textAnchor="end" height={60} />
+                      <YAxis stroke={theme.tick} fontSize={11} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
                       <Tooltip content={<CustomTooltip />} />
                       <Legend />
                       <Area type="monotone" dataKey="actual" stroke="#6366f1" fillOpacity={1} fill="url(#sfColorActual)" name="Actual Revenue" strokeWidth={2} />
@@ -426,9 +429,9 @@ export default function SalesForecast() {
                   <div className="sf-chart-container">
                     <ResponsiveContainer width="100%" height={280}>
                       <ComposedChart data={ordersChart}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                        <XAxis dataKey="name" stroke="#64748b" fontSize={11} angle={-45} textAnchor="end" height={60} />
-                        <YAxis stroke="#64748b" fontSize={11} />
+                        <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                        <XAxis dataKey="name" stroke={theme.tick} fontSize={11} angle={-45} textAnchor="end" height={60} />
+                        <YAxis stroke={theme.tick} fontSize={11} />
                         <Tooltip content={<CustomTooltip />} />
                         <Legend />
                         <Bar dataKey="actual" fill="#22c55e" name="Actual Orders" radius={[4, 4, 0, 0]} opacity={0.8} />
@@ -446,15 +449,15 @@ export default function SalesForecast() {
                   <div className="sf-chart-container">
                     <ResponsiveContainer width="100%" height={280}>
                       <BarChart data={confidenceChart}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                        <XAxis dataKey="name" stroke="#64748b" fontSize={11} />
-                        <YAxis stroke="#64748b" fontSize={11} domain={[0, 100]} />
+                        <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                        <XAxis dataKey="name" stroke={theme.tick} fontSize={11} />
+                        <YAxis stroke={theme.tick} fontSize={11} domain={[0, 100]} />
                         <Tooltip content={<CustomTooltip />} />
-                        <ReferenceLine y={80} stroke="#22c55e" strokeDasharray="3 3" label={{ value: 'High', fill: '#22c55e', fontSize: 10 }} />
-                        <ReferenceLine y={60} stroke="#f59e0b" strokeDasharray="3 3" label={{ value: 'Medium', fill: '#f59e0b', fontSize: 10 }} />
+                        <ReferenceLine y={80} stroke={theme.status.success} strokeDasharray="3 3" label={{ value: 'High', fill: theme.status.success, fontSize: 10 }} />
+                        <ReferenceLine y={60} stroke={theme.status.warning} strokeDasharray="3 3" label={{ value: 'Medium', fill: theme.status.warning, fontSize: 10 }} />
                         <Bar dataKey="confidence" name="Confidence %" radius={[4, 4, 0, 0]}>
                           {confidenceChart.map((entry, idx) => (
-                            <Cell key={idx} fill={entry.confidence >= 85 ? '#22c55e' : entry.confidence >= 70 ? '#f59e0b' : '#ef4444'} />
+                            <Cell key={idx} fill={entry.confidence >= 85 ? theme.status.success : entry.confidence >= 70 ? theme.status.warning : theme.status.danger} />
                           ))}
                         </Bar>
                       </BarChart>
@@ -543,13 +546,13 @@ export default function SalesForecast() {
                           <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                      <XAxis dataKey="name" stroke="#64748b" fontSize={11} />
-                      <YAxis stroke="#64748b" fontSize={11} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
+                      <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                      <XAxis dataKey="name" stroke={theme.tick} fontSize={11} />
+                      <YAxis stroke={theme.tick} fontSize={11} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
                       <Tooltip content={<CustomTooltip />} />
                       <Area type="monotone" dataKey="upper" stroke="none" fill="url(#sfRevenueBand)" name="Upper Bound" />
                       <Area type="monotone" dataKey="lower" stroke="none" fill="transparent" name="Lower Bound" />
-                      <Line type="monotone" dataKey="revenue" stroke="#6366f1" strokeWidth={3} name="Predicted Revenue" dot={{ fill: '#6366f1', strokeWidth: 2, r: 5 }} />
+                      <Line type="monotone" dataKey="revenue" stroke={theme.series.customers} strokeWidth={3} name="Predicted Revenue" dot={{ fill: theme.series.customers, strokeWidth: 2, r: 5 }} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -567,9 +570,9 @@ export default function SalesForecast() {
                       name: l,
                       orders: forecast.orders?.[i] || 0,
                     })) || []}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                      <XAxis dataKey="name" stroke="#64748b" fontSize={11} />
-                      <YAxis stroke="#64748b" fontSize={11} />
+                      <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                      <XAxis dataKey="name" stroke={theme.tick} fontSize={11} />
+                      <YAxis stroke={theme.tick} fontSize={11} />
                       <Tooltip content={<CustomTooltip />} />
                       <Bar dataKey="orders" fill="#22c55e" name="Predicted Orders" radius={[6, 6, 0, 0]}>
                         {(forecast.labels || []).map((_, idx) => (
@@ -597,9 +600,9 @@ export default function SalesForecast() {
                       <div className="sf-chart-container">
                         <ResponsiveContainer width="100%" height={350}>
                           <BarChart data={productDemand} layout="vertical">
-                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                            <XAxis type="number" stroke="#64748b" fontSize={11} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
-                            <YAxis type="category" dataKey="product" stroke="#64748b" fontSize={11} width={120} />
+                            <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                            <XAxis type="number" stroke={theme.tick} fontSize={11} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
+                            <YAxis type="category" dataKey="product" stroke={theme.tick} fontSize={11} width={120} />
                             <Tooltip content={<CustomTooltip />} />
                             <Bar dataKey="monthlyRevenue" fill="#6366f1" name="Monthly Revenue" radius={[0, 4, 4, 0]} />
                           </BarChart>
@@ -615,13 +618,13 @@ export default function SalesForecast() {
                       <div className="sf-chart-container">
                         <ResponsiveContainer width="100%" height={350}>
                           <BarChart data={productDemand}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                            <XAxis dataKey="product" stroke="#64748b" fontSize={10} angle={-45} textAnchor="end" height={80} />
-                            <YAxis stroke="#64748b" fontSize={11} domain={[0, 100]} />
+                            <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                            <XAxis dataKey="product" stroke={theme.tick} fontSize={10} angle={-45} textAnchor="end" height={80} />
+                            <YAxis stroke={theme.tick} fontSize={11} domain={[0, 100]} />
                             <Tooltip content={<CustomTooltip />} />
                             <Bar dataKey="demandScore" name="Demand Score" radius={[4, 4, 0, 0]}>
                               {productDemand.map((entry, idx) => (
-                                <Cell key={idx} fill={entry.demandScore >= 80 ? '#22c55e' : entry.demandScore >= 50 ? '#f59e0b' : '#6366f1'} />
+                                <Cell key={idx} fill={entry.demandScore >= 80 ? theme.status.success : entry.demandScore >= 50 ? theme.status.warning : theme.series.customers} />
                               ))}
                             </Bar>
                           </BarChart>
@@ -686,13 +689,13 @@ export default function SalesForecast() {
                 <div className="sf-chart-container">
                   <ResponsiveContainer width="100%" height={350}>
                     <BarChart data={seasonalTrends}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                      <XAxis dataKey="month" stroke="#64748b" fontSize={12} />
-                      <YAxis stroke="#64748b" fontSize={11} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
+                      <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                      <XAxis dataKey="month" stroke={theme.tick} fontSize={12} />
+                      <YAxis stroke={theme.tick} fontSize={11} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
                       <Tooltip content={<CustomTooltip />} />
                       <Bar dataKey="revenue" name="Revenue" radius={[6, 6, 0, 0]}>
                         {seasonalTrends.map((entry, idx) => (
-                          <Cell key={idx} fill={entry.intensity >= 80 ? '#6366f1' : entry.intensity >= 50 ? '#818cf8' : entry.intensity >= 25 ? '#a5b4fc' : '#c7d2fe'} />
+                          <Cell key={idx} fill={entry.intensity >= 80 ? theme.series.bar : entry.intensity >= 50 ? theme.series.sales : entry.intensity >= 25 ? theme.series.forecast : theme.status.success} />
                         ))}
                       </Bar>
                     </BarChart>
@@ -717,11 +720,11 @@ export default function SalesForecast() {
                   <div className="sf-chart-container">
                     <ResponsiveContainer width="100%" height={280}>
                       <LineChart data={seasonalTrends}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                        <XAxis dataKey="month" stroke="#64748b" fontSize={11} />
-                        <YAxis stroke="#64748b" fontSize={11} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
+                        <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                        <XAxis dataKey="month" stroke={theme.tick} fontSize={11} />
+                        <YAxis stroke={theme.tick} fontSize={11} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
                         <Tooltip content={<CustomTooltip />} />
-                        <Line type="monotone" dataKey="revenue" stroke="#6366f1" strokeWidth={3} dot={{ fill: '#6366f1', strokeWidth: 2, r: 5 }} name="Revenue" />
+                        <Line type="monotone" dataKey="revenue" stroke={theme.series.customers} strokeWidth={3} dot={{ fill: theme.series.customers, strokeWidth: 2, r: 5 }} name="Revenue" />
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
@@ -746,7 +749,7 @@ export default function SalesForecast() {
                                 <span className="sf-peak-rank">#{idx + 1}</span>
                                 <span className="sf-peak-month">{item.month}</span>
                                 <span className="sf-peak-revenue">{formatCurrency(item.revenue)}</span>
-                                <span className="sf-peak-intensity" style={{ color: '#22c55e' }}>{item.intensity}%</span>
+                                <span className="sf-peak-intensity" style={{ color: 'var(--color-success)' }}>{item.intensity}%</span>
                               </div>
                             ))}
                           </div>
@@ -757,7 +760,7 @@ export default function SalesForecast() {
                                 <span className="sf-peak-rank">#{12 - idx}</span>
                                 <span className="sf-peak-month">{item.month}</span>
                                 <span className="sf-peak-revenue">{formatCurrency(item.revenue)}</span>
-                                <span className="sf-peak-intensity" style={{ color: '#ef4444' }}>{item.intensity}%</span>
+                                <span className="sf-peak-intensity" style={{ color: 'var(--color-danger)' }}>{item.intensity}%</span>
                               </div>
                             ))}
                           </div>

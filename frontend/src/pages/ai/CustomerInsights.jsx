@@ -10,6 +10,7 @@ import Pagination from '../../components/business/Pagination.jsx';
 import ActionButtons from '../../components/common/actions/ActionButtons.jsx';
 import { useTranslation } from 'react-i18next';
 import { useAsync } from '../../hooks/useAsync.js';
+import { useChartTheme } from '../../hooks/useChartTheme.js';
 import { getCustomerAnalysis } from '../../services/aiApi.js';
 import { formatCurrency } from '../../utils/format.js';
 
@@ -23,13 +24,12 @@ const segmentConfig = {
   AtRisk: { variant: 'danger', className: 'segment-badge--at-risk' },
 };
 
-const SEGMENT_COLORS = ['#f59e0b', '#22c55e', '#6b7280', '#3b82f6', '#f43f5e'];
-
 function formatCustomerId(id) {
   return `CUS${String(id).padStart(3, '0')}`;
 }
 
 export default function CustomerInsights() {
+  const theme = useChartTheme();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
@@ -37,6 +37,8 @@ export default function CustomerInsights() {
   const [sortKey, setSortKey] = useState('ai_score');
   const [sortDir, setSortDir] = useState('desc');
   const [page, setPage] = useState(1);
+
+  const SEGMENT_COLORS = [theme.status.warning, theme.status.success, 'var(--color-text-muted)', theme.series.revenue, theme.status.danger];
 
   const { data, loading } = useAsync(() => getCustomerAnalysis(), []);
 
@@ -152,7 +154,7 @@ export default function CustomerInsights() {
       className: 'text-center',
       render: (v) => {
         const score = v || 0;
-        const color = score >= 80 ? '#22c55e' : score >= 60 ? '#f59e0b' : '#f43f5e';
+        const color = score >= 80 ? 'var(--color-success)' : score >= 60 ? 'var(--color-warning)' : 'var(--color-danger)';
         return (
           <div className="ai-score-cell">
             <div className="ai-score-bar">
@@ -338,11 +340,11 @@ export default function CustomerInsights() {
           <div className="chart-card-body">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={customerGrowthData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                <XAxis dataKey="name" stroke="rgba(255,255,255,0.6)" fontSize={12} />
-                <YAxis stroke="rgba(255,255,255,0.6)" fontSize={12} />
+                <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                <XAxis dataKey="name" stroke={theme.tick} fontSize={12} />
+                <YAxis stroke={theme.tick} fontSize={12} />
                 <Tooltip content={<CustomTooltip />} />
-                <Line type="monotone" dataKey="customers" stroke="#6366f1" strokeWidth={2} dot={{ fill: '#6366f1', strokeWidth: 2 }} activeDot={{ r: 6 }} />
+                <Line type="monotone" dataKey="customers" stroke={theme.series.customers} strokeWidth={2} dot={{ fill: theme.series.customers, strokeWidth: 2 }} activeDot={{ r: 6 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -355,11 +357,11 @@ export default function CustomerInsights() {
           <div className="chart-card-body">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={revenueByCustomerData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                <XAxis dataKey="name" stroke="rgba(255,255,255,0.6)" fontSize={12} />
-                <YAxis stroke="rgba(255,255,255,0.6)" fontSize={12} />
+                <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                <XAxis dataKey="name" stroke={theme.tick} fontSize={12} />
+                <YAxis stroke={theme.tick} fontSize={12} />
                 <Tooltip content={<CustomTooltip />} />
-                <Bar dataKey="revenue" fill="#6366f1" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="revenue" fill={theme.series.customers} radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -372,11 +374,11 @@ export default function CustomerInsights() {
           <div className="chart-card-body">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={retentionRateData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                <XAxis dataKey="name" stroke="rgba(255,255,255,0.6)" fontSize={12} />
-                <YAxis stroke="rgba(255,255,255,0.6)" fontSize={12} domain={[0, 100]} />
+                <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                <XAxis dataKey="name" stroke={theme.tick} fontSize={12} />
+                <YAxis stroke={theme.tick} fontSize={12} domain={[0, 100]} />
                 <Tooltip content={<CustomTooltip />} />
-                <Line type="monotone" dataKey="rate" stroke="#22c55e" strokeWidth={2} dot={{ fill: '#22c55e', strokeWidth: 2 }} activeDot={{ r: 6 }} />
+                <Line type="monotone" dataKey="rate" stroke={theme.status.success} strokeWidth={2} dot={{ fill: theme.status.success, strokeWidth: 2 }} activeDot={{ r: 6 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -406,7 +408,7 @@ export default function CustomerInsights() {
                 <Legend
                   verticalAlign="bottom"
                   height={36}
-                  formatter={(value) => <span style={{ color: 'rgba(255,255,255,0.7)' }}>{value}</span>}
+                  formatter={(value) => <span style={{ color: 'var(--color-text-secondary)' }}>{value}</span>}
                 />
               </PieChart>
             </ResponsiveContainer>

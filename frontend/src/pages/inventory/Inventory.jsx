@@ -1,10 +1,11 @@
-import React, { useMemo, useState, useCallback, useEffect } from 'react';
+import React, { useMemo, useState, useCallback, Component } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PageHeader from '../../components/common/PageHeader.jsx';
 import StatCard from '../../components/common/StatCard.jsx';
 import Button from '../../components/common/Button.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
+import Loading from '../../components/common/Loading.jsx';
 import Icon from '../../components/common/Icon.jsx';
 import { ProductImage } from '../../components/common/ImageUpload.jsx';
 import Pagination from '../../components/business/Pagination.jsx';
@@ -14,6 +15,43 @@ import { useAsync } from '../../hooks/useAsync.js';
 import { getInventory, adjustStock } from '../../services/inventoryApi.js';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { getUserRoleSlug, hasUserRole } from '../../utils/rbac.js';
+
+class InventoryErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="inv-page">
+          <PageHeader title="Inventory Management" subtitle="Something went wrong" />
+          <Alert variant="danger" className="inv-alert" title="Inventory Failed to Load">
+            {this.state.error?.message || 'An unexpected error occurred.'}
+          </Alert>
+          <div className="inv-empty">
+            <div className="inv-empty-icon">
+              <Icon name="alert" size={48} />
+            </div>
+            <h3 className="inv-empty-title">Something went wrong</h3>
+            <p className="inv-empty-desc">The inventory page encountered an error. Please try refreshing.</p>
+            <div className="inv-empty-actions">
+              <Button variant="primary" onClick={() => window.location.reload()}>
+                <Icon name="refresh" size={16} />
+                Reload Page
+              </Button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const SPARKLINE_DATA = {
   'inv-total': [12, 14, 13, 15, 14, 16, 15, 17, 16, 18],
@@ -47,7 +85,7 @@ function isValidRow(item) {
   return item != null && typeof item === 'object' && item.sku;
 }
 
-export default function Inventory() {
+function InventoryInner() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
@@ -61,27 +99,31 @@ export default function Inventory() {
   const [adjustType, setAdjustType] = useState('');
   const [adjustError, setAdjustError] = useState(null);
 
-  const { data: rawInventory, loading, refetch } = useAsync(() => getInventory(), []);
+  const { data: rawInventory, loading, error: fetchError, refetch } = useAsync(() => getInventory(), []);
 
-  const { user } = useAuth();
-  const userRole = user?.role?.toLowerCase() || '';
+  const { user, hasRole } = useAuth();
+  const userRole = getUserRoleSlug(user);
+
+  if (import.meta.env.DEV) {
+    console.log('[Inventory] user:', user, 'role type:', typeof user?.role, 'role slug:', userRole);
+    if (rawInventory != null) {
+      const items = Array.isArray(rawInventory) ? rawInventory : (rawInventory?.data && Array.isArray(rawInventory.data) ? rawInventory.data : []);
+      console.log('[Inventory] raw response keys:', Object.keys(rawInventory), 'parsed items count:', items.length);
+      if (items.length > 0) console.log('[Inventory] first item:', items[0]);
+    }
+    if (fetchError) console.error('[Inventory] fetch error:', fetchError);
+  }
 
   const canView = true;
-  const canEdit = ['admin', 'super-admin', 'manager'].includes(userRole);
-  const canStockIn = ['admin', 'super-admin', 'manager'].includes(userRole);
-  const canStockOut = ['admin', 'super-admin', 'manager'].includes(userRole);
-  const canDelete = ['admin', 'super-admin'].includes(userRole);
+  const canEdit = hasUserRole(user, 'admin', 'super-admin', 'manager');
+  const canStockIn = hasUserRole(user, 'admin', 'super-admin', 'manager');
+  const canStockOut = hasUserRole(user, 'admin', 'super-admin', 'manager');
+  const canDelete = hasUserRole(user, 'admin', 'super-admin');
   const hasAnyAction = canView && (canEdit || canStockIn || canStockOut || canDelete);
 
-  useEffect(() => {
-    if (rawInventory) {
-      console.log('[Inventory] API response:', rawInventory);
-      console.log('[Inventory] Row count:', Array.isArray(rawInventory) ? rawInventory.length : 'not an array');
-    }
-  }, [rawInventory]);
-
   const inventory = useMemo(() => {
-    const items = Array.isArray(rawInventory) ? rawInventory : [];
+    if (rawInventory == null) return [];
+    const items = Array.isArray(rawInventory) ? rawInventory : (rawInventory?.data && Array.isArray(rawInventory.data) ? rawInventory.data : []);
     return items.filter((item) => item != null && typeof item === 'object');
   }, [rawInventory]);
 
@@ -112,14 +154,16 @@ export default function Inventory() {
   );
 
   const filtered = useMemo(() => {
+    if (!Array.isArray(inventory) || inventory.length === 0) return [];
     let result = inventory.filter((item) => {
+      if (item == null || typeof item !== 'object') return false;
       const q = search.toLowerCase();
       const matchesSearch =
         !search ||
         (item.product && item.product.toLowerCase().includes(q)) ||
         (item.sku && item.sku.toLowerCase().includes(q)) ||
         (item.category && item.category.toLowerCase().includes(q)) ||
-        (item.id && item.id.toLowerCase().includes(q));
+        (item.id && String(item.id).toLowerCase().includes(q));
       const matchesCategory = !category || item.category === category;
       const matchesStatus = !stockStatus || item.status === stockStatus;
       return matchesSearch && matchesCategory && matchesStatus;
@@ -148,12 +192,12 @@ export default function Inventory() {
   const pageRows = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   const totalProducts = inventory.length;
-  const totalStockUnits = inventory.reduce((sum, i) => sum + (Number(i.current) || 0), 0);
-  const lowStockCount = inventory.filter((i) => i.status === 'Low Stock').length;
-  const outOfStockCount = inventory.filter((i) => i.status === 'Out of Stock').length;
-  const needsAttention = inventory.filter((i) => i.status !== 'In Stock');
+  const totalStockUnits = inventory.reduce((sum, i) => sum + (Number(i?.current) || 0), 0);
+  const lowStockCount = inventory.filter((i) => i?.status === 'Low Stock').length;
+  const outOfStockCount = inventory.filter((i) => i?.status === 'Out of Stock').length;
+  const needsAttention = inventory.filter((i) => i?.status && i.status !== 'In Stock');
 
-  const handleAdjust = async (payload) => {
+  const handleAdjust = useCallback(async (payload) => {
     setAdjustError(null);
     try {
       await adjustStock(payload);
@@ -162,14 +206,14 @@ export default function Inventory() {
     } catch (err) {
       setAdjustError(err.message || 'Adjustment failed.');
     }
-  };
+  }, [refetch]);
 
   const openAdjust = useCallback((item, type) => {
     setAdjustTarget(item);
     setAdjustType(type);
   }, []);
 
-  const renderSortHeader = (key, label, width) => (
+  const renderSortHeader = useCallback((key, label, width) => (
     <th
       key={key}
       className={`inv-th inv-th-sortable ${sortKey === key ? 'inv-th-active' : ''}`}
@@ -184,33 +228,29 @@ export default function Inventory() {
         <Icon name={getSortIcon(key)} size={14} />
       </button>
     </th>
-  );
+  ), [sortKey, handleSort, getSortIcon]);
 
   const renderEmptyState = () => (
     <tr>
       <td colSpan={hasAnyAction ? 9 : 8}>
-        <div className="inv-empty">
-          <div className="inv-empty-icon">
-            <Icon name="inventory" size={48} />
-          </div>
-          <h3 className="inv-empty-title">No Inventory Data Found</h3>
-          <p className="inv-empty-desc">
-            {search || category || stockStatus
-              ? 'No records match your current filters. Try adjusting your search or filters.'
-              : 'No inventory records available.'}
-          </p>
-          <div className="inv-empty-actions">
-            {(search || category || stockStatus) && (
-              <Button variant="outline" onClick={resetFilters}>
-                {t('inventory.reset')}
+        <EmptyState
+          icon={<Icon name="inventory" size={48} />}
+          title={search || category || stockStatus ? t('inventory.noItems') : t('inventory.noItems')}
+          description={search || category || stockStatus ? t('inventory.noItemsDesc') : t('inventory.noItemsDesc')}
+          action={
+            <div className="inv-empty-actions">
+              {(search || category || stockStatus) && (
+                <Button variant="outline" onClick={resetFilters}>
+                  {t('inventory.reset')}
+                </Button>
+              )}
+              <Button variant="primary" onClick={() => navigate('/products/create')}>
+                <Icon name="plus" size={16} />
+                {t('inventory.addProduct')}
               </Button>
-            )}
-            <Button variant="primary" onClick={() => navigate('/products/create')}>
-              <Icon name="plus" size={16} />
-              Add Product
-            </Button>
-          </div>
-        </div>
+            </div>
+          }
+        />
       </td>
     </tr>
   );
@@ -238,17 +278,19 @@ export default function Inventory() {
     </tr>
   );
 
-  const renderRow = (row, index) => {
+  const renderRow = useCallback((row, index) => {
+    if (!isValidRow(row)) return null;
     const rowKey = row.id || `row-${row.sku || index}`;
-    const stockNum = Number(row.current) || 0;
-    const minNum = Number(row.min) || 0;
-    const rowClass = row.status === 'Out of Stock'
+    const stockNum = Number(row?.current) || 0;
+    const minNum = Number(row?.min) || 0;
+    const status = row?.status || '';
+    const rowClass = status === 'Out of Stock'
       ? 'inv-row row-danger'
-      : row.status === 'Low Stock'
+      : status === 'Low Stock'
         ? 'inv-row row-warning'
         : 'inv-row';
 
-    const updatedDate = row.updated || row.last_updated || row.updated_at || row.created_at;
+    const updatedDate = row?.updated || row?.last_updated || row?.updated_at || row?.created_at;
 
     return (
       <tr key={rowKey} className={rowClass}>
@@ -296,13 +338,13 @@ export default function Inventory() {
         <td className="inv-td inv-td-status">
           <span
             className="inv-status-badge"
-            data-status={(row.status || '').toLowerCase().replace(/\s/g, '-')}
+            data-status={status.toLowerCase().replace(/\s/g, '-')}
           >
             <span
               className="inv-status-dot"
-              style={{ background: getStatusDotColor(row.status) }}
+              style={{ background: getStatusDotColor(status) }}
             />
-            {row.status || '—'}
+            {status || '—'}
           </span>
         </td>
         <td className="inv-td inv-td-date">{formatDate(updatedDate)}</td>
@@ -366,7 +408,128 @@ export default function Inventory() {
         </td>
       </tr>
     );
-  };
+  }, [canView, canEdit, canStockIn, canStockOut, canDelete, hasAnyAction, navigate, openAdjust, t]);
+
+  if (loading) {
+    return (
+      <div className="inv-page">
+        <PageHeader title={t('inventory.title')} subtitle={t('inventory.subtitle')} />
+        <div className="inv-stats-row">
+          <div className="stat-grid inv-stats">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="card stat-card inv-skeleton-stat">
+                <div className="inv-skeleton-cell" style={{ width: '60%', height: '14px' }} />
+                <div className="inv-skeleton-cell" style={{ width: '40%', height: '28px', marginTop: '8px' }} />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="inv-toolbar">
+          <div className="inv-toolbar-search">
+            <div className="inv-skeleton-cell" style={{ width: '100%', height: '36px', borderRadius: '8px' }} />
+          </div>
+          <div className="inv-toolbar-filters">
+            <div className="inv-skeleton-cell" style={{ width: '120px', height: '36px', borderRadius: '8px' }} />
+            <div className="inv-skeleton-cell" style={{ width: '120px', height: '36px', borderRadius: '8px' }} />
+          </div>
+        </div>
+        <div className="inv-table-wrapper">
+          <div className="inv-loading-cell">
+            <Loading size="lg" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (fetchError) {
+    return (
+      <div className="inv-page">
+        <PageHeader title={t('inventory.title')} subtitle={t('inventory.subtitle')} />
+        <Alert variant="danger" className="inv-alert" title={t('inventory.failedToLoad')}>
+          {fetchError?.message || fetchError?.status
+            ? `Error ${fetchError.status}: ${fetchError.message || 'Request failed'}`
+            : t('inventory.failedToLoadDesc')}
+        </Alert>
+        <div className="inv-empty">
+          <div className="inv-empty-icon">
+            <Icon name="alert" size={48} />
+          </div>
+          <h3 className="inv-empty-title">{t('inventory.failedToLoad')}</h3>
+          <p className="inv-empty-desc">{t('inventory.failedToLoadDesc')}</p>
+          <div className="inv-empty-actions">
+            <Button variant="primary" onClick={refetch}>
+              <Icon name="refresh" size={16} />
+              {t('inventory.retry')}
+            </Button>
+            <Button variant="outline" onClick={() => navigate('/dashboard')}>
+              <Icon name="arrow-left" size={16} />
+              Back to Dashboard
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!rawInventory || inventory.length === 0) {
+    return (
+      <div className="inv-page">
+        <PageHeader title={t('inventory.title')} subtitle={t('inventory.subtitle')} />
+        <div className="inv-stats-row">
+          <div className="stat-grid inv-stats">
+            <StatCard
+              label={t('inventory.totalProducts')}
+              value={0}
+              icon="products"
+              cardId="inv-total"
+              sparkline={SPARKLINE_DATA['inv-total']}
+              trend="+2"
+              trendVariant="success"
+            />
+            <StatCard
+              label={t('inventory.totalStockUnits')}
+              value={formatNumber(0)}
+              icon="inventory"
+              cardId="inv-units"
+              sparkline={SPARKLINE_DATA['inv-units']}
+              trend="+8.2%"
+              trendVariant="success"
+            />
+            <StatCard
+              label={t('inventory.lowStockProducts')}
+              value={0}
+              icon="bell"
+              sparkline={SPARKLINE_DATA['inv-low']}
+              trendVariant="warning"
+              cardId="inv-low"
+            />
+            <StatCard
+              label={t('inventory.outOfStockProducts')}
+              value={0}
+              icon="inventory"
+              sparkline={SPARKLINE_DATA['inv-out']}
+              trendVariant="danger"
+              cardId="inv-out"
+            />
+          </div>
+        </div>
+        <div className="inv-empty">
+          <div className="inv-empty-icon">
+            <Icon name="inventory" size={48} />
+          </div>
+          <h3 className="inv-empty-title">{t('inventory.noItems')}</h3>
+          <p className="inv-empty-desc">{t('inventory.noItemsDesc')}</p>
+          <div className="inv-empty-actions">
+            <Button variant="primary" onClick={() => navigate('/products/create')}>
+              <Icon name="plus" size={16} />
+              {t('inventory.addProduct')}
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="inv-page">
@@ -413,7 +576,7 @@ export default function Inventory() {
         </div>
       </div>
 
-      {needsAttention.length > 0 && (
+      {Array.isArray(needsAttention) && needsAttention.length > 0 && (
         <Alert variant="warning" className="inv-alert inv-alert--compact" title={t('inventory.lowStockWarning')}>
           <span className="inv-alert-inline">
             <span className="inv-alert-count">{needsAttention.length}</span>
@@ -515,16 +678,14 @@ export default function Inventory() {
             </tr>
           </thead>
           <tbody>
-            {loading
-              ? renderLoadingState()
-              : pageRows.length === 0
-                ? renderEmptyState()
-                : pageRows.map((row, i) => renderRow(row, i)).filter(Boolean)}
+            {pageRows.length === 0
+              ? renderEmptyState()
+              : pageRows.map((row, i) => renderRow(row, i)).filter(Boolean)}
           </tbody>
         </table>
       </div>
 
-      {filtered.length > 0 && (
+      {Array.isArray(filtered) && filtered.length > 0 && (
         <div className="inv-pagination">
           <div className="inv-pagination-info">
             {t('inventory.showing')}{' '}
@@ -561,5 +722,13 @@ export default function Inventory() {
         onConfirm={handleAdjust}
       />
     </div>
+  );
+}
+
+export default function Inventory() {
+  return (
+    <InventoryErrorBoundary>
+      <InventoryInner />
+    </InventoryErrorBoundary>
   );
 }

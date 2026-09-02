@@ -18,10 +18,10 @@ import { useTranslation } from 'react-i18next';
 const PAGE_SIZE = 10;
 
 const statusConfig = {
-  ordered: { variant: 'info', label: 'Ordered', color: '#3b82f6' },
-  pending: { variant: 'warning', label: 'Pending', color: '#f59e0b' },
-  received: { variant: 'success', label: 'Received', color: '#22c55e' },
-  cancelled: { variant: 'danger', label: 'Cancelled', color: '#ef4444' },
+  ordered: { variant: 'info', label: 'Ordered', color: 'var(--color-info)' },
+  pending: { variant: 'warning', label: 'Pending', color: 'var(--color-warning)' },
+  received: { variant: 'success', label: 'Received', color: 'var(--color-success)' },
+  cancelled: { variant: 'danger', label: 'Cancelled', color: 'var(--color-danger)' },
 };
 
 export default function Purchases() {
@@ -221,7 +221,7 @@ export default function Purchases() {
       {/* KPI Cards */}
       <div className="purchases-kpis">
         <motion.div className="purchases-kpi-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="purchases-kpi-icon" style={{ backgroundColor: 'rgba(99, 102, 241, 0.1)', color: '#6366f1' }}>
+          <div className="purchases-kpi-icon" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary)' }}>
             <Icon name="sales" size={20} />
           </div>
           <div className="purchases-kpi-content">
@@ -230,7 +230,7 @@ export default function Purchases() {
           </div>
         </motion.div>
         <motion.div className="purchases-kpi-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
-          <div className="purchases-kpi-icon" style={{ backgroundColor: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6' }}>
+          <div className="purchases-kpi-icon" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary)' }}>
             <Icon name="arrow-right" size={20} />
           </div>
           <div className="purchases-kpi-content">
@@ -239,7 +239,7 @@ export default function Purchases() {
           </div>
         </motion.div>
         <motion.div className="purchases-kpi-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <div className="purchases-kpi-icon" style={{ backgroundColor: 'rgba(34, 197, 94, 0.1)', color: '#22c55e' }}>
+          <div className="purchases-kpi-icon" style={{ backgroundColor: 'var(--color-success-soft)', color: 'var(--color-success)' }}>
             <Icon name="check" size={20} />
           </div>
           <div className="purchases-kpi-content">
@@ -248,7 +248,7 @@ export default function Purchases() {
           </div>
         </motion.div>
         <motion.div className="purchases-kpi-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-          <div className="purchases-kpi-icon" style={{ backgroundColor: 'rgba(239, 68, 68, 0.1)', color: '#ef4444' }}>
+          <div className="purchases-kpi-icon" style={{ backgroundColor: 'var(--color-danger-soft)', color: 'var(--color-danger)' }}>
             <Icon name="close" size={20} />
           </div>
           <div className="purchases-kpi-content">
@@ -257,7 +257,7 @@ export default function Purchases() {
           </div>
         </motion.div>
         <motion.div className="purchases-kpi-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-          <div className="purchases-kpi-icon" style={{ backgroundColor: 'rgba(168, 85, 247, 0.1)', color: '#a855f7' }}>
+          <div className="purchases-kpi-icon" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary)' }}>
             <Icon name="reports" size={20} />
           </div>
           <div className="purchases-kpi-content">
@@ -266,7 +266,7 @@ export default function Purchases() {
           </div>
         </motion.div>
         <motion.div className="purchases-kpi-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
-          <div className="purchases-kpi-icon" style={{ backgroundColor: 'rgba(245, 158, 11, 0.1)', color: '#f59e0b' }}>
+          <div className="purchases-kpi-icon" style={{ backgroundColor: 'var(--color-warning-soft)', color: 'var(--color-warning)' }}>
             <Icon name="bell" size={20} />
           </div>
           <div className="purchases-kpi-content">

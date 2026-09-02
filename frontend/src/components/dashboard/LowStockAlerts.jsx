@@ -2,25 +2,29 @@ import React, { memo } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Icon from '../common/Icon.jsx';
+import { useChartTheme } from '../../hooks/useChartTheme.js';
 
 const LowStockAlerts = memo(function LowStockAlerts({ items = [] }) {
   const { t } = useTranslation();
+  const theme = useChartTheme();
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-2xl border border-white/[0.06] bg-white/[0.03] backdrop-blur-xl p-6 overflow-hidden relative h-full shadow-card"
+      className="rounded-2xl backdrop-blur-xl p-6 overflow-hidden relative h-full shadow-card"
+      style={{ background: 'var(--dash-glass-bg)', border: '1px solid var(--dash-glass-border)' }}
     >
       <div className="absolute inset-0 bg-gradient-to-br from-rose-500/[0.02] to-transparent pointer-events-none" />
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-px" style={{ background: 'linear-gradient(to right, transparent, var(--dash-glass-highlight), transparent)', opacity: theme.isDark ? 1 : 0.5 }} />
 
       <div className="relative">
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h3 className="text-[15px] font-semibold text-white mb-0.5">{t('dashboard.lowStock.title')}</h3>
-            <p className="text-[12px] text-slate-400">{t('dashboard.lowStock.description', { count: items.length })}</p>
+            <h3 className={`text-[15px] font-semibold mb-0.5 ${theme.textPrimary}`}>{t('dashboard.lowStock.title')}</h3>
+            <p className={`text-[12px] ${theme.textSecondary}`}>{t('dashboard.lowStock.description', { count: items.length })}</p>
           </div>
           <div className="w-8 h-8 rounded-lg bg-rose-500/10 flex items-center justify-center">
             <Icon name="alert" size={16} className="text-rose-400" />
@@ -32,8 +36,8 @@ const LowStockAlerts = memo(function LowStockAlerts({ items = [] }) {
             <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center mb-3">
               <Icon name="check" size={24} className="text-emerald-400" />
             </div>
-            <p className="text-[13px] text-slate-400">{t('dashboard.lowStock.emptyTitle')}</p>
-            <p className="text-[11px] text-slate-500 mt-1">{t('dashboard.lowStock.emptyDesc')}</p>
+            <p className={`text-[13px] ${theme.textSecondary}`}>{t('dashboard.lowStock.emptyTitle')}</p>
+            <p className={`text-[11px] mt-1 ${theme.textMuted}`}>{t('dashboard.lowStock.emptyDesc')}</p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -65,14 +69,14 @@ const LowStockAlerts = memo(function LowStockAlerts({ items = [] }) {
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <p className="text-[13px] font-medium text-white truncate">{item.name}</p>
+                      <p className={`text-[13px] font-medium truncate ${theme.textPrimary}`}>{item.name}</p>
                       {isCritical && (
                         <span className="text-[9px] font-bold text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded">
                           {t('common.status.error')}
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-0.5">{item.sku}</p>
+                    <p className={`text-[11px] mt-0.5 ${theme.textMuted}`}>{item.sku}</p>
                   </div>
 
                   <div className="text-right flex-shrink-0">
@@ -85,8 +89,11 @@ const LowStockAlerts = memo(function LowStockAlerts({ items = [] }) {
                   </div>
 
                   {/* Action button on hover */}
-                  <button className="opacity-0 group-hover/alert:opacity-100 transition-all w-7 h-7 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] flex items-center justify-center flex-shrink-0">
-                    <Icon name="eye" size={14} className="text-slate-400" />
+                  <button
+                    className="opacity-0 group-hover/alert:opacity-100 transition-all w-7 h-7 rounded-lg hover:brightness-150 flex items-center justify-center flex-shrink-0"
+                    style={{ background: 'var(--dash-icon-bg)' }}
+                  >
+                    <Icon name="eye" size={14} className={theme.textSecondary} />
                   </button>
                 </motion.div>
               );
@@ -96,7 +103,7 @@ const LowStockAlerts = memo(function LowStockAlerts({ items = [] }) {
 
         {/* View all link */}
         {items.length > 5 && (
-          <div className="mt-4 pt-3 border-t border-white/[0.04]">
+          <div className="mt-4 pt-3" style={{ borderTop: '1px solid var(--dash-glass-border)' }}>
             <button className="w-full text-center text-[12px] font-medium text-rose-400 hover:text-rose-300 transition-colors">
               View all {items.length} alerts →
             </button>

@@ -17,8 +17,13 @@ export default function SessionExpired() {
   };
 
   return (
-    <div className="login-page">
-      <div className="login-card login-card--narrow">
+    <div className="auth-page">
+      <div className="auth-particles">
+        <div className="auth-orb auth-orb--blue" />
+        <div className="auth-orb auth-orb--cyan" />
+        <div className="auth-orb auth-orb--violet" />
+      </div>
+      <div className="auth-card auth-card--narrow" style={{ position: 'relative', zIndex: 2 }}>
         <div className="auth-error-icon auth-error-icon--warning">
           <Icon name="logout" size={44} />
         </div>
@@ -29,15 +34,15 @@ export default function SessionExpired() {
           {t('auth.sessionExpiredMessage')}
         </Typography>
         {done && (
-          <Alert variant="info" role="status">
+          <Alert variant="info" className="auth-alert" role="status">
             {t('auth.redirectingToSignIn')}
           </Alert>
         )}
-        <Button variant="primary" className="login-submit" onClick={handleLogin}>
+        <Button variant="primary" className="auth-submit" onClick={handleLogin} style={{ marginTop: 16 }}>
           {t('auth.signInAgain')}
         </Button>
-        <Typography variant="body" color="muted" align="center">
-          <Link to="/" className="login-link">
+        <Typography variant="body" color="muted" align="center" style={{ marginTop: 16 }}>
+          <Link to="/" className="auth-link">
             {t('auth.goHome')}
           </Link>
         </Typography>

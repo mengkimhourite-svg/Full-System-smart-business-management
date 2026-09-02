@@ -6,7 +6,7 @@ const PageHeader = memo(function PageHeader({ title, subtitle, actions, breadcru
   const renderIcon = () => {
     if (!icon) return null;
     if (typeof icon === 'string') {
-      return <Icon name={icon} size={24} className="text-white" />;
+      return <Icon name={icon} size={24} style={{ color: 'var(--header-text)' }} />;
     }
     return icon;
   };
@@ -16,10 +16,17 @@ const PageHeader = memo(function PageHeader({ title, subtitle, actions, breadcru
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="relative mb-6 p-5 rounded-2xl border border-white/[0.06] bg-white/[0.03] backdrop-blur-xl overflow-hidden"
+      className="relative mb-6 p-5 rounded-2xl backdrop-blur-xl overflow-hidden"
+      style={{
+        background: 'var(--header-bg)',
+        border: '1px solid var(--header-border)',
+      }}
     >
       {/* Top edge highlight */}
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
+      <div
+        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent"
+        style={{ background: 'linear-gradient(to right, transparent, var(--header-highlight), transparent)' }}
+      />
 
       {/* Background gradient */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-500/[0.02] via-transparent to-transparent pointer-events-none" />
@@ -32,19 +39,43 @@ const PageHeader = memo(function PageHeader({ title, subtitle, actions, breadcru
             </div>
           )}
           <div>
-            <h1 className="text-[20px] font-bold text-white tracking-tight">{title}</h1>
-            {subtitle && <p className="text-[13px] text-slate-400 mt-0.5">{subtitle}</p>}
+            <h1
+              className="text-[20px] font-bold tracking-tight"
+              style={{ color: 'var(--header-text)' }}
+            >
+              {title}
+            </h1>
+            {subtitle && (
+              <p
+                className="text-[13px] mt-0.5"
+                style={{ color: 'var(--header-text-secondary)' }}
+              >
+                {subtitle}
+              </p>
+            )}
           </div>
         </div>
 
         <div className="flex items-center gap-3">
           {search && (
             <div className="relative">
-              <Icon name="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Icon
+                name="search"
+                size={16}
+                className="absolute left-3 top-1/2 -translate-y-1/2"
+                style={{ color: 'var(--header-input-placeholder)' }}
+              />
               <input
                 type="text"
                 placeholder={search.placeholder || 'Search...'}
-                className="w-64 h-9 pl-9 pr-4 rounded-lg bg-white/[0.05] border border-white/[0.08] text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-blue-500/50 focus:bg-white/[0.08] transition-all duration-200"
+                className="w-64 h-9 pl-9 pr-4 rounded-lg text-[13px] focus:outline-none transition-all duration-200"
+                style={{
+                  background: 'var(--header-input-bg)',
+                  border: '1px solid var(--header-input-border)',
+                  color: 'var(--header-input-text)',
+                }}
+                onFocus={(e) => { e.target.style.borderColor = 'var(--color-primary)'; }}
+                onBlur={(e) => { e.target.style.borderColor = 'var(--header-input-border)'; }}
                 onChange={search.onChange}
                 value={search.value}
               />
@@ -56,20 +87,28 @@ const PageHeader = memo(function PageHeader({ title, subtitle, actions, breadcru
 
       {/* Breadcrumbs */}
       {breadcrumbs && (
-        <div className="relative mt-3 pt-3 border-t border-white/[0.04]">
+        <div
+          className="relative mt-3 pt-3"
+          style={{ borderTop: '1px solid var(--header-border)' }}
+        >
           <div className="flex items-center gap-2 text-[12px]">
             {breadcrumbs.map((crumb, i) => (
               <React.Fragment key={i}>
-                {i > 0 && <span className="text-slate-500">/</span>}
+                {i > 0 && (
+                  <span style={{ color: 'var(--header-text-secondary)', opacity: 0.5 }}>/</span>
+                )}
                 {crumb.href ? (
                   <a
                     href={crumb.href}
-                    className="text-slate-400 hover:text-white transition-colors"
+                    className="transition-colors hover:opacity-100"
+                    style={{ color: 'var(--header-text-secondary)' }}
                   >
                     {crumb.label}
                   </a>
                 ) : (
-                  <span className="text-white font-medium">{crumb.label}</span>
+                  <span className="font-medium" style={{ color: 'var(--header-text)' }}>
+                    {crumb.label}
+                  </span>
                 )}
               </React.Fragment>
             ))}

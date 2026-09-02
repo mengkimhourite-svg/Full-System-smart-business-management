@@ -3,38 +3,38 @@ import { motion } from 'framer-motion';
 
 const VARIANTS = {
   default: {
-    bg: 'bg-white/[0.03]',
-    border: 'border-white/[0.06]',
+    bg: 'var(--dash-glass-bg)',
+    border: 'var(--dash-glass-border)',
     glow: 'rgba(255,255,255,0.03)',
   },
   primary: {
-    bg: 'bg-blue-500/[0.03]',
-    border: 'border-blue-500/[0.08]',
+    bg: 'rgba(59,130,246,0.03)',
+    border: 'rgba(59,130,246,0.08)',
     glow: 'rgba(59,130,246,0.08)',
   },
   success: {
-    bg: 'bg-emerald-500/[0.03]',
-    border: 'border-emerald-500/[0.08]',
+    bg: 'rgba(16,185,129,0.03)',
+    border: 'rgba(16,185,129,0.08)',
     glow: 'rgba(16,185,129,0.08)',
   },
   warning: {
-    bg: 'bg-amber-500/[0.03]',
-    border: 'border-amber-500/[0.08]',
+    bg: 'rgba(245,158,11,0.03)',
+    border: 'rgba(245,158,11,0.08)',
     glow: 'rgba(245,158,11,0.08)',
   },
   danger: {
-    bg: 'bg-rose-500/[0.03]',
-    border: 'border-rose-500/[0.08]',
+    bg: 'rgba(244,63,94,0.03)',
+    border: 'rgba(244,63,94,0.08)',
     glow: 'rgba(244,63,94,0.08)',
   },
   info: {
-    bg: 'bg-cyan-500/[0.03]',
-    border: 'border-cyan-500/[0.08]',
+    bg: 'rgba(6,182,212,0.03)',
+    border: 'rgba(6,182,212,0.08)',
     glow: 'rgba(6,182,212,0.08)',
   },
   violet: {
-    bg: 'bg-violet-500/[0.03]',
-    border: 'border-violet-500/[0.08]',
+    bg: 'rgba(139,92,246,0.03)',
+    border: 'rgba(139,92,246,0.08)',
     glow: 'rgba(139,92,246,0.08)',
   },
 };
@@ -91,19 +91,25 @@ const GlassCard = memo(function GlassCard({
       onMouseMove={handleMouseMove}
       className={`
         group relative overflow-hidden rounded-2xl
-        border ${v.border} ${v.bg}
         backdrop-blur-xl
         shadow-card
-        ${hover ? 'hover:shadow-card-hover hover:border-white/[0.1] transition-all duration-300' : ''}
+        ${hover ? 'hover:shadow-card-hover transition-all duration-300' : ''}
         ${noPadding ? '' : s}
         ${className}
       `}
+      style={{
+        background: v.bg,
+        border: `1px solid ${v.border}`,
+      }}
       {...props}
     >
       {/* Multi-layer glass effect */}
       <div className="absolute inset-0 rounded-2xl pointer-events-none">
         {/* Top edge highlight */}
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
+        <div
+          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent"
+          style={{ background: 'linear-gradient(to right, transparent, var(--dash-glass-highlight), transparent)' }}
+        />
 
         {/* Inner glow */}
         <div
@@ -114,19 +120,22 @@ const GlassCard = memo(function GlassCard({
         />
 
         {/* Subtle gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-br from-white/[0.02] via-transparent to-transparent" />
+        <div
+          className="absolute inset-0 bg-gradient-to-br via-transparent to-transparent"
+          style={{ background: 'linear-gradient(to bottom right, var(--dash-stat-bg), transparent, transparent)' }}
+        />
       </div>
 
       {/* Content */}
       <div className="relative z-10">
         {header && (
-          <div className="mb-4 pb-3 border-b border-white/[0.06]">
+          <div className="mb-4 pb-3" style={{ borderBottom: '1px solid var(--dash-glass-border)' }}>
             {header}
           </div>
         )}
         {children}
         {footer && (
-          <div className="mt-4 pt-3 border-t border-white/[0.06]">
+          <div className="mt-4 pt-3" style={{ borderTop: '1px solid var(--dash-glass-border)' }}>
             {footer}
           </div>
         )}
@@ -167,8 +176,18 @@ export const MetricCard = memo(function MetricCard({
     <GlassCard variant="default" size="md" className={className}>
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-medium text-slate-400 truncate mb-1">{label}</p>
-          <p className="text-[26px] font-bold text-white tracking-tight leading-none">{value}</p>
+          <p
+            className="text-[13px] font-medium truncate mb-1"
+            style={{ color: 'var(--color-text-secondary)' }}
+          >
+            {label}
+          </p>
+          <p
+            className="text-[26px] font-bold tracking-tight leading-none"
+            style={{ color: 'var(--color-text-primary)' }}
+          >
+            {value}
+          </p>
         </div>
         {icon && (
           <div className={`flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br ${iconColors[iconColor] || iconColors.blue} flex items-center justify-center shadow-lg`}>
@@ -178,7 +197,10 @@ export const MetricCard = memo(function MetricCard({
       </div>
 
       {(change !== undefined || sparkline) && (
-        <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/[0.06]">
+        <div
+          className="flex items-center justify-between gap-2 pt-3"
+          style={{ borderTop: '1px solid var(--dash-glass-border)' }}
+        >
           {change !== undefined && (
             <span className={`inline-flex items-center gap-1 text-[12px] font-semibold px-2 py-0.5 rounded-full ${changeColors[changeType] || changeColors.neutral}`}>
               {changeType === 'positive' && <span className="text-[10px]">↑</span>}
@@ -205,14 +227,20 @@ export const GlassPanel = memo(function GlassPanel({
   return (
     <div
       className={`
-        rounded-2xl border border-white/[0.06] bg-white/[0.03]
-        backdrop-blur-xl overflow-hidden relative
+        rounded-2xl backdrop-blur-xl overflow-hidden relative
         ${className}
       `}
+      style={{
+        background: 'var(--dash-glass-bg)',
+        border: '1px solid var(--dash-glass-border)',
+      }}
       {...props}
     >
       {/* Top edge highlight */}
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent pointer-events-none" />
+      <div
+        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent pointer-events-none"
+        style={{ background: 'linear-gradient(to right, transparent, var(--dash-glass-highlight), transparent)' }}
+      />
 
       {/* Content */}
       <div className="relative z-10">

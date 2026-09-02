@@ -2,6 +2,7 @@ import React, { memo, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Icon from '../common/Icon.jsx';
+import { useChartTheme } from '../../hooks/useChartTheme.js';
 
 const VARIANT_STYLES = {
   primary: {
@@ -44,7 +45,8 @@ const VARIANT_STYLES = {
 
 const QuickActions = memo(function QuickActions({ actions = [] }) {
   const { t } = useTranslation();
-  // Keyboard shortcuts
+  const theme = useChartTheme();
+
   const handleKeyDown = useCallback((e) => {
     if (e.metaKey || e.ctrlKey) {
       const key = parseInt(e.key);
@@ -65,20 +67,21 @@ const QuickActions = memo(function QuickActions({ actions = [] }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-2xl border border-white/[0.06] bg-white/[0.03] backdrop-blur-xl p-6 overflow-hidden relative h-full shadow-card"
+      className="rounded-2xl backdrop-blur-xl p-6 overflow-hidden relative h-full shadow-card"
+      style={{ background: 'var(--dash-glass-bg)', border: '1px solid var(--dash-glass-border)' }}
     >
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-px" style={{ background: 'linear-gradient(to right, transparent, var(--dash-glass-highlight), transparent)', opacity: theme.isDark ? 1 : 0.5 }} />
 
       <div className="relative">
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h3 className="text-[15px] font-semibold text-white mb-0.5">{t('dashboard.quickActions')}</h3>
-            <p className="text-[12px] text-slate-400">{t('dashboard.frequentlyUsed')}</p>
+            <h3 className={`text-[15px] font-semibold mb-0.5 ${theme.textPrimary}`}>{t('dashboard.quickActions')}</h3>
+            <p className={`text-[12px] ${theme.textSecondary}`}>{t('dashboard.frequentlyUsed')}</p>
           </div>
-          <div className="flex items-center gap-1 px-2 py-1 rounded-md bg-white/[0.03] border border-white/[0.06]">
-            <span className="text-[10px] text-slate-500">⌘ +</span>
-            <span className="text-[10px] text-slate-400">1-{actions.length}</span>
+          <div className="flex items-center gap-1 px-2 py-1 rounded-md" style={{ background: 'var(--dash-kbd-bg)', border: '1px solid var(--dash-kbd-border)' }}>
+            <span className={`text-[10px] ${theme.textMuted}`}>⌘ +</span>
+            <span className={`text-[10px] ${theme.textSecondary}`}>1-{actions.length}</span>
           </div>
         </div>
 
@@ -103,22 +106,22 @@ const QuickActions = memo(function QuickActions({ actions = [] }) {
                 `}
               >
                 {/* Keyboard shortcut badge */}
-                <span className="absolute top-2 right-2 text-[9px] font-medium text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span className={`absolute top-2 right-2 text-[9px] font-medium opacity-0 group-hover:opacity-100 transition-opacity ${theme.textMuted}`}>
                   ⌘{i + 1}
                 </span>
 
-                <div className={`w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center ${style.icon}`}>
-                  <Icon name={action.icon} size={22} />
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'var(--dash-icon-bg)' }}>
+                  <Icon name={action.icon} size={22} className={style.icon} />
                 </div>
-                <span className="text-[12px] font-medium text-white/80">{action.label}</span>
+                <span className={`text-[12px] font-medium ${theme.textPrimary} opacity-80`}>{action.label}</span>
               </motion.button>
             );
           })}
         </div>
 
         {/* Recent actions hint */}
-        <div className="mt-4 pt-3 border-t border-white/[0.04]">
-          <p className="text-[11px] text-slate-500 text-center">
+        <div className="mt-4 pt-3" style={{ borderTop: '1px solid var(--dash-glass-border)' }}>
+          <p className={`text-[11px] text-center ${theme.textMuted}`}>
             {t('dashboard.pressForCommand', { key: 'Ctrl+K' })}
           </p>
         </div>

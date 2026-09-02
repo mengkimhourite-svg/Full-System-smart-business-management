@@ -9,6 +9,7 @@ export function useAsync(fn, deps = [], { immediate = true } = {}) {
   const [data, setData] = useState(undefined);
   const [loading, setLoading] = useState(immediate);
   const [error, setError] = useState(null);
+  const mountedRef = useRef(true);
   const fnRef = useRef(fn);
   fnRef.current = fn;
 
@@ -17,18 +18,24 @@ export function useAsync(fn, deps = [], { immediate = true } = {}) {
     setError(null);
     try {
       const result = await fnRef.current();
-      setData(result);
-      setLoading(false);
+      if (mountedRef.current) {
+        setData(result);
+        setLoading(false);
+      }
       return result;
     } catch (err) {
-      setError(err);
-      setLoading(false);
+      if (mountedRef.current) {
+        setError(err);
+        setLoading(false);
+      }
       return undefined;
     }
   }, []);
 
   useEffect(() => {
+    mountedRef.current = true;
     if (immediate) run();
+    return () => { mountedRef.current = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 

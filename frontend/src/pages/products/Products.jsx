@@ -379,9 +379,9 @@ export default function Products() {
                             className="product-stock-fill"
                             style={{
                               width: `${Math.min((product.stock / 100) * 100, 100)}%`,
-                              backgroundColor: product.stock === 0 ? '#f43f5e' :
-                                product.stock <= 10 ? '#f59e0b' :
-                                product.stock <= 25 ? '#3b82f6' : '#22c55e'
+                              backgroundColor: product.stock === 0 ? 'var(--color-danger)' :
+                                product.stock <= 10 ? 'var(--color-warning)' :
+                                product.stock <= 25 ? 'var(--color-info)' : 'var(--color-success)'
                             }}
                           />
                         </div>
@@ -469,9 +469,9 @@ export default function Products() {
                         className="product-stock-fill"
                         style={{
                           width: `${Math.min((product.stock / 100) * 100, 100)}%`,
-                          backgroundColor: product.stock === 0 ? '#f43f5e' :
-                            product.stock <= 10 ? '#f59e0b' :
-                            product.stock <= 25 ? '#3b82f6' : '#22c55e'
+                          backgroundColor: product.stock === 0 ? 'var(--color-danger)' :
+                            product.stock <= 10 ? 'var(--color-warning)' :
+                            product.stock <= 25 ? 'var(--color-info)' : 'var(--color-success)'
                         }}
                       />
                     </div>

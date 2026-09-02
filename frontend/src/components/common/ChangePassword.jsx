@@ -14,10 +14,10 @@ const getPasswordStrength = (password) => {
   if (/\d/.test(password)) score++;
   if (/[^a-zA-Z0-9]/.test(password)) score++;
 
-  if (score <= 2) return { score, label: 'Weak', color: '#f43f5e' };
-  if (score <= 3) return { score, label: 'Fair', color: '#f59e0b' };
-  if (score <= 4) return { score, label: 'Good', color: '#3b82f6' };
-  return { score, label: 'Strong', color: '#22c55e' };
+  if (score <= 2) return { score, label: 'Weak', color: 'var(--color-danger)' };
+  if (score <= 3) return { score, label: 'Fair', color: 'var(--color-warning)' };
+  if (score <= 4) return { score, label: 'Good', color: 'var(--color-info)' };
+  return { score, label: 'Strong', color: 'var(--color-success)' };
 };
 
 export default function ChangePassword({ onSubmit }) {

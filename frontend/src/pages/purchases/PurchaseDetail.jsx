@@ -13,10 +13,10 @@ import { useAsync } from '../../hooks/useAsync.js';
 import { getPurchase, receivePurchase, cancelPurchase, deletePurchase } from '../../services/purchaseApi.js';
 
 const statusConfig = {
-  ordered: { variant: 'info', label: 'Ordered', color: '#3b82f6' },
-  pending: { variant: 'warning', label: 'Pending', color: '#f59e0b' },
-  received: { variant: 'success', label: 'Received', color: '#22c55e' },
-  cancelled: { variant: 'danger', label: 'Cancelled', color: '#ef4444' },
+  ordered: { variant: 'info', label: 'Ordered', color: 'var(--color-info)' },
+  pending: { variant: 'warning', label: 'Pending', color: 'var(--color-warning)' },
+  received: { variant: 'success', label: 'Received', color: 'var(--color-success)' },
+  cancelled: { variant: 'danger', label: 'Cancelled', color: 'var(--color-danger)' },
 };
 
 export default function PurchaseDetail() {

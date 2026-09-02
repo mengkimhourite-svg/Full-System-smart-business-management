@@ -2,6 +2,7 @@ import React, { memo } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Icon from '../common/Icon.jsx';
+import { useChartTheme } from '../../hooks/useChartTheme.js';
 
 const TYPE_CONFIG = {
   sale: { icon: 'sales', color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20', label: 'Sale' },
@@ -13,22 +14,25 @@ const TYPE_CONFIG = {
 
 const ActivityTimeline = memo(function ActivityTimeline({ activities = [] }) {
   const { t } = useTranslation();
+  const theme = useChartTheme();
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-2xl border border-white/[0.06] bg-white/[0.03] backdrop-blur-xl p-6 overflow-hidden relative shadow-card"
+      className="rounded-2xl backdrop-blur-xl p-6 overflow-hidden relative shadow-card"
+      style={{ background: 'var(--dash-glass-bg)', border: '1px solid var(--dash-glass-border)' }}
     >
       <div className="absolute inset-0 bg-gradient-to-br from-blue-500/[0.02] to-transparent pointer-events-none" />
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-px" style={{ background: 'linear-gradient(to right, transparent, var(--dash-glass-highlight), transparent)', opacity: theme.isDark ? 1 : 0.5 }} />
 
       <div className="relative">
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h3 className="text-[15px] font-semibold text-white mb-0.5">{t('dashboard.activityTimeline')}</h3>
-            <p className="text-[12px] text-slate-400">{t('dashboard.recentActivity')}</p>
+            <h3 className={`text-[15px] font-semibold mb-0.5 ${theme.textPrimary}`}>{t('dashboard.activityTimeline')}</h3>
+            <p className={`text-[12px] ${theme.textSecondary}`}>{t('dashboard.recentActivity')}</p>
           </div>
           <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center">
             <Icon name="dashboard" size={16} className="text-blue-400" />
@@ -37,16 +41,16 @@ const ActivityTimeline = memo(function ActivityTimeline({ activities = [] }) {
 
         {activities.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
-            <div className="w-12 h-12 rounded-xl bg-white/[0.05] flex items-center justify-center mb-3">
-              <Icon name="dashboard" size={24} className="text-slate-500" />
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-3" style={{ background: 'var(--dash-icon-bg)' }}>
+              <Icon name="dashboard" size={24} className={theme.textMuted} />
             </div>
-            <p className="text-[13px] text-slate-400">{t('dashboard.noActivity')}</p>
-            <p className="text-[11px] text-slate-500 mt-1">{t('dashboard.activityAppears')}</p>
+            <p className={`text-[13px] ${theme.textSecondary}`}>{t('dashboard.noActivity')}</p>
+            <p className={`text-[11px] mt-1 ${theme.textMuted}`}>{t('dashboard.activityAppears')}</p>
           </div>
         ) : (
           <div className="relative">
             {/* Timeline line */}
-            <div className="absolute left-[19px] top-4 bottom-4 w-px bg-gradient-to-b from-white/[0.08] via-white/[0.04] to-transparent" />
+            <div className="absolute left-[19px] top-4 bottom-4 w-px" style={{ background: 'linear-gradient(to bottom, var(--dash-timeline-line), var(--dash-timeline-line-fade), transparent)' }} />
 
             <div className="space-y-1">
               {activities.map((activity, i) => {
@@ -57,7 +61,7 @@ const ActivityTimeline = memo(function ActivityTimeline({ activities = [] }) {
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.3, delay: i * 0.06 }}
-                    className="group/activity flex items-start gap-3 p-2 rounded-xl hover:bg-white/[0.03] transition-all duration-200"
+                    className={`group/activity flex items-start gap-3 p-2 rounded-xl transition-all duration-200 ${theme.hoverBg}`}
                   >
                     <div className={`
                       relative z-10 w-10 h-10 rounded-xl ${config.bg} border ${config.border}
@@ -73,11 +77,11 @@ const ActivityTimeline = memo(function ActivityTimeline({ activities = [] }) {
                           {config.label}
                         </span>
                       </div>
-                      <p className="text-[13px] text-white leading-snug">{activity.message}</p>
+                      <p className={`text-[13px] leading-snug ${theme.textPrimary}`}>{activity.message}</p>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[11px] text-slate-500">{activity.time}</span>
-                        <span className="text-[10px] text-slate-600">·</span>
-                        <span className="text-[11px] text-slate-500">{activity.user}</span>
+                        <span className={`text-[11px] ${theme.textMuted}`}>{activity.time}</span>
+                        <span className={`text-[10px] ${theme.textMuted}`}>·</span>
+                        <span className={`text-[11px] ${theme.textMuted}`}>{activity.user}</span>
                       </div>
                     </div>
                   </motion.div>
@@ -89,7 +93,7 @@ const ActivityTimeline = memo(function ActivityTimeline({ activities = [] }) {
 
         {/* View all link */}
         {activities.length > 5 && (
-          <div className="mt-4 pt-3 border-t border-white/[0.04]">
+          <div className="mt-4 pt-3" style={{ borderTop: '1px solid var(--dash-glass-border)' }}>
             <button className="w-full text-center text-[12px] font-medium text-blue-400 hover:text-blue-300 transition-colors">
               View all activity →
             </button>

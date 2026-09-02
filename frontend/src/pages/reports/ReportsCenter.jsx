@@ -9,21 +9,22 @@ import Icon from '../../components/common/Icon.jsx';
 import Pagination from '../../components/business/Pagination.jsx';
 import ActionButtons from '../../components/common/actions/ActionButtons.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
+import { useChartTheme } from '../../hooks/useChartTheme.js';
 import { getReportsCenter } from '../../services/reportApi.js';
 import { formatCurrency, formatDate } from '../../utils/format.js';
 
 const PAGE_SIZE = 10;
 
 const categoryConfig = {
-  Sales: { color: '#6366f1', icon: 'sales' },
-  Purchases: { color: '#22c55e', icon: 'cart' },
-  Inventory: { color: '#f59e0b', icon: 'inventory' },
-  Products: { color: '#06b6d4', icon: 'products' },
-  Customers: { color: '#a855f7', icon: 'customers' },
-  Suppliers: { color: '#f97316', icon: 'suppliers' },
-  Expenses: { color: '#ef4444', icon: 'reports' },
-  Finance: { color: '#10b981', icon: 'reports' },
-  'AI Insights': { color: '#8b5cf6', icon: 'ai' },
+  Sales: { color: 'var(--color-info)', icon: 'sales' },
+  Purchases: { color: 'var(--color-success)', icon: 'cart' },
+  Inventory: { color: 'var(--color-warning)', icon: 'inventory' },
+  Products: { color: 'var(--color-info)', icon: 'products' },
+  Customers: { color: 'var(--color-secondary)', icon: 'customers' },
+  Suppliers: { color: 'var(--color-warning)', icon: 'suppliers' },
+  Expenses: { color: 'var(--color-danger)', icon: 'reports' },
+  Finance: { color: 'var(--color-success)', icon: 'reports' },
+  'AI Insights': { color: 'var(--color-secondary)', icon: 'ai' },
 };
 
 const statusConfig = {
@@ -80,6 +81,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 };
 
 export default function ReportsCenter() {
+  const theme = useChartTheme();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
@@ -144,7 +146,7 @@ export default function ReportsCenter() {
     { key: 'id', header: 'ID', sortable: true, render: (v) => <span className="report-id-badge">{formatReportId(v)}</span> },
     { key: 'name', header: 'Report Name', sortable: true, render: (v) => <span className="report-name">{v}</span> },
     { key: 'category', header: 'Category', sortable: true, className: 'text-center', render: (v) => {
-      const config = categoryConfig[v] || { color: '#6b7280', icon: 'reports' };
+      const config = categoryConfig[v] || { color: 'var(--color-text-muted)', icon: 'reports' };
       return (
         <span className="report-category-badge" style={{ backgroundColor: `${config.color}20`, color: config.color }}>
           <Icon name={config.icon} size={12} />
@@ -180,7 +182,7 @@ export default function ReportsCenter() {
     )},
   ];
 
-  const PIE_COLORS = ['#6366f1', '#22c55e', '#f59e0b', '#ef4444', '#a855f7'];
+  const PIE_COLORS = [theme.series.customers, theme.status.success, theme.status.warning, theme.status.danger, theme.series.bar];
 
   return (
     <div className="reports-center-page">
@@ -235,9 +237,9 @@ export default function ReportsCenter() {
                         <stop offset="95%" stopColor="#a855f7" stopOpacity={0}/>
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                    <XAxis dataKey="name" stroke="#6b7280" fontSize={12} />
-                    <YAxis stroke="#6b7280" fontSize={12} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                    <XAxis dataKey="name" stroke={theme.tick} fontSize={12} />
+                    <YAxis stroke={theme.tick} fontSize={12} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
                     <Tooltip content={<CustomTooltip />} />
                     <Legend />
                     <Area type="monotone" dataKey="actual" stroke="#6366f1" fillOpacity={1} fill="url(#colorActual)" name="Actual" />
@@ -256,10 +258,10 @@ export default function ReportsCenter() {
               <div className="reports-center-chart-container">
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={charts.salesPerformance?.labels?.map((l, i) => ({ name: l, revenue: charts.salesPerformance.revenue?.[i], orders: charts.salesPerformance.orders?.[i] })) || []}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                    <XAxis dataKey="name" stroke="#6b7280" fontSize={12} />
-                    <YAxis yAxisId="left" stroke="#6b7280" fontSize={12} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
-                    <YAxis yAxisId="right" orientation="right" stroke="#6b7280" fontSize={12} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                    <XAxis dataKey="name" stroke={theme.tick} fontSize={12} />
+                    <YAxis yAxisId="left" stroke={theme.tick} fontSize={12} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
+                    <YAxis yAxisId="right" orientation="right" stroke={theme.tick} fontSize={12} />
                     <Tooltip content={<CustomTooltip />} />
                     <Legend />
                     <Bar yAxisId="left" dataKey="revenue" fill="#6366f1" name="Revenue" radius={[4, 4, 0, 0]} />
@@ -307,9 +309,9 @@ export default function ReportsCenter() {
               <div className="reports-center-chart-container">
                 <ResponsiveContainer width="100%" height={300}>
                   <LineChart data={charts.profitOverview?.labels?.map((l, i) => ({ name: l, revenue: charts.profitOverview.revenue?.[i], expenses: charts.profitOverview.expenses?.[i], profit: charts.profitOverview.profit?.[i] })) || []}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                    <XAxis dataKey="name" stroke="#6b7280" fontSize={12} />
-                    <YAxis stroke="#6b7280" fontSize={12} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                    <XAxis dataKey="name" stroke={theme.tick} fontSize={12} />
+                    <YAxis stroke={theme.tick} fontSize={12} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
                     <Tooltip content={<CustomTooltip />} />
                     <Legend />
                     <Line type="monotone" dataKey="revenue" stroke="#6366f1" strokeWidth={2} dot={{ r: 4 }} name="Revenue" />
@@ -329,9 +331,9 @@ export default function ReportsCenter() {
               <div className="reports-center-chart-container">
                 <ResponsiveContainer width="100%" height={300}>
                   <BarChart data={charts.productPerformance || []} layout="vertical">
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                    <XAxis type="number" stroke="#6b7280" fontSize={12} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
-                    <YAxis type="category" dataKey="name" stroke="#6b7280" fontSize={11} width={140} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={theme.grid} />
+                    <XAxis type="number" stroke={theme.tick} fontSize={12} tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
+                    <YAxis type="category" dataKey="name" stroke={theme.tick} fontSize={11} width={140} />
                     <Tooltip content={<CustomTooltip />} />
                     <Bar dataKey="revenue" fill="#6366f1" name="Revenue" radius={[0, 4, 4, 0]} />
                   </BarChart>
@@ -348,7 +350,7 @@ export default function ReportsCenter() {
             </div>
             <div className="reports-center-recent-list">
               {reports.slice(0, 5).map((report) => {
-                const config = categoryConfig[report.category] || { color: '#6b7280', icon: 'reports' };
+                const config = categoryConfig[report.category] || { color: 'var(--color-text-muted)', icon: 'reports' };
                 return (
                   <div key={report.id} className="reports-center-recent-item">
                     <div className="reports-center-recent-icon" style={{ backgroundColor: `${config.color}20`, color: config.color }}>
@@ -476,7 +478,7 @@ export default function ReportsCenter() {
         <div className="reports-center-analytics">
           <div className="reports-center-analytics-grid">
             <motion.div className="reports-center-analytics-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }}>
-              <div className="reports-center-analytics-icon" style={{ backgroundColor: 'rgba(99, 102, 241, 0.1)', color: '#6366f1' }}>
+              <div className="reports-center-analytics-icon" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary)' }}>
                 <Icon name="sales" size={24} />
               </div>
               <h4 className="reports-center-analytics-title">Sales Analytics</h4>
@@ -484,7 +486,7 @@ export default function ReportsCenter() {
               <Button variant="ghost" onClick={() => navigate('/ai/sales')}>View Details</Button>
             </motion.div>
             <motion.div className="reports-center-analytics-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.2 }}>
-              <div className="reports-center-analytics-icon" style={{ backgroundColor: 'rgba(34, 197, 94, 0.1)', color: '#22c55e' }}>
+              <div className="reports-center-analytics-icon" style={{ backgroundColor: 'var(--color-success-soft)', color: 'var(--color-success)' }}>
                 <Icon name="customers" size={24} />
               </div>
               <h4 className="reports-center-analytics-title">Customer Analytics</h4>
@@ -492,7 +494,7 @@ export default function ReportsCenter() {
               <Button variant="ghost" onClick={() => navigate('/ai/customers')}>View Details</Button>
             </motion.div>
             <motion.div className="reports-center-analytics-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.3 }}>
-              <div className="reports-center-analytics-icon" style={{ backgroundColor: 'rgba(245, 158, 11, 0.1)', color: '#f59e0b' }}>
+              <div className="reports-center-analytics-icon" style={{ backgroundColor: 'var(--color-warning-soft)', color: 'var(--color-warning)' }}>
                 <Icon name="inventory" size={24} />
               </div>
               <h4 className="reports-center-analytics-title">Inventory Analytics</h4>
@@ -500,7 +502,7 @@ export default function ReportsCenter() {
               <Button variant="ghost" onClick={() => navigate('/ai/inventory')}>View Details</Button>
             </motion.div>
             <motion.div className="reports-center-analytics-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.4 }}>
-              <div className="reports-center-analytics-icon" style={{ backgroundColor: 'rgba(168, 85, 247, 0.1)', color: '#a855f7' }}>
+              <div className="reports-center-analytics-icon" style={{ backgroundColor: 'var(--color-primary-soft)', color: 'var(--color-primary)' }}>
                 <Icon name="ai" size={24} />
               </div>
               <h4 className="reports-center-analytics-title">AI Insights</h4>

@@ -9,12 +9,17 @@ export default function NotFound() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   return (
-    <div className="login-page">
-      <div className="login-card login-card--narrow">
-        <div className="auth-error-icon">
+    <div className="auth-page">
+      <div className="auth-particles">
+        <div className="auth-orb auth-orb--blue" />
+        <div className="auth-orb auth-orb--cyan" />
+        <div className="auth-orb auth-orb--violet" />
+      </div>
+      <div className="auth-card auth-card--narrow" style={{ position: 'relative', zIndex: 2 }}>
+        <div className="auth-error-icon auth-error-icon--info">
           <Icon name="alert" size={44} />
         </div>
-        <Typography variant="h1" align="center">
+        <Typography variant="h1" align="center" style={{ fontSize: '48px', fontWeight: 800, color: 'var(--color-text-primary)' }}>
           404
         </Typography>
         <Typography variant="h3" align="center">
@@ -23,11 +28,11 @@ export default function NotFound() {
         <Typography variant="body" color="muted" align="center">
           {t('auth.pageNotFoundMessage')}
         </Typography>
-        <Button variant="primary" className="login-submit" onClick={() => navigate('/dashboard', { replace: true })}>
+        <Button variant="primary" className="auth-submit" onClick={() => navigate('/dashboard', { replace: true })} style={{ marginTop: 16 }}>
           {t('auth.backToDashboard')}
         </Button>
-        <Typography variant="body" color="muted" align="center">
-          <Link to="/" className="login-link">
+        <Typography variant="body" color="muted" align="center" style={{ marginTop: 16 }}>
+          <Link to="/" className="auth-link">
             {t('auth.goHome')}
           </Link>
         </Typography>
